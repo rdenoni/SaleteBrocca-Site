@@ -415,6 +415,11 @@
     height: 60px;
   }
 
+  /* Aluno logado: sino + conta + menu são três alvos de 48px; a logo de 60px não deixa espaço em 375px. */
+  .header[data-student] .logoImage {
+    height: 50px;
+  }
+
   /* Mantém o alvo de toque de 48px+ na logo. */
   .logo {
     display: inline-flex;

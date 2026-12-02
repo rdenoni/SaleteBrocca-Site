@@ -15,6 +15,8 @@ import { useMotionTokens } from "@/motion/useMotionTokens";
 import { HeaderNav } from "./HeaderNav";
 import { MobileMenu } from "./MobileMenu";
 import { SmartHeader } from "./SmartHeader";
+import { StudentHeaderMenu } from "./StudentHeaderMenu";
+import { useStudentSummary } from "./useStudentSummary";
 import styles from "./Header.module.css";
 
 const HOME_HREF = "/";
@@ -209,6 +211,7 @@ function HeaderBar() {
     if (ready) openPageGateAfterHeader(headerSeconds);
   }, [ready, headerSeconds]);
   const pathname = usePathname() ?? HOME_HREF;
+  const student = useStudentSummary();
   const currentHref = MAIN_NAV.find((item) => isCurrent(pathname, item.href))?.href;
   /* Na Home nenhuma página está ativa: a gota ciano destaca Cursos, como na referência. Sem item (privacidade,
      área do aluno, 404) não há gota. */
@@ -227,6 +230,7 @@ function HeaderBar() {
   return (
     <motion.div
       className={styles.header}
+      data-student={student ? "" : undefined}
       data-reveal=""
       initial={{ opacity: 0, y: -t.distance.base }}
       animate={ready ? { opacity: 1, y: 0 } : hidden}
@@ -245,17 +249,22 @@ function HeaderBar() {
         animate={ready ? { opacity: 1, y: 0 } : actionsHidden}
         transition={actionsTransition}
       >
-        <MotionButton
-          href={STUDENT_AREA.href}
-          variant="accent"
-          icon={<User aria-hidden="true" />}
-          className={styles.studentButton}
-          aria-current={isCurrent(pathname, STUDENT_AREA.href) ? "page" : undefined}
-          withCurtain
-        >
-          {STUDENT_AREA.label}
-        </MotionButton>
-        <MobileMenu currentHref={currentHref} />
+        {/* Com aluno logado, sino + conta ocupam o lugar da pílula (mesmo momento de entrada: é o mesmo invólucro). */}
+        {student ? (
+          <StudentHeaderMenu student={student} />
+        ) : (
+          <MotionButton
+            href={STUDENT_AREA.href}
+            variant="accent"
+            icon={<User aria-hidden="true" />}
+            className={styles.studentButton}
+            aria-current={isCurrent(pathname, STUDENT_AREA.href) ? "page" : undefined}
+            withCurtain
+          >
+            {STUDENT_AREA.label}
+          </MotionButton>
+        )}
+        <MobileMenu currentHref={currentHref} student={student} />
       </motion.div>
     </motion.div>
   );

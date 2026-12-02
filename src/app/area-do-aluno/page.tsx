@@ -17,6 +17,7 @@ import {
   isDemoMode,
   requireStudentSession,
 } from "@/lib/content/student";
+import { formatGreetingName } from "@/lib/student-summary";
 import { MotionPace, STUDENT_PACE } from "@/motion/MotionPace";
 import { Reveal } from "@/motion/Reveal";
 import { Stagger, StaggerItem } from "@/motion/Stagger";
@@ -58,14 +59,6 @@ function Panel({ id, title, index, className, children }: PanelProps) {
       </Stagger>
     </Reveal>
   );
-}
-
-function formatGreetingName(name?: string, email?: string): string | undefined {
-  const fromName = name?.trim().split(/\s+/)[0];
-  if (fromName) return fromName;
-  const localPart = email?.split("@")[0]?.split(/[._+-]/)[0]?.trim();
-  if (!localPart) return undefined;
-  return localPart.charAt(0).toUpperCase() + localPart.slice(1);
 }
 
 /* Movimento (ordem de leitura): banner → barra de seções → "Continuar assistindo" (ao montar: selo, título, aula,
