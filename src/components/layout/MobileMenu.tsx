@@ -5,7 +5,10 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type SyntheticEvent } from "react";
+import { signOut } from "@/app/area-do-aluno/auth-actions";
+import { ACCOUNT_PATH, COURSES_PATH, STUDENT_HOME } from "@/lib/auth-paths";
 import { MAIN_NAV, STUDENT_AREA } from "@/lib/content/site";
+import type { StudentSummary } from "@/lib/student-summary";
 import { MenuToggleIcon } from "@/motion/icons";
 import { useMotionTokens } from "@/motion/useMotionTokens";
 import { isPlainLeftClick, useChromeNavigation } from "./useChromeNavigation";
@@ -21,9 +24,17 @@ const EXIT_SLACK_MS = 60;
 interface MobileMenuProps {
   /** Item da rota atual: ganha aria-current="page". */
   currentHref?: string;
+  /** Aluno logado: os links da conta e "Sair" substituem o link "Área do Aluno". */
+  student?: StudentSummary | null;
 }
 
-export function MobileMenu({ currentHref }: MobileMenuProps) {
+const ACCOUNT_LINKS = [
+  { label: "Início", href: STUDENT_HOME, exact: true },
+  { label: "Meus cursos", href: COURSES_PATH, exact: false },
+  { label: "Minha conta", href: ACCOUNT_PATH, exact: false },
+] as const;
+
+export function MobileMenu({ currentHref, student }: MobileMenuProps) {
   const t = useMotionTokens();
   const dialogId = useId();
   const pathname = usePathname() ?? "";
@@ -185,19 +196,40 @@ export function MobileMenu({ currentHref }: MobileMenuProps) {
             </ul>
           </nav>
 
-          <motion.div className={styles.studentWrap} data-reveal="" variants={itemVariants}>
-            <a
-              href={STUDENT_AREA.href}
-              className={styles.student}
-              aria-current={
-                pathname === STUDENT_AREA.href || pathname.startsWith(`${STUDENT_AREA.href}/`) ? "page" : undefined
-              }
-              onClick={handleLinkClick(STUDENT_AREA.href)}
-            >
-              <User aria-hidden="true" />
-              {STUDENT_AREA.label}
-            </a>
-          </motion.div>
+          {student ? (
+            <motion.nav className={styles.account} aria-label="Conta do aluno" data-reveal="" variants={itemVariants}>
+              {ACCOUNT_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className={styles.accountLink}
+                  aria-current={(item.exact ? pathname === item.href : pathname.startsWith(item.href)) ? "page" : undefined}
+                  onClick={handleLinkClick(item.href)}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <form action={signOut}>
+                <button type="submit" className={styles.accountLink}>
+                  Sair
+                </button>
+              </form>
+            </motion.nav>
+          ) : (
+            <motion.div className={styles.studentWrap} data-reveal="" variants={itemVariants}>
+              <a
+                href={STUDENT_AREA.href}
+                className={styles.student}
+                aria-current={
+                  pathname === STUDENT_AREA.href || pathname.startsWith(`${STUDENT_AREA.href}/`) ? "page" : undefined
+                }
+                onClick={handleLinkClick(STUDENT_AREA.href)}
+              >
+                <User aria-hidden="true" />
+                {STUDENT_AREA.label}
+              </a>
+            </motion.div>
+          )}
         </motion.div>
       </dialog>
     </>

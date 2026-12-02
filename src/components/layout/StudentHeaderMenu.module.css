@@ -1,0 +1,337 @@
+/* Sino e menu da conta no cabeçalho. Todos os alvos têm 48px; o círculo visual pode ser menor dentro da área de toque. */
+
+/* Sem caixa própria: sino e conta entram direto no flex de .actions (Header.module.css). */
+.root {
+  display: contents;
+}
+
+.slot {
+  position: relative;
+  flex: none;
+}
+
+.bell,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.bell {
+  justify-content: center;
+  width: 48px;
+}
+
+.bellCircle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--light-gray);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  transition: border-color var(--motion-quick) var(--ease-out);
+}
+
+.bell:hover .bellCircle,
+.bell[aria-expanded="true"] .bellCircle {
+  border-color: var(--cyan);
+}
+
+.bellCircle svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Anel branco separa o selo do círculo; azul forte com texto branco mantém o contraste. */
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--white);
+  border-radius: var(--radius-pill);
+  box-sizing: content-box;
+  background: var(--blue-strong);
+  color: var(--white);
+  font: 700 12px/20px var(--font-sans);
+  text-align: center;
+}
+
+.chip {
+  gap: var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-1);
+  border: 2px solid var(--light-gray);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  text-align: left;
+  transition: border-color var(--motion-quick) var(--ease-out);
+}
+
+.chip:hover,
+.chip[aria-expanded="true"] {
+  border-color: var(--cyan);
+}
+
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--cyan);
+  color: var(--navy);
+  font: 700 14px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+}
+
+.avatarLarge {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+
+.chipText {
+  display: grid;
+  min-width: 0;
+  max-width: 160px;
+}
+
+.chipName {
+  overflow: hidden;
+  font: 700 14px/18px var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipSub {
+  font: 400 12px/16px var(--font-sans);
+  color: var(--blue-strong);
+}
+
+.chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  transition: rotate var(--motion-quick) var(--ease-out);
+}
+
+.chip[aria-expanded="true"] .chevron {
+  rotate: 180deg;
+}
+
+.bell:focus-visible,
+.chip:focus-visible,
+.markRead:focus-visible,
+.notification:focus-visible,
+.menuItem:focus-visible {
+  outline: 3px solid var(--blue-strong);
+  outline-offset: 2px;
+}
+
+/* Popovers brancos, como a barra do cabeçalho. */
+.popover {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  right: 0;
+  z-index: 30;
+  width: min(360px, 90vw);
+  border: 1px solid var(--light-gray);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--navy);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.menuPopover {
+  width: min(300px, 90vw);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-6);
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.panelTitle {
+  margin: 0;
+  font: 700 16px/24px var(--font-sans);
+}
+
+.markRead {
+  min-height: 48px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--blue-strong);
+  font: 700 13px/18px var(--font-sans);
+  cursor: pointer;
+}
+
+.markRead:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--text-muted);
+  font: 400 14px/20px var(--font-sans);
+}
+
+.notifications {
+  display: grid;
+  max-height: min(60vh, 420px);
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  overflow-y: auto;
+}
+
+.notification {
+  display: grid;
+  gap: 2px;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.notification:hover {
+  background: var(--light-gray);
+}
+
+.notification[data-new] {
+  box-shadow: inset 3px 0 0 var(--blue-strong);
+}
+
+.notificationTitle {
+  font: 700 14px/20px var(--font-sans);
+}
+
+.notificationMeta {
+  color: var(--text-muted);
+  font: 400 12px/16px var(--font-sans);
+}
+
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--light-gray);
+}
+
+.menuIdentity {
+  display: grid;
+  min-width: 0;
+}
+
+.menuName {
+  overflow: hidden;
+  font: 700 15px/22px var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuEmail {
+  overflow: hidden;
+  color: var(--text-muted);
+  font: 400 13px/18px var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuList {
+  display: grid;
+  padding: var(--space-2);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--navy);
+  font: 700 15px/20px var(--font-sans);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: var(--light-gray);
+}
+
+.menuItem[aria-current="page"] {
+  color: var(--blue-strong);
+}
+
+.signOut {
+  border-top: 1px solid var(--light-gray);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+/* Tablet e celular: o botão da conta vira só o avatar (alvo de 48px) e os popovers se ancoram ao cabeçalho inteiro,
+   para nunca passar da borda da tela. */
+@media (max-width: 767px) {
+  /* Três alvos de 48px + a logo de 60px de altura só cabem em 375px se os vãos de 6px do .actions encolherem:
+     o círculo visual já tem 4px de folga dentro de cada alvo. */
+  .slot {
+    position: static;
+    margin-right: -4px;
+  }
+
+  .chip {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chipText,
+  .chevron {
+    display: none;
+  }
+
+  .popover {
+    top: calc(100% + var(--space-2));
+    width: min(360px, 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

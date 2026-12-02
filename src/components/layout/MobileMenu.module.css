@@ -138,6 +138,35 @@
   text-decoration: none;
 }
 
+/* Aluno logado: links da conta em fila, com "Sair" por último (mesmos 48px+ de toque dos demais links). */
+.account {
+  display: grid;
+  gap: var(--space-1);
+  margin-left: var(--space-6);
+}
+
+.accountLink {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--cyan);
+  font: 700 15px/20px var(--font-sans);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.accountLink[aria-current="page"] {
+  background: var(--cyan);
+  color: var(--navy);
+}
+
 .student svg {
   width: 18px;
   height: 18px;
