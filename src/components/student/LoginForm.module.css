@@ -96,6 +96,70 @@
   color: var(--error);
 }
 
+/* Confirmação de envio (recuperar senha): quadro próprio, com ícone grande, para não passar despercebida. */
+.done {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 2px solid var(--cyan);
+  border-radius: var(--radius-md);
+  background: var(--light-blue);
+  color: var(--navy);
+}
+
+.doneIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.doneIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.doneTitle {
+  font: 800 24px/30px var(--font-sans);
+  outline-offset: 4px;
+}
+
+.doneText,
+.doneList {
+  font: 400 16px/26px var(--font-serif);
+}
+
+.doneText strong {
+  font-family: var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.doneList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.doneActions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--blue-strong);
+  font: 700 15px/22px var(--font-sans);
+  text-decoration: underline;
+}
+
 .linkWrap {
   justify-self: start;
 }

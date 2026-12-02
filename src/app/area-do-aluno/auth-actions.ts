@@ -79,9 +79,18 @@ export async function requestPasswordReset(_previous: AuthFormState, formData: F
   if (error?.status === HTTP_TOO_MANY_REQUESTS) {
     return { error: "Muitas tentativas. Aguarde alguns minutos e tente de novo.", email };
   }
+  /* Falha do envio (ex.: servidor de e-mail recusou): dizer a verdade em vez de "enviamos". Só acontece quando o
+     envio quebra, então não serve para descobrir quais e-mails têm conta no uso normal. */
+  if (error && isServiceFailure(error)) {
+    return {
+      error: "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos ou fale com a gente pela página de contato.",
+      email,
+    };
+  }
 
   return {
-    success: "Se este e-mail tiver uma conta, enviaremos um link para criar uma nova senha. Confira também o spam.",
+    success: "Se este e-mail tiver uma conta, enviamos um link para criar uma nova senha.",
+    email,
   };
 }
 
