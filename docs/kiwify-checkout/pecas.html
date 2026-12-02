@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Peças do checkout da Kiwify (Dificuldades na Aprendizagem). Renderizadas por render.mjs em PNG.
+     Só dados confirmados: 6 módulos, 21 aulas, CRFa/RJ 8589, "professora e fonoaudióloga clínica". -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700;800&family=Martel:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0f2438; --blue:#337eb5; --cyan:#18cfd5; --white:#fff; --on-navy-muted:#a9b8c6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#888; font-family:"Noto Sans",sans-serif; }
+
+  /* Banner do topo: o mesmo tratamento do hero do site (foto tingida de azul, régua ciano). */
+  .topo { position:relative; width:1200px; height:300px; overflow:hidden; color:var(--white);
+    background:var(--navy) url("../../public/images/hero/crianca-escrevendo.jpg") center 40% / cover; }
+  .topo::before { content:""; position:absolute; inset:0; background:rgba(51,126,181,.86); }
+  .topo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(15,36,56,.55), rgba(15,36,56,0) 70%); }
+  .topo .in { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; justify-content:center; padding:0 72px; gap:14px; }
+  .topo .logo { height:46px; width:auto; align-self:flex-start; margin-bottom:10px; }
+  .topo .eyebrow { font:700 15px/20px "Noto Sans"; letter-spacing:.14em; text-transform:uppercase; }
+  .topo h1 { font:800 52px/58px "Noto Sans"; letter-spacing:-.01em; }
+  .topo .rule { width:96px; height:5px; border-radius:3px; background:var(--cyan); }
+  .topo .meta { font:400 20px/28px "Martel"; }
+
+  /* Topo no celular: o banner largo vira letra miúda a 375px; esta versão é mais alta, com o texto maior. */
+  #topo-celular { width:750px; height:440px; }
+  #topo-celular .in { padding:0 56px; gap:16px; }
+  #topo-celular .logo { height:52px; margin-bottom:6px; }
+  #topo-celular .eyebrow { font-size:22px; line-height:28px; }
+  #topo-celular h1 { font-size:60px; line-height:66px; }
+  #topo-celular .rule { width:110px; height:7px; }
+  #topo-celular .meta { font-size:28px; line-height:38px; }
+
+  /* Imagem do produto (miniatura ao lado do nome no checkout; a Kiwify recomenda 300x250). */
+  #produto { width:300px; height:250px; background:var(--navy); display:grid; place-items:center; }
+  #produto img { width:200px; height:auto; }
+
+  /* Coluna lateral: quem ensina. */
+  #lateral { width:600px; padding-bottom:52px; background:var(--navy); color:var(--white); display:flex; flex-direction:column; }
+  #lateral .foto { height:520px; background:url("../../public/images/about/salete-perfil.jpg") center 20% / cover; position:relative; }
+  #lateral .foto::after { content:""; position:absolute; left:48px; bottom:-3px; width:96px; height:6px; border-radius:3px; background:var(--cyan); }
+  #lateral .txt { padding:44px 48px 0; display:flex; flex-direction:column; gap:14px; }
+  #lateral .eyebrow { font:700 15px/20px "Noto Sans"; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); }
+  #lateral h2 { font:800 34px/42px "Noto Sans"; }
+  #lateral p { font:400 20px/32px "Martel"; color:var(--on-navy-muted); }
+</style>
+</head>
+<body>
+  <section id="topo" class="topo">
+    <div class="in">
+      <img class="logo" src="../../public/brand/logo/logo-lateral-branco.png" alt="">
+      <p class="eyebrow">Curso online</p>
+      <h1>Dificuldades na Aprendizagem</h1>
+      <span class="rule"></span>
+      <p class="meta">6 módulos · 21 aulas · com Salete Brocca</p>
+    </div>
+  </section>
+
+  <section id="topo-celular" class="topo">
+    <div class="in">
+      <img class="logo" src="../../public/brand/logo/logo-lateral-branco.png" alt="">
+      <p class="eyebrow">Curso online</p>
+      <h1>Dificuldades na Aprendizagem</h1>
+      <span class="rule"></span>
+      <p class="meta">6 módulos · 21 aulas · com Salete Brocca</p>
+    </div>
+  </section>
+
+  <section id="produto"><img src="../../public/brand/logo/logo-empilhado-branco.png" alt=""></section>
+
+  <section id="lateral">
+    <div class="foto"></div>
+    <div class="txt">
+      <p class="eyebrow">Quem ensina</p>
+      <h2>Maria Salete Brocca Denoni</h2>
+      <p>Professora e fonoaudióloga clínica · CRFa/RJ 8589</p>
+    </div>
+  </section>
+</body>
+</html>

@@ -146,5 +146,5 @@ As fontes de marca do projeto não concordam entre si. Regra adotada em cada con
 - Número do CRFa e textos da biografia (formação, atuação, cidade).
 - Autorização e texto final dos depoimentos.
 - Preço, carga horária e certificado do curso.
-- Canais oficiais: WhatsApp, Instagram, LinkedIn.
+- Canais oficiais: WhatsApp, Instagram (@saletebrocca.fono), Facebook.
 - Retratos profissionais da Salete em alta resolução (os atuais têm 384px).

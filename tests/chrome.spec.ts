@@ -340,18 +340,27 @@ test.describe("menu móvel", () => {
 });
 
 test.describe("rodapé", () => {
-  test("perfis sociais visíveis; WhatsApp abre app/web direto e perfis sem URL avisam", async ({ page }) => {
+  test("perfis sociais visíveis com endereços oficiais; WhatsApp abre app/web direto", async ({ page }) => {
     await page.goto("/cursos");
     const footer = page.getByRole("contentinfo");
     await footer.scrollIntoViewIfNeeded();
 
-    /* Instagram, Facebook e LinkedIn seguem sem URL confirmada (botões com aviso); WhatsApp conecta direto ao app/web. */
-    const pendingNetworks = ["Instagram", "Facebook", "LinkedIn"];
+    /* Instagram e Facebook são links externos oficiais (nova aba); WhatsApp conecta direto ao app/web. Nenhum perfil pendente. */
     const list = footer.getByRole("list", { name: "Redes sociais" });
     await expect(list).toBeVisible();
-    await expect(list.getByRole("button")).toHaveCount(pendingNetworks.length);
+    await expect(list.getByRole("link")).toHaveCount(3);
+    await expect(list.getByRole("button")).toHaveCount(0);
     await expect(footer).not.toContainText("Perfis em confirmação");
     await expect(footer).not.toContainText("Professora e fonoaudióloga clínica");
+
+    const instagramLink = list.getByRole("link", { name: /Instagram/ });
+    await expect(instagramLink).toHaveAttribute("href", "https://www.instagram.com/saletebrocca.fono/");
+    await expect(instagramLink).toHaveAttribute("target", "_blank");
+    await expect(instagramLink).toHaveAttribute("rel", "noopener noreferrer");
+    const facebookLink = list.getByRole("link", { name: /Facebook/ });
+    await expect(facebookLink).toHaveAttribute("href", "https://www.facebook.com/profile.php?id=61597086385123");
+    await expect(facebookLink).toHaveAttribute("target", "_blank");
+    await expect(facebookLink).toHaveAttribute("rel", "noopener noreferrer");
 
     const whatsappLink = list.getByRole("link", { name: /WhatsApp/ });
     await expect(whatsappLink).toBeVisible();
@@ -360,11 +369,7 @@ test.describe("rodapé", () => {
     await expect(whatsappLink).toHaveAttribute("data-whatsapp-web", /^https:\/\/web\.whatsapp\.com\/send\?phone=55/);
     await expect(whatsappLink).toHaveAttribute("href", /^https:\/\/wa\.me\/55/);
 
-    const controls = [
-      ...pendingNetworks.map((network) => list.getByRole("button", { name: new RegExp(network) })),
-      whatsappLink,
-    ];
-    for (const control of controls) {
+    for (const control of [instagramLink, facebookLink, whatsappLink]) {
       await expect(control).toBeVisible();
       /* Alvo de toque: a célula do botão (o círculo visual tem 36px) precisa ter 48px; espera a entrada terminar. */
       const target = control.locator("xpath=..");
@@ -375,19 +380,6 @@ test.describe("rodapé", () => {
         })
         .toBeGreaterThanOrEqual(48);
     }
-
-    /* Ativar um perfil sem endereço mostra o aviso (uma região viva educada), dentro da tela. */
-    const notice = footer.getByRole("status");
-    await expect(notice).toHaveAttribute("aria-live", "polite");
-    await list.getByRole("button", { name: /Instagram/ }).click();
-    await expect(notice).toHaveText("Endereço em confirmação");
-    const bubble = await notice.boundingBox();
-    const viewportWidth = page.viewportSize()?.width ?? 0;
-    expect(bubble?.x ?? -1).toBeGreaterThanOrEqual(0);
-    expect((bubble?.x ?? 0) + (bubble?.width ?? 0)).toBeLessThanOrEqual(viewportWidth);
-    /* Some sozinho (o ponteiro sai de cima do botão para não manter o hover). */
-    await page.mouse.move(0, 0);
-    await expect(notice).toHaveText("", { timeout: 6000 });
 
     /* No mobile (<768px) o mapa do site e o logo ficam ocultos, deixando apenas redes sociais e barra legal. */
     if (isMobile(page)) {
