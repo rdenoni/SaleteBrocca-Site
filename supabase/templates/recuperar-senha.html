@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Supabase > Authentication > Email Templates > Reset password.
+     Assunto: Nova senha da Área do Aluno · Salete Brocca
+     O link usa token_hash (docs/06, 12.5): não troque por {{ .ConfirmationURL }}. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Nova senha da Área do Aluno</title>
+</head>
+<body style="margin:0;padding:0;background:#e8e7ea;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#e8e7ea;">
+<tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border-radius:16px;">
+    <tr><td style="padding:32px 32px 0;">
+      <img src="https://saletebrocca.com/brand/logo/logo-lateral-cor.png" width="150" alt="Salete Brocca" style="display:block;width:150px;height:auto;border:0;">
+    </td></tr>
+    <tr><td style="padding:28px 32px 0;font-family:'Noto Sans',Arial,Helvetica,sans-serif;color:#0f2438;">
+      <h1 style="margin:0;font-size:26px;line-height:32px;font-weight:800;">Crie uma nova senha</h1>
+      <div style="width:64px;height:4px;margin-top:14px;background:#18cfd5;border-radius:2px;line-height:4px;font-size:0;">&nbsp;</div>
+    </td></tr>
+    <tr><td style="padding:20px 32px 0;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:26px;color:#24282b;">
+      <p style="margin:0 0 12px;">Recebemos um pedido para trocar a senha da sua conta na Área do Aluno.</p>
+      <p style="margin:0;">Clique no botão abaixo. Na página que abrir, clique em <strong>Continuar</strong> e escolha a nova senha.</p>
+    </td></tr>
+    <tr><td style="padding:28px 32px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="background:#2a6a9a;border-radius:999px;">
+          <a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery&next=/area-do-aluno/definir-senha" style="display:inline-block;padding:14px 32px;font-family:'Noto Sans',Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;font-weight:700;letter-spacing:.06em;color:#ffffff;text-decoration:none;text-transform:uppercase;">Criar nova senha</a>
+        </td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="padding:28px 32px 32px;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:22px;color:#5b6470;">
+      <p style="margin:0 0 8px;">O link vale por tempo limitado e funciona uma vez. Se ele não abrir, peça outro em “Esqueci minha senha”.</p>
+      <p style="margin:0;">Se você não pediu a troca, ignore este e-mail: sua senha atual continua valendo.</p>
+    </td></tr>
+  </table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+    <tr><td style="padding:20px 32px 0;font-family:'Noto Sans',Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#5b6470;text-align:center;">
+      Salete Brocca · Fonoaudiologia e cursos<br>
+      <a href="{{ .SiteURL }}" style="color:#2a6a9a;">saletebrocca.com</a> · <a href="mailto:contato@saletebrocca.com" style="color:#2a6a9a;">contato@saletebrocca.com</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>
