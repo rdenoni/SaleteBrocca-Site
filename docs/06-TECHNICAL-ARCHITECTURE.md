@@ -228,7 +228,11 @@ As variáveis `NEXT_PUBLIC_*` são gravadas no build: **precisam existir na Netl
 
 ### 12.5 O que a dona do projeto configura no painel do Supabase
 
-**Feito em 18/11/2026** (conferido recarregando cada página do painel): itens 1 a 4 abaixo. SMTP: `smtpout.secureserver.net`, porta 465, remetente e usuário `contato@saletebrocca.com`, nome "Salete Brocca" (senha digitada pelo responsável, fora do repositório). Modelos *Invite user* e *Reset password* em português, com os links `token_hash` abaixo. Ainda não verificado: a entrega real de um e-mail pelo SMTP (testar com "Esqueci minha senha" depois de publicar).
+**Feito em 18/11/2026** (conferido recarregando cada página do painel): itens 1 a 4 abaixo. Modelos *Invite user* e *Reset password* em português, com os links `token_hash` abaixo.
+
+**SMTP corrigido em 02/12/2026:** a caixa `contato@saletebrocca.com` é **Titan** (e-mail profissional da GoDaddy). O host antigo `smtpout.secureserver.net` (do e-mail Workspace da GoDaddy) recusava o login com `535 Authentication Failed`, então nenhum e-mail saía (convite e recuperação). Configuração que funciona: host `smtp.titan.email`, porta 465, usuário e remetente `contato@saletebrocca.com`, nome "Salete Brocca", senha da caixa na Titan (digitada pelo responsável, fora do repositório). Entrega real conferida com "Esqueci minha senha". Para diagnosticar um e-mail que não chegou: logs do Auth no Supabase (`source = 'auth_logs'`, caminhos `/recover` e `/invite`).
+
+**Modelos com a marca:** o HTML dos e-mails fica em `supabase/templates/` (`convite.html` para *Invite user*, `recuperar-senha.html` para *Reset password*; o assunto está no comentário do topo de cada arquivo). Para mudar o texto: edite o arquivo, veja a prévia com `node supabase/templates/previa.mjs` (prints em `tests/screenshots/current/email-*.png`) e cole o HTML no painel. Mantenha o link `token_hash` de cada modelo.
 
 1. **Authentication > URL Configuration**
    - **Site URL:** `https://saletebrocca.com` (domínio próprio, já ligado ao projeto na Netlify).
