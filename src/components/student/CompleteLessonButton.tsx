@@ -17,7 +17,8 @@ interface CompleteLessonButtonProps {
 }
 
 /* Marca a aula como concluída. Otimista: o estado muda na hora e volta atrás, com aviso, se o servidor recusar.
-   Rótulo fixo + aria-pressed (o leitor de tela anuncia "pressionado"). */
+   Nome acessível fixo + aria-pressed (o leitor de tela anuncia "pressionado"); o texto visível vira "Concluída",
+   que está contido no nome (WCAG 2.5.3, rótulo no nome). */
 export function CompleteLessonButton({ courseSlug, lessonCode, initialCompleted, persist }: CompleteLessonButtonProps) {
   const [completed, setCompleted] = useState(initialCompleted);
   const [error, setError] = useState<string>();
@@ -49,9 +50,16 @@ export function CompleteLessonButton({ courseSlug, lessonCode, initialCompleted,
 
   return (
     <div className={styles.wrap}>
-      <button type="button" className={styles.button} aria-pressed={completed} disabled={pending} onClick={toggle}>
+      <button
+        type="button"
+        className={styles.button}
+        aria-label="Marcar como concluída"
+        aria-pressed={completed}
+        disabled={pending}
+        onClick={toggle}
+      >
         {icon}
-        <span>Marcar como concluída</span>
+        <span>{completed ? "Concluída" : "Marcar como concluída"}</span>
         {pending ? <Spinner size={14} /> : null}
       </button>
       <p className={styles.error} role="alert">
