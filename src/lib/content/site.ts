@@ -19,13 +19,11 @@ export const STUDENT_AREA: NavItem = { label: "Área do Aluno", href: "/area-do-
 /** Item do menu destacado com a gota ciano na Home (como na referência). */
 export const HOME_FEATURED_NAV_HREF = "/cursos";
 
-/* Perfis oficiais ainda não confirmados pela cliente (href null): o rodapé mostra todas as redes; sem href o ícone
-   é um botão que avisa "Endereço em confirmação", com href vira link externo.
-   Nunca inventar endereço: preencher só com o que a cliente confirmar. */
+/* Instagram e Facebook confirmados pela cliente. Com href o ícone vira link externo; sem href (null) vira botão que
+   avisa "Endereço em confirmação". Nunca inventar endereço: preencher só com o que a cliente confirmar. */
 export const SOCIAL_LINKS: readonly SocialLink[] = [
-  { network: "instagram", label: "Instagram", href: null },
-  { network: "facebook", label: "Facebook", href: null },
-  { network: "linkedin", label: "LinkedIn", href: null },
+  { network: "instagram", label: "Instagram", href: "https://www.instagram.com/saletebrocca.fono/" },
+  { network: "facebook", label: "Facebook", href: "https://www.facebook.com/profile.php?id=61597086385123" },
   { network: "whatsapp", label: "WhatsApp", href: WHATSAPP.href },
 ];
 

@@ -135,7 +135,7 @@ Três colunas, só com páginas reais (sem âncoras):
 | Conteúdo | Todos os conteúdos | `/conteudo` |
 | | Um link por categoria (gerado dos dados; categorias ainda provisórias) | `/conteudo/categoria/[slug]` |
 
-Além das colunas: logo, ícones sociais (Instagram, Facebook, LinkedIn, WhatsApp; sem endereço confirmado mostram o
+Além das colunas: logo, ícones sociais (Instagram, Facebook, WhatsApp; sem endereço confirmado mostram o
 aviso "Endereço em confirmação"), e na faixa inferior: copyright, `/privacidade`, `/termos-de-uso` e Voltar ao topo.
 
 ## 6. Fluxos de navegação

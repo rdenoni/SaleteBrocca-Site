@@ -259,7 +259,7 @@ export interface FaqItem {
   link?: FaqLink;
 }
 
-export type SocialNetwork = "instagram" | "facebook" | "linkedin" | "whatsapp";
+export type SocialNetwork = "instagram" | "facebook" |"whatsapp";
 
 export interface SocialLink {
   network: SocialNetwork;

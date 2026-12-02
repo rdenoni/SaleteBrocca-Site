@@ -21,7 +21,6 @@ export async function saveSiteLinksAction(
 
   const instagram = String(formData.get("instagram") ?? "").trim();
   const facebook = String(formData.get("facebook") ?? "").trim();
-  const linkedin = String(formData.get("linkedin") ?? "").trim();
   const whatsapp = String(formData.get("whatsapp") ?? "").trim();
   const whatsappDisplay = String(formData.get("whatsappDisplay") ?? "").trim();
   const whatsappHref = String(formData.get("whatsappHref") ?? "").trim();
@@ -33,7 +32,6 @@ export async function saveSiteLinksAction(
   const errors = [
     validateOptionalUrl(instagram, "Instagram"),
     validateOptionalUrl(facebook, "Facebook"),
-    validateOptionalUrl(linkedin, "LinkedIn"),
     validateOptionalUrl(whatsapp, "WhatsApp (rede)"),
     validateOptionalUrl(whatsappHref, "Link do WhatsApp"),
     validateOptionalUrl(emailHref, "Link do E-mail"),
@@ -56,7 +54,7 @@ export async function saveSiteLinksAction(
       [
         {
           key: "social_links",
-          value: { instagram, facebook, linkedin, whatsapp },
+          value: { instagram, facebook, whatsapp },
           updated_by: session.userId,
         },
         {
@@ -78,7 +76,6 @@ export async function saveSiteLinksAction(
       metadata: {
         instagram: Boolean(instagram),
         facebook: Boolean(facebook),
-        linkedin: Boolean(linkedin),
         whatsapp: Boolean(whatsapp),
         whatsappDisplay,
       },

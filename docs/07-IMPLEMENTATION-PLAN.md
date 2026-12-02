@@ -32,7 +32,7 @@ Regra: não avançar de fase sem cumprir os critérios de conclusão e sem valid
 | 2 | Número do CRFa e biografia (formação, atuação, cidade) | Sobre, Apresentação na Home |
 | 3 | Autorização e texto final dos depoimentos (hoje só o da Daniele Schlichting Fusinato, "Mãe da paciente") | Depoimento, seção 8 |
 | 4 | Preço, carga horária e certificado do curso | Detalhe do curso, compra, cards |
-| 5 | Canais oficiais: WhatsApp, Instagram, LinkedIn. Os arquivos mencionam +55 (48) 9973-4469 e contato@saletebrocca.com: **a confirmar** | Contato, footer, CTAs |
+| 5 | Canais oficiais: WhatsApp, Instagram (@saletebrocca.fono), Facebook. Os arquivos mencionam +55 (48) 9973-4469 e contato@saletebrocca.com: **a confirmar** | Contato, footer, CTAs |
 | 6 | Retratos profissionais em alta resolução (os atuais têm 384px) | Sobre, Home, depoimentos |
 | 7 | Licença das fotos de banco de imagem | Hero, cards, artigos |
 | 8 | Pauta real dos conteúdos: títulos, textos completos, datas e categorias. Hoje os 3 títulos da referência são exemplos, as categorias (Audição, Deglutição, Comportamento infantil) são uma proposta e o site avisa "Conteúdo de exemplo" (`ARTICLES_ARE_EXAMPLES` em `src/lib/content/articles.ts`, com `noindex`) | Conteúdos em destaque (Home), Conteúdo |

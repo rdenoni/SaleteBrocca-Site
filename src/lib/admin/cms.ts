@@ -245,7 +245,6 @@ export async function getAdminSiteLinks(): Promise<AdminSiteLinks> {
     social: {
       instagram: SOCIAL_LINKS.find((s) => s.network === "instagram")?.href ?? "",
       facebook: SOCIAL_LINKS.find((s) => s.network === "facebook")?.href ?? "",
-      linkedin: SOCIAL_LINKS.find((s) => s.network === "linkedin")?.href ?? "",
       whatsapp: SOCIAL_LINKS.find((s) => s.network === "whatsapp")?.href ?? "",
     },
     whatsappDisplay: WHATSAPP.display,
@@ -277,7 +276,6 @@ export async function getAdminSiteLinks(): Promise<AdminSiteLinks> {
       social: {
         instagram: str(socialVal, "instagram", fallback.social.instagram),
         facebook: str(socialVal, "facebook", fallback.social.facebook),
-        linkedin: str(socialVal, "linkedin", fallback.social.linkedin),
         whatsapp: str(socialVal, "whatsapp", fallback.social.whatsapp),
       },
       whatsappDisplay: str(contactVal, "whatsappDisplay", fallback.whatsappDisplay),
@@ -298,7 +296,6 @@ export async function getPublicSocialLinks(): Promise<readonly SocialLink[]> {
   return [
     { network: "instagram", label: "Instagram", href: links.social.instagram.trim() || null },
     { network: "facebook", label: "Facebook", href: links.social.facebook.trim() || null },
-    { network: "linkedin", label: "LinkedIn", href: links.social.linkedin.trim() || null },
     { network: "whatsapp", label: "WhatsApp", href: whatsappHref },
   ];
 }

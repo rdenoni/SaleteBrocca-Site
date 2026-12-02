@@ -48,16 +48,6 @@ export function LinksCmsClient({ links }: { links: AdminSiteLinks }) {
             />
           </label>
           <label className={styles.field}>
-            <span className={styles.label}>LinkedIn</span>
-            <input
-              className={styles.input}
-              type="url"
-              name="linkedin"
-              placeholder="https://linkedin.com/in/..."
-              defaultValue={links.social.linkedin}
-            />
-          </label>
-          <label className={styles.field}>
             <span className={styles.label}>WhatsApp (ícone do rodapé)</span>
             <input
               className={styles.input}
