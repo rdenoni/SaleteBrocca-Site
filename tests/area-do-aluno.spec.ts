@@ -117,6 +117,7 @@ test.describe("Área do Aluno — player", () => {
     await expect(complete).toHaveAttribute("aria-pressed", "false");
     await complete.click();
     await expect(complete).toHaveAttribute("aria-pressed", "true");
+    await expect(complete).toHaveText("Concluída");
     await page.getByRole("link", { name: "Próxima aula" }).click();
     await expect(page).toHaveURL(`${COURSE}/aulas/m01-a03`);
   });
