@@ -53,6 +53,7 @@ export default async function PurchasePage({ params }: PurchasePageProps) {
         backLabel="Voltar ao curso"
         checkoutUrl={course.kiwify.checkoutUrl}
         delivery="course-access"
+        courseSlug={course.slug}
       />
     </>
   );

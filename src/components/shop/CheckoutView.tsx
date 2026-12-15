@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { Check, Lock, ShieldCheck } from "lucide-react";
+import { Check, CircleCheck, Lock, ShieldCheck } from "lucide-react";
+import { OwnedCourseGate } from "@/components/courses/OwnedCourse";
 import { Button } from "@/components/ui/Button";
+import { COURSES_PATH, loginPathWithNext } from "@/lib/auth-paths";
 import { validatedCheckoutUrl } from "@/lib/kiwify/checkout-url";
 import type { ProductDelivery } from "@/types/content";
 import styles from "./CheckoutView.module.css";
@@ -22,6 +24,8 @@ interface CheckoutViewProps {
   /** Link de checkout da Kiwify (`kiwify.checkoutUrl`); só é usado se for https em kiwify.com.br. */
   checkoutUrl: string | null;
   delivery: CheckoutDelivery;
+  /** Só na inscrição de curso: quem já tem o curso vê "Acessar meu curso" no lugar do pagamento. */
+  courseSlug?: string;
 }
 
 /** "course-access": curso (a compra libera a Área do Aluno); os demais vêm de `Product.delivery`. */
@@ -51,6 +55,20 @@ function DeliveryNote({ delivery }: { delivery: CheckoutDelivery }) {
   );
 }
 
+function PaymentAction({ paymentUrl }: { paymentUrl: string }) {
+  return (
+    <div className={styles.action}>
+      <Button href={paymentUrl} external variant="primary" className={styles.cta}>
+        Ir para o pagamento
+      </Button>
+      <p className={styles.small}>
+        O pagamento abre no site da Kiwify. Ao continuar, você concorda com os{" "}
+        <Link href="/termos-de-uso">termos de uso</Link> e a <Link href="/privacidade">política de privacidade</Link>.
+      </p>
+    </div>
+  );
+}
+
 /* O pagamento acontece no ambiente da Kiwify: este site não coleta nome, e-mail nem telefone do comprador.
    Usado pela Loja (/loja/checkout) e pela inscrição do curso (/cursos/[slug]/compra). */
 export function CheckoutView({
@@ -60,6 +78,7 @@ export function CheckoutView({
   backLabel,
   checkoutUrl,
   delivery,
+  courseSlug,
 }: CheckoutViewProps) {
   const paymentUrl = validatedCheckoutUrl(checkoutUrl);
 
@@ -111,17 +130,35 @@ export function CheckoutView({
             O pagamento é feito no ambiente seguro da Kiwify. <DeliveryNote delivery={delivery} />
           </p>
 
-          {paymentUrl ? (
-            <div className={styles.action}>
-              <Button href={paymentUrl} external variant="primary" className={styles.cta}>
-                Ir para o pagamento
-              </Button>
-              <p className={styles.small}>
-                O pagamento abre no site da Kiwify. Ao continuar, você concorda com os{" "}
-                <Link href="/termos-de-uso">termos de uso</Link> e a{" "}
-                <Link href="/privacidade">política de privacidade</Link>.
-              </p>
-            </div>
+          {paymentUrl && courseSlug ? (
+            <OwnedCourseGate
+              slug={courseSlug}
+              owned={
+                <div className={styles.paymentNote} role="status">
+                  <CircleCheck aria-hidden="true" />
+                  <div className={styles.ownedBody}>
+                    <p>
+                      <strong>Você já tem este curso.</strong> Ele está liberado na sua Área do Aluno: não é preciso
+                      comprar de novo.
+                    </p>
+                    <Button href={`${COURSES_PATH}/${courseSlug}`} variant="primary" className={styles.cta}>
+                      Acessar meu curso
+                    </Button>
+                  </div>
+                </div>
+              }
+              guest={
+                <p className={`${styles.small} ${styles.guestHint}`}>
+                  Já é aluno(a)?{" "}
+                  <Link href={loginPathWithNext(`${COURSES_PATH}/${courseSlug}`)}>Entre na Área do Aluno</Link> antes
+                  de pagar: se este curso já estiver na sua conta, não é preciso comprar de novo.
+                </p>
+              }
+            >
+              <PaymentAction paymentUrl={paymentUrl} />
+            </OwnedCourseGate>
+          ) : paymentUrl ? (
+            <PaymentAction paymentUrl={paymentUrl} />
           ) : (
             <div className={styles.paymentNote} role="note">
               <Lock aria-hidden="true" />

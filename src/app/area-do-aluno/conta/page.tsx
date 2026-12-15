@@ -5,7 +5,7 @@ import { StudentShell, studentContentStart } from "@/components/student/StudentS
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkArrow } from "@/components/ui/LinkArrow";
 import { ACCOUNT_PATH } from "@/lib/auth-paths";
-import { ENROLLMENT_STATUS_LABEL, getEnrollments, isDemoMode, requireStudentSession } from "@/lib/content/student";
+import { ENROLLMENT_STATUS_LABEL, enrollmentGrantsAccess, getEnrollments, isDemoMode, requireStudentSession } from "@/lib/content/student";
 import { MotionPace, STUDENT_PACE } from "@/motion/MotionPace";
 import { Reveal } from "@/motion/Reveal";
 import { Stagger, StaggerItem } from "@/motion/Stagger";
@@ -108,6 +108,11 @@ export default async function AccountPage() {
                       <span className={styles.itemTitle}>{enrollment.courseTitle}</span>
                       <span className={styles.itemMeta}>
                         {DATE_FORMAT.format(new Date(enrollment.createdAt))} · {ENROLLMENT_STATUS_LABEL[enrollment.status]}
+                        {enrollment.status === "active" && enrollment.expiresAt
+                          ? enrollmentGrantsAccess(enrollment)
+                            ? ` · acesso até ${DATE_FORMAT.format(new Date(enrollment.expiresAt))}`
+                            : ` · acesso encerrado em ${DATE_FORMAT.format(new Date(enrollment.expiresAt))}`
+                          : null}
                       </span>
                     </li>
                   ))}

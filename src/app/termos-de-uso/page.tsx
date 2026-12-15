@@ -134,6 +134,11 @@ export default function TermsOfUsePage() {
                 <strong>Pagamento:</strong> as compras são processadas em ambiente seguro de plataformas intermediadoras
                 (Kiwify e/ou Hotmart). A liberação do acesso ocorre após a confirmação do pagamento.
               </li>
+              <li>
+                <strong>Prazo de acesso:</strong> o acesso ao curso <em>Dificuldades na Aprendizagem</em> vale por 2
+                (dois) anos a partir da confirmação da compra. A data de término aparece em Minha conta, na Área do
+                Aluno.
+              </li>
             </ul>
           </section>
 

@@ -18,6 +18,8 @@ export interface StudentSummary {
   email: string | undefined;
   /** Cursos distintos com matrícula ativa. */
   courseCount: number;
+  /** Slugs dos cursos com matrícula ativa: a página de venda troca a compra por "Acessar meu curso". */
+  courseSlugs: readonly string[];
   /** Da mais recente para a mais antiga. */
   notifications: readonly StudentNotification[];
 }

@@ -102,6 +102,16 @@
   color: var(--blue-strong);
 }
 
+.guestHint {
+  margin-top: var(--space-4);
+}
+
+.ownedBody {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
 .guaranteeBox {
   max-width: 60ch;
   display: flex;

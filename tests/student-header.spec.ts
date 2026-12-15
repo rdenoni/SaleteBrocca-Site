@@ -16,6 +16,7 @@ function sampleSummary(): StudentSummary {
     initials: "MT",
     email: "maria.teste@example.com",
     courseCount: 1,
+    courseSlugs: ["dificuldades-na-aprendizagem"],
     notifications: [
       {
         id: "support-1",

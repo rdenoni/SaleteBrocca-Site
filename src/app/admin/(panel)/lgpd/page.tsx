@@ -175,9 +175,9 @@ export default async function AdminLgpdPage() {
           <article className={styles.itemCard}>
             <h3 className={styles.itemTitle}>3. Tempo de acesso, carga horária e certificado do curso</h3>
             <p className={styles.itemDesc}>
-              Preencher <code>access</code>, <code>workload</code> e <code>certificate</code> em{" "}
-              <code>src/lib/content/courses.ts</code> para o curso Dificuldades na Aprendizagem (R$ 598,00), evitando
-              obrigação implícita de acesso vitalício (CDC Art. 30/31).
+              Tempo de acesso definido em 15/12/2026: 2 anos a partir da compra. Falta preencher{" "}
+              <code>workload</code> e <code>certificate</code> em <code>src/lib/content/courses.ts</code> para o curso
+              Dificuldades na Aprendizagem (R$ 598,00), sem prometer o que ainda não foi confirmado (CDC Art. 30/31).
             </p>
           </article>
 

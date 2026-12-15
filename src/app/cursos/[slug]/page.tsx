@@ -3,10 +3,10 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Check, CirclePlay, Info, Layers } from "lucide-react";
 import { CommercialInfo } from "@/components/courses/CommercialInfo";
+import { CoursePurchaseButton } from "@/components/courses/OwnedCourse";
 import { ModuleList } from "@/components/courses/ModuleList";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { PageBanner } from "@/components/layout/PageBanner";
-import { Button } from "@/components/ui/Button";
 import { LinkArrow } from "@/components/ui/LinkArrow";
 import { FaqList } from "@/components/ui/FaqList";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
@@ -42,7 +42,6 @@ export default async function CoursePage({ params }: CoursePageProps) {
   if (!course) notFound();
 
   const lessons = countLessons(course);
-  const purchaseHref = `/cursos/${course.slug}/compra`;
   const { stagger } = motionTokens;
   const ASIDE_START = afterBanner(motionTokens, course.title);
   const WHO_START = afterTitle(motionTokens, "Para quem é");
@@ -64,9 +63,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
               {lessons} aulas
             </li>
           </ul>
-          <Button href={purchaseHref} variant="accent">
-            Quero me inscrever
-          </Button>
+          <CoursePurchaseButton slug={course.slug} variant="accent" />
         </div>
       </PageBanner>
 
@@ -158,9 +155,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       </div>
 
       <StickyActionBar>
-        <Button href={purchaseHref} variant="primary">
-          Quero me inscrever
-        </Button>
+        <CoursePurchaseButton slug={course.slug} variant="primary" />
       </StickyActionBar>
     </>
   );
