@@ -1,6 +1,7 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { stillValidFilter } from "@/lib/content/enrollment-access";
 import type { ProfileStatus, UserRole } from "@/types/database";
 
 export interface AdminUserRow {
@@ -131,7 +132,7 @@ export async function getRegistrationControlSnapshot(): Promise<RegistrationCont
   const admin = createSupabaseAdminClient();
   const [profilesRes, activeEnrollRes, settingRes] = await Promise.all([
     admin.from("profiles").select("status"),
-    admin.from("enrollments").select("*", { count: "exact", head: true }).eq("status", "active"),
+    admin.from("enrollments").select("*", { count: "exact", head: true }).eq("status", "active").or(stillValidFilter()),
     admin.from("site_settings").select("value").eq("key", "registration_control").maybeSingle(),
   ]);
 

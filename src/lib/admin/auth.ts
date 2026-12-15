@@ -4,6 +4,8 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Json, UserRole } from "@/types/database";
+import { stillValidFilter } from "@/lib/content/enrollment-access";
+import { findRepeatPurchases, type RepeatPurchase } from "./repeat-purchases";
 import { getRuntimeSecrets } from "./secrets";
 
 function adminLoginPath(nextPath: string): string {
@@ -68,6 +70,8 @@ export interface AdminDashboardSnapshot {
   };
   integrations: readonly IntegrationStatus[];
   recentAudit: readonly AuditLogPreview[];
+  /** Alunos que pagaram por um curso que já tinham; null quando não deu para conferir. */
+  repeatPurchases: readonly RepeatPurchase[] | null;
 }
 
 /* Garante que apenas administradores autenticados acessem /admin (Server Components, Server Actions e APIs).
@@ -217,13 +221,20 @@ export async function getAdminDashboardSnapshot(session: AdminSession): Promise<
       },
       integrations,
       recentAudit: [],
+      repeatPurchases: session.mode === "live" ? null : [],
     };
   }
 
   const admin = createSupabaseAdminClient();
   const [profilesRes, enrollmentsRes, kiwifyRes, videosRes, auditCountRes, recentAuditRes] = await Promise.all([
     admin.from("profiles").select("*", { count: "exact", head: true }),
-    admin.from("enrollments").select("*", { count: "exact", head: true }).eq("status", "active"),
+    /* shortcut: o Supabase devolve no máximo 1000 linhas, então a conferência de compra repetida só vê as 1000 primeiras
+       matrículas válidas (a contagem é exata); paginar quando a escola passar disso. */
+    admin
+      .from("enrollments")
+      .select("email, user_id, course_slug, status, source, order_id, expires_at, created_at", { count: "exact" })
+      .eq("status", "active")
+      .or(stillValidFilter()),
     admin.from("kiwify_events").select("*", { count: "exact", head: true }),
     admin.from("lesson_videos").select("*", { count: "exact", head: true }),
     admin.from("admin_audit_logs").select("*", { count: "exact", head: true }),
@@ -233,6 +244,11 @@ export async function getAdminDashboardSnapshot(session: AdminSession): Promise<
       .order("created_at", { ascending: false })
       .limit(8),
   ]);
+
+  if (enrollmentsRes.error) console.error(`admin: falha ao conferir compras repetidas (${enrollmentsRes.error.code})`);
+  const repeatPurchases = enrollmentsRes.error
+    ? null
+    : findRepeatPurchases(enrollmentsRes.data.map((row) => ({ ...row, expires_at: row.expires_at ?? null })));
 
   const recentAudit: AuditLogPreview[] = (recentAuditRes.data ?? []).map((row) => ({
     id: row.id,
@@ -254,5 +270,6 @@ export async function getAdminDashboardSnapshot(session: AdminSession): Promise<
     },
     integrations,
     recentAudit,
+    repeatPurchases,
   };
 }

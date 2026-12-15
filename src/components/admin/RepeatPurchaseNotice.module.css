@@ -1,0 +1,37 @@
+/* Mesmo formato do aviso de modo demonstração do painel, no tom de erro. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fdecec;
+  border: 1px solid var(--error);
+  color: var(--navy);
+  font: 500 13.5px/21px var(--font-sans);
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--error);
+}
+
+.text {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  font: 700 14px/21px var(--font-sans);
+  color: var(--error);
+}
+
+.list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
