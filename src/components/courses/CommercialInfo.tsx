@@ -1,6 +1,6 @@
 import { Award, CircleDollarSign, Clock, KeyRound, Layers, CirclePlay } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
+import { CoursePurchaseButton } from "./OwnedCourse";
 import { countLessons } from "@/lib/content/courses";
 import type { Course } from "@/types/content";
 import styles from "./CommercialInfo.module.css";
@@ -51,9 +51,7 @@ export function CommercialInfo({ course }: CommercialInfoProps) {
           </div>
         ))}
       </dl>
-      <Button href={`/cursos/${course.slug}/compra`} variant="primary" className={styles.cta}>
-        Quero me inscrever
-      </Button>
+      <CoursePurchaseButton slug={course.slug} variant="primary" className={styles.cta} />
     </aside>
   );
 }

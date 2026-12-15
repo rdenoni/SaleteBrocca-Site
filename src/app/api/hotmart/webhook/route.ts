@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getRuntimeSecret } from "@/lib/admin/secrets";
+import { getCourse } from "@/lib/content/courses";
+import { accessExpiresAt } from "@/lib/kiwify/access";
 import { checkRateLimit, extractClientIp } from "@/lib/security/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -139,6 +141,10 @@ export async function POST(request: Request) {
           source: "hotmart",
           order_id: transactionId,
           product_id: product.id ? String(product.id) : null,
+          /* Mesmo prazo da Kiwify; reembolso e chargeback não mexem na data. */
+          ...(enrollStatus === "active"
+            ? { expires_at: accessExpiresAt(getCourse("dificuldades-na-aprendizagem")?.kiwify.accessMonths, new Date()) }
+            : {}),
         },
         { onConflict: "source,order_id,course_slug" },
       );

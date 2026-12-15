@@ -1,10 +1,12 @@
 import "server-only";
 
 import { CONFIRM_PATH, SET_PASSWORD_PATH } from "@/lib/auth-paths";
+import { getCourse } from "@/lib/content/courses";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { absoluteUrl } from "@/lib/site-url";
 import type { Json } from "@/types/database";
 import { classifyExistingEvent, type ClaimResult, type KiwifyStore } from "./handler";
+import { accessExpiresAt } from "./access";
 
 /* Postgres: violação de unique. */
 const UNIQUE_VIOLATION = "23505";
@@ -68,6 +70,7 @@ export function createSupabaseKiwifyStore(): KiwifyStore {
           source: "kiwify",
           order_id: orderId,
           product_id: productId,
+          expires_at: accessExpiresAt(getCourse(courseSlug)?.kiwify.accessMonths, new Date()),
         },
         { onConflict: "source,order_id,course_slug", ignoreDuplicates: true },
       );

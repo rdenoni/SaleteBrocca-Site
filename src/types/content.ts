@@ -36,6 +36,9 @@ export interface KiwifyLink {
   checkoutUrl: string | null;
   /** ID do produto na Kiwify; o webhook usa para descobrir qual curso liberar. */
   productId: string | null;
+  /** Meses de acesso a partir da confirmação da compra (o webhook grava o fim em enrollments.expires_at). Sem o
+      campo, o acesso não vence. Manter igual ao texto de `commercial.access`. */
+  accessMonths?: number;
 }
 
 /** "available": no ar e à venda. "coming-soon": aparece nos catálogos, mas desabilitado (ainda não existe). */

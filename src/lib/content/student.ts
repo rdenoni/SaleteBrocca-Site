@@ -82,6 +82,13 @@ export interface EnrollmentSummary {
   courseTitle: string;
   status: EnrollmentStatus;
   createdAt: string;
+  /** Fim do acesso (ISO) ou null quando a matrícula não vence. */
+  expiresAt: string | null;
+}
+
+/** Matrícula que ainda libera o curso: ativa e dentro do prazo. */
+export function enrollmentGrantsAccess(item: EnrollmentSummary, nowMs: number = Date.now()): boolean {
+  return item.status === "active" && (!item.expiresAt || Date.parse(item.expiresAt) > nowMs);
 }
 
 /** Matrículas do aluno (qualquer status), da mais recente para a mais antiga. O RLS já limita às linhas dele. */
@@ -91,7 +98,7 @@ export const getEnrollments = cache(async (): Promise<readonly EnrollmentSummary
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("enrollments")
-    .select("course_slug, status, created_at")
+    .select("course_slug, status, created_at, expires_at")
     .eq("user_id", session.userId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Falha ao carregar as matrículas: ${error.message}`);
@@ -100,6 +107,7 @@ export const getEnrollments = cache(async (): Promise<readonly EnrollmentSummary
     courseTitle: getCourse(row.course_slug)?.title ?? row.course_slug,
     status: row.status,
     createdAt: row.created_at,
+    expiresAt: row.expires_at ?? null,
   }));
 });
 
@@ -203,10 +211,10 @@ export function lessonHref(courseSlug: string, lesson: LessonRef): string {
   return `/area-do-aluno/cursos/${courseSlug}/aulas/${lesson.slug}`;
 }
 
-/** Slugs dos cursos com matrícula ativa do aluno logado. */
+/** Slugs dos cursos com matrícula ativa e dentro do prazo do aluno logado. */
 const getActiveCourseSlugs = cache(async (): Promise<readonly string[]> => {
   const enrollments = await getEnrollments();
-  return [...new Set(enrollments.filter((item) => item.status === "active").map((item) => item.courseSlug))];
+  return [...new Set(enrollments.filter((item) => enrollmentGrantsAccess(item)).map((item) => item.courseSlug))];
 });
 
 /** Cursos do aluno: na demonstração, o catálogo; com login, só os de matrícula ativa (e que existem no catálogo). */

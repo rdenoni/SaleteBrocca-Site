@@ -73,8 +73,10 @@ test.describe("Cursos — página do curso", () => {
     await expect(info).toContainText("6");
     await expect(info).toContainText("21");
     await expect(info.getByText("A confirmar")).toHaveCount(0);
-    /* Valor confirmado (R$ 598,00) aparece; carga horária, certificado e acesso seguem sem confirmação e ocultos. */
-    for (const label of ["Carga horária", "Certificado", "Acesso"]) {
+    /* Valor (R$ 598,00) e acesso (2 anos) confirmados aparecem; carga horária e certificado seguem ocultos. */
+    await expect(info.getByText("Acesso", { exact: true })).toBeVisible();
+    await expect(info.getByText(getCourse(SLUG)?.commercial.access ?? "", { exact: true })).toBeVisible();
+    for (const label of ["Carga horária", "Certificado"]) {
       await expect(info.getByText(label, { exact: true })).toHaveCount(0);
     }
     const price = getCourse(SLUG)?.commercial.price ?? "";

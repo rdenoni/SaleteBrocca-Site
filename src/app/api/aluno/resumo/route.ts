@@ -83,6 +83,7 @@ export async function GET() {
       initials: initialsOf(name),
       email: session.email,
       courseCount: courses.length,
+      courseSlugs: courses.map((course) => course.slug),
       notifications,
     };
     return NextResponse.json(summary, { headers: PRIVATE_NO_STORE });
