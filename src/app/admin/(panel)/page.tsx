@@ -12,6 +12,7 @@ import {
   Webhook,
 } from "lucide-react";
 import Link from "next/link";
+import { RepeatPurchaseNotice } from "@/components/admin/RepeatPurchaseNotice";
 import { getAdminDashboardSnapshot, requireAdmin } from "@/lib/admin/auth";
 import { ALL_ADMIN_NAV_ITEMS } from "@/lib/admin/nav";
 import styles from "./admin.module.css";
@@ -46,7 +47,7 @@ export default async function AdminDashboardPage() {
     {
       label: "Matrículas ativas",
       value: formatCount(snapshot.counts.activeEnrollments),
-      hint: snapshot.mode === "live" ? "Status active em enrollments" : "Conecte o Supabase",
+      hint: snapshot.mode === "live" ? "Ativas e dentro do prazo de acesso" : "Conecte o Supabase",
       icon: ShieldCheck,
     },
     {
@@ -110,6 +111,8 @@ export default async function AdminDashboardPage() {
           </span>
         </div>
       ) : null}
+
+      <RepeatPurchaseNotice items={snapshot.repeatPurchases} />
 
       <section aria-label="Resumo do banco">
         <div className={styles.kpiGrid}>

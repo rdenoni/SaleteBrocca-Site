@@ -7,6 +7,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { EnrollmentStatus } from "@/types/database";
 import type { Course, CourseProgress, LessonRef, LessonStatus } from "@/types/content";
 import { getCourse, getCourses } from "./courses";
+import { enrollmentGrantsAccess } from "./enrollment-access";
+
+export { enrollmentGrantsAccess };
 
 /* Dois modos, decididos por `isSupabaseConfigured()`:
    - sem Supabase (deploy atual e testes): demonstração, com o progresso de EXEMPLO abaixo e o aviso na tela;
@@ -84,11 +87,6 @@ export interface EnrollmentSummary {
   createdAt: string;
   /** Fim do acesso (ISO) ou null quando a matrícula não vence. */
   expiresAt: string | null;
-}
-
-/** Matrícula que ainda libera o curso: ativa e dentro do prazo. */
-export function enrollmentGrantsAccess(item: EnrollmentSummary, nowMs: number = Date.now()): boolean {
-  return item.status === "active" && (!item.expiresAt || Date.parse(item.expiresAt) > nowMs);
 }
 
 /** Matrículas do aluno (qualquer status), da mais recente para a mais antiga. O RLS já limita às linhas dele. */
