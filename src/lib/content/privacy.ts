@@ -1,6 +1,6 @@
 /* Política de privacidade: descreve só o que o código do site faz de fato (auditoria em docs/06, docs/08 e docs/09).
-   O que depende de decisão da cliente (CPF/CNPJ, endereço, encarregado, prazos de guarda, mecanismo de transferência
-   internacional) aparece como "A confirmar" na página. A redação jurídica final é pendência 10 (docs/07). */
+   O que ainda depende de decisão da cliente (endereço comercial e mecanismo de transferência internacional)
+   aparece como "A confirmar" na página. A redação jurídica final é pendência 10 (docs/07). */
 
 export interface DataFlow {
   id: string;
@@ -84,12 +84,14 @@ export const DATA_FLOWS: readonly DataFlow[] = [
     title: "Acesso ao site e segurança de sessão",
     fields: [
       "Dados técnicos de conexão, como endereço IP, data, hora e página acessada",
-      "Na Área do Aluno: dispositivo/navegador e localização aproximada para prevenção de acessos indevidos",
+      "Na Área do Aluno, em sessões logadas: endereço IP, dispositivo/navegador, localização aproximada e data e hora do primeiro e do último acesso",
     ],
     status:
-      "O provedor de hospedagem registra dados técnicos para segurança e estabilidade. Na Área do Aluno, o sistema mantém registro das sessões ativas para permitir revogação e prevenir compartilhamento indevido. O site não usa ferramenta de análise de visitas sem o seu consentimento.",
-    purpose: "Manter o site no ar, proteger sua conta, evitar abusos e investigar falhas.",
-    legalBasis: "Legítimo interesse (art. 7º, IX), limitado ao que é necessário para a segurança e o funcionamento.",
+      "O provedor de hospedagem registra dados técnicos para segurança e estabilidade. Na Área do Aluno, o sistema registra o endereço IP, o dispositivo, a localização aproximada e a data e hora do primeiro e do último acesso de cada dispositivo, para segurança, para permitir a revogação de sessões e para cumprir a obrigação legal de guarda de registros de acesso (art. 15 do Marco Civil da Internet, Lei 12.965/2014). O site não usa ferramenta de análise de visitas sem o seu consentimento.",
+    purpose:
+      "Manter o site no ar, proteger sua conta, evitar abusos, investigar falhas e guardar os registros de acesso exigidos por lei.",
+    legalBasis:
+      "Legítimo interesse (art. 7º, IX), limitado ao que é necessário para a segurança e o funcionamento, e cumprimento de obrigação legal (art. 7º, II) quanto aos registros de acesso do Marco Civil da Internet.",
   },
 ];
 
@@ -141,8 +143,8 @@ export const DATA_SUBJECT_RIGHTS: readonly string[] = [
   "Confirmar se seus dados são tratados e ter acesso a eles",
   "Corrigir dados incompletos, inexatos ou desatualizados",
   "Pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários, excessivos ou tratados em desacordo com a lei",
-  "Pedir a portabilidade dos dados",
-  "Pedir a eliminação dos dados tratados com o seu consentimento",
+  "Pedir a portabilidade dos dados: se você é aluno, baixe seus dados em arquivo JSON em Minha conta, na Área do Aluno, no botão “Baixar meus dados”",
+  "Pedir a eliminação dos dados tratados com o seu consentimento: se você é aluno, use “Pedir exclusão da conta” em Minha conta; também é possível pedir por e-mail ao Encarregado",
   "Saber com quem seus dados são compartilhados",
   "Saber que pode não dar o consentimento e o que acontece se não der",
   "Revogar o consentimento a qualquer momento",
@@ -186,5 +188,5 @@ export const COOKIE_CATEGORIES: readonly CookieCategory[] = [
   },
 ];
 
-/** Data da versão aprovada (AAAA-MM-DD); null enquanto o texto jurídico não for confirmado pela cliente. */
-export const PRIVACY_UPDATED_AT: string | null = null;
+/** Data da última atualização do texto (AAAA-MM-DD); a página mostra "16 de dezembro de 2026". */
+export const PRIVACY_UPDATED_AT: string | null = "2026-12-16";

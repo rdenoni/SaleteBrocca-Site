@@ -11,9 +11,10 @@ import {
   type ClaimResult,
   type KiwifyHandlerDeps,
   type KiwifyStore,
+  type RecordTransactionInput,
   type StoredEventState,
 } from "../src/lib/kiwify/handler";
-import { parseKiwifyPayload, type KiwifyEvent } from "../src/lib/kiwify/payload";
+import { commissionsInCents, parseKiwifyPayload, type KiwifyEvent } from "../src/lib/kiwify/payload";
 import { verifyKiwifySignature } from "../src/lib/kiwify/signature";
 
 /* Lógica pura do webhook da Kiwify (sem navegador): roda uma vez, no projeto "desktop".
@@ -84,6 +85,63 @@ test.describe("Kiwify: leitura do payload", () => {
       orderStatus: "paid",
       productId: PRODUCT_ID,
       email: "aluna@example.com",
+      customerName: "Aluna de Teste",
+      productName: "Produto de teste",
+      commissions: { chargeAmount: null, kiwifyFee: null, myCommission: null },
+      occurredAt: null,
+    });
+  });
+
+  test("lê nome, produto, valores (Commissions) e data com fuso", () => {
+    const parsed = parseKiwifyPayload({
+      order_id: "o-1",
+      Customer: { full_name: " Maria  ", email: "m@example.com" },
+      Product: { product_name: "Curso X" },
+      Commissions: { charge_amount: 59800, kiwify_fee: "5625", my_commission: 54175, product_base_price: 59800 },
+      approved_date: "2026-11-17T12:00:00-03:00",
+    });
+    expect(parsed).toMatchObject({
+      customerName: "Maria",
+      productName: "Curso X",
+      commissions: { chargeAmount: 59800, kiwifyFee: 5625, myCommission: 54175 },
+      occurredAt: "2026-11-17T15:00:00.000Z",
+    });
+  });
+
+  test("valores inválidos viram null e data sem fuso é ignorada (cai em created_at com fuso)", () => {
+    const parsed = parseKiwifyPayload({
+      order_id: "o-1",
+      Commissions: { charge_amount: -1, kiwify_fee: "abc", my_commission: null },
+      approved_date: "2026-11-17 12:00",
+      created_at: "2026-11-17T12:00:00Z",
+    });
+    expect(parsed?.commissions).toEqual({ chargeAmount: null, kiwifyFee: null, myCommission: null });
+    expect(parsed?.occurredAt).toBe("2026-11-17T12:00:00.000Z");
+    expect(parseKiwifyPayload({ order_id: "o-1", approved_date: "2026-11-17 12:00" })?.occurredAt).toBeNull();
+  });
+
+  test("commissionsInCents: a unidade é decidida uma vez por evento (inteiros = centavos, algum decimal = reais)", () => {
+    expect(commissionsInCents({ chargeAmount: 59800, kiwifyFee: 5625, myCommission: 54175 })).toEqual({
+      gross: 59800,
+      fee: 5625,
+      net: 54175,
+    });
+    /* Um campo inteiro (598) ao lado de decimais: todos em reais, sem misturar unidades. */
+    expect(commissionsInCents({ chargeAmount: 598, kiwifyFee: 56.25, myCommission: 541.75 })).toEqual({
+      gross: 59800,
+      fee: 5625,
+      net: 54175,
+    });
+    /* Texto "598.00": o ponto no cru marca reais mesmo com o número inteiro. */
+    const parsed = parseKiwifyPayload({
+      order_id: "o-1",
+      Commissions: { charge_amount: "598.00", kiwify_fee: "56.25", my_commission: "541.75" },
+    });
+    expect(commissionsInCents(parsed!.commissions)).toEqual({ gross: 59800, fee: 5625, net: 54175 });
+    expect(commissionsInCents({ chargeAmount: null, kiwifyFee: null, myCommission: null })).toEqual({
+      gross: null,
+      fee: null,
+      net: null,
     });
   });
 
@@ -123,6 +181,10 @@ test.describe("Kiwify: decisão", () => {
     orderStatus: "paid",
     productId: PRODUCT_ID,
     email: "aluna@example.com",
+    customerName: "Aluna de Teste",
+    productName: "Produto de teste",
+    commissions: { chargeAmount: null, kiwifyFee: null, myCommission: null },
+    occurredAt: null,
   };
 
   test("compra aprovada libera o curso", () => {
@@ -201,7 +263,9 @@ class FakeStore implements KiwifyStore {
   readonly grants: { email: string; courseSlug: string; orderId: string }[] = [];
   readonly revokes: { orderId: string; courseSlug: string | null; status: string }[] = [];
   readonly invites: string[] = [];
-  failOn: "grant" | "invite" | "claim" | null = null;
+  readonly transactions: RecordTransactionInput[] = [];
+  readonly leadsConverted: { email: string; name: string | null }[] = [];
+  failOn: "grant" | "invite" | "claim" | "transaction" | "lead" | null = null;
   failMarkFailed = false;
   nowMs = NOW_MS;
 
@@ -271,6 +335,16 @@ class FakeStore implements KiwifyStore {
       }
     }
     return affected;
+  }
+
+  async recordTransaction(input: RecordTransactionInput): Promise<void> {
+    if (this.failOn === "transaction") throw new Error("falha ao gravar transação");
+    this.transactions.push(input);
+  }
+
+  async markLeadConverted(email: string, name: string | null): Promise<void> {
+    if (this.failOn === "lead") throw new Error("falha ao gravar lead");
+    this.leadsConverted.push({ email, name });
   }
 
   async inviteStudent(email: string): Promise<void> {
@@ -432,6 +506,12 @@ test.describe("Kiwify: handler", () => {
 const APPROVED_KEY = "fixture-order-0001|order_approved";
 const REFUND_BODY = () => fixtureWith({ order_status: "refunded", webhook_event_type: "order_refunded" });
 const ENROLLMENT_KEY = `fixture-order-0001|${COURSE_SLUG}`;
+/* Valores em centavos: R$ 598,00 cobrados, taxa R$ 56,25, líquido R$ 541,75. */
+const WITH_AMOUNTS = (changes: Record<string, unknown> = {}) =>
+  fixtureWith({
+    Commissions: { charge_amount: 59800, kiwify_fee: 5625, my_commission: 54175 },
+    ...changes,
+  });
 
 test.describe("Kiwify: reenvio de evento (200 só se já processado)", () => {
   test("classifyExistingEvent: processado, falho, em andamento e vencido", () => {
@@ -586,11 +666,28 @@ test.describe("Kiwify: retenção mínima do payload (LGPD)", () => {
       order_status: "paid",
       webhook_event_type: "order_approved",
       product_id: PRODUCT_ID,
+      charge_amount: null,
+      kiwify_fee: null,
+      my_commission: null,
     });
     const text = JSON.stringify(stored).toLowerCase();
     for (const personal of ["example.com", "aluna", "full_name", "customer", "product_name"]) {
       expect(text).not.toContain(personal);
     }
+  });
+
+  test("guarda os valores crus de Commissions e nenhum dado pessoal", async () => {
+    const { store, deps } = setup();
+    await post(WITH_AMOUNTS(), deps);
+    expect(store.events.get(APPROVED_KEY)?.payload).toEqual({
+      order_id: "fixture-order-0001",
+      order_status: "paid",
+      webhook_event_type: "order_approved",
+      product_id: PRODUCT_ID,
+      charge_amount: "59800",
+      kiwify_fee: "5625",
+      my_commission: "54175",
+    });
   });
 
   test("evento sem produto grava product_id nulo", async () => {
@@ -601,7 +698,102 @@ test.describe("Kiwify: retenção mínima do payload (LGPD)", () => {
       order_status: "paid",
       webhook_event_type: "order_approved",
       product_id: null,
+      charge_amount: null,
+      kiwify_fee: null,
+      my_commission: null,
     });
+  });
+});
+
+const EXPECTED_AMOUNTS = { grossCents: 59800, feeCents: 5625, netCents: 54175 };
+
+test.describe("Kiwify: Financeiro (transactions) e CRM (leads)", () => {
+  test("aprovação grava a transação paga com nome, produto, curso e valores, e converte o lead", async () => {
+    const { store, deps } = setup();
+    expect((await post(WITH_AMOUNTS(), deps)).status).toBe(200);
+    expect(store.transactions).toEqual([
+      {
+        orderId: "fixture-order-0001",
+        status: "paid",
+        email: "aluna@example.com",
+        customerName: "Aluna de Teste",
+        productName: "Produto de teste",
+        courseSlug: COURSE_SLUG,
+        ...EXPECTED_AMOUNTS,
+        occurredAt: null,
+        refundReason: null,
+      },
+    ]);
+    expect(store.leadsConverted).toEqual([{ email: "aluna@example.com", name: "Aluna de Teste" }]);
+  });
+
+  test("sem Commissions a transação ainda é gravada, com valores nulos (o banco usa 0)", async () => {
+    const { store, deps } = setup();
+    await post(FIXTURE, deps);
+    expect(store.transactions[0]).toMatchObject({ status: "paid", grossCents: null, feeCents: null, netCents: null });
+  });
+
+  test("reembolso e chargeback gravam o status e o motivo, sem converter lead", async () => {
+    const { store, deps } = setup();
+    await post(WITH_AMOUNTS({ order_status: "refunded", webhook_event_type: "order_refunded" }), deps);
+    await post(WITH_AMOUNTS({ order_status: "chargedback", webhook_event_type: "chargeback" }), deps);
+    expect(store.transactions.map((t) => [t.status, t.refundReason])).toEqual([
+      ["refunded", "order_refunded"],
+      ["chargeback", "chargeback"],
+    ]);
+    expect(store.transactions[0]).toMatchObject({ courseSlug: COURSE_SLUG, ...EXPECTED_AMOUNTS });
+    expect(store.leadsConverted).toHaveLength(0);
+  });
+
+  test("reembolso sem e-mail nem produto ainda chega ao store (que só atualiza o existente)", async () => {
+    const { store, deps } = setup();
+    const body = JSON.stringify({ order_id: "o-7", order_status: "refunded", webhook_event_type: "order_refunded" });
+    await post(body, deps);
+    expect(store.transactions).toMatchObject([{ orderId: "o-7", status: "refunded", email: null, courseSlug: null }]);
+  });
+
+  test("eventos só registrados (pix, produto desconhecido, sem e-mail) não gravam transação nem lead", async () => {
+    const { store, deps } = setup();
+    await post(fixtureWith({ order_status: "waiting_payment", webhook_event_type: "pix_created" }), deps);
+    await post(fixtureWith({ Product: { product_id: "produto-da-loja" } }), deps);
+    await post(fixtureWith({ Customer: {} }), deps);
+    expect(store.transactions).toHaveLength(0);
+    expect(store.leadsConverted).toHaveLength(0);
+  });
+
+  test("falha ao gravar a transação não barra a matrícula: 200, convite enviado, lead convertido e aviso no log", async () => {
+    const { store, logs, deps } = setup();
+    store.failOn = "transaction";
+    const result = await post(FIXTURE, deps);
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ result: "processed", action: "grant", note: "financeiro_ou_crm_falhou" });
+    expect(store.grants).toHaveLength(1);
+    expect(store.invites).toEqual(["aluna@example.com"]);
+    expect(store.leadsConverted).toHaveLength(1);
+    expect(store.stateOf(APPROVED_KEY)).toBe("processed");
+    const warning = logs.find((line) => line.includes("falha ao gravar transação"));
+    expect(warning).toContain("fixture-order-0001 order_approved");
+    for (const line of logs) expect(line.toLowerCase()).not.toContain("example.com");
+  });
+
+  test("falha ao converter o lead também não barra a matrícula e a transação fica gravada", async () => {
+    const { store, logs, deps } = setup();
+    store.failOn = "lead";
+    const result = await post(FIXTURE, deps);
+    expect(result.status).toBe(200);
+    expect(store.grants).toHaveLength(1);
+    expect(store.invites).toHaveLength(1);
+    expect(store.transactions).toHaveLength(1);
+    expect(logs.some((line) => line.includes("falha ao gravar lead"))).toBe(true);
+  });
+
+  test("falha ao gravar a transação num reembolso não impede a revogação", async () => {
+    const { store, deps } = setup();
+    await post(FIXTURE, deps);
+    store.failOn = "transaction";
+    const result = await post(REFUND_BODY(), deps);
+    expect(result.status).toBe(200);
+    expect(store.enrollments.get(ENROLLMENT_KEY)?.status).toBe("refunded");
   });
 });
 

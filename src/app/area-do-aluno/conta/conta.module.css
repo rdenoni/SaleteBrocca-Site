@@ -12,6 +12,14 @@
   gap: var(--space-6);
 }
 
+.rightsPanel {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--light-gray);
+}
+
 .stack {
   display: flex;
   flex-direction: column;

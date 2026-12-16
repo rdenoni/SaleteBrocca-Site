@@ -38,8 +38,8 @@ export default function TermsOfUsePage() {
             <Info aria-hidden="true" />
             <span>
               <strong>Revisão jurídica recomendada.</strong> Estes termos refletem as regras da legislação brasileira
-              (CDC, Lei de Direitos Autorais e LGPD) e o funcionamento atual do site. Os campos marcados como “A
-              confirmar” aguardam apenas o preenchimento cadastral da titular.
+              (CDC, Lei de Direitos Autorais e LGPD) e o funcionamento atual do site. O campo marcado como “A
+              confirmar” (endereço comercial) aguarda apenas o preenchimento cadastral da titular.
             </span>
           </p>
 
@@ -77,9 +77,7 @@ export default function TermsOfUsePage() {
               )}
               <div>
                 <dt>CPF ou CNPJ</dt>
-                <dd>
-                  <Pending />
-                </dd>
+                <dd>CPF 612.693.957-34</dd>
               </div>
               <div>
                 <dt>Endereço comercial</dt>

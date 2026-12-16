@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "@/styles/globals.css";
 import "@/styles/motion.css";
 import { PublicChrome } from "@/components/layout/PublicChrome";
+import { SessionHeartbeat } from "@/components/layout/SessionHeartbeat";
 import { getPublicSocialLinks } from "@/lib/admin/cms";
 import { getFooterColumns } from "@/lib/content/footer";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/content/site";
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <noscript>
           <style>{NOSCRIPT_REVEAL_CSS}</style>
         </noscript>
+        <SessionHeartbeat />
         <MotionProvider>
           <PageTransitionProvider>
             <a className="skip-link" href="#conteudo">

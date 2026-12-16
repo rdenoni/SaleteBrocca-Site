@@ -1,0 +1,104 @@
+/* Direitos do titular (LGPD): dois blocos lado a lado; empilham no celular. */
+.rights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.heading {
+  font: 700 17px/24px var(--font-sans);
+  color: var(--navy);
+}
+
+.text {
+  font: 400 16px/26px var(--font-serif);
+  color: var(--charcoal);
+}
+
+.text a {
+  color: var(--blue-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.confirm {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4);
+  border: 2px solid var(--error);
+  border-radius: var(--radius-sm);
+}
+
+.confirmTitle {
+  font: 700 16px/22px var(--font-sans);
+  color: var(--error);
+}
+
+.confirmTitle:focus-visible {
+  outline: 3px solid var(--blue-strong);
+  outline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 2px solid var(--error);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--error);
+  font: 700 15px/20px var(--font-sans);
+  cursor: pointer;
+}
+
+.danger svg {
+  width: 18px;
+  height: 18px;
+}
+
+.danger:focus-visible {
+  outline: 3px solid var(--blue-strong);
+  outline-offset: 3px;
+}
+
+.status {
+  font: 700 15px/22px var(--font-sans);
+  color: var(--text-muted);
+}
+
+.status[data-error] {
+  color: var(--error);
+}
+
+.status[data-ok] {
+  color: var(--success);
+}
+
+.status:empty {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .rights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

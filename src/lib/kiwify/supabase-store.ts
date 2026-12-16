@@ -4,13 +4,16 @@ import { CONFIRM_PATH, SET_PASSWORD_PATH } from "@/lib/auth-paths";
 import { getCourse } from "@/lib/content/courses";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { absoluteUrl } from "@/lib/site-url";
-import type { Json } from "@/types/database";
+import type { Database, Json } from "@/types/database";
 import { classifyExistingEvent, type ClaimResult, type KiwifyStore } from "./handler";
 import { accessExpiresAt } from "./access";
 
 /* Postgres: violação de unique. */
 const UNIQUE_VIOLATION = "23505";
 const INVITE_REDIRECT_PATH = `${CONFIRM_PATH}?next=${SET_PASSWORD_PATH}`;
+
+const TRANSACTION_PLATFORM = "kiwify";
+type TransactionUpdate = Database["public"]["Tables"]["transactions"]["Update"];
 
 function isExistingUserError(error: { code?: string }): boolean {
   return error.code === "email_exists" || error.code === "user_already_exists";
@@ -99,6 +102,73 @@ export function createSupabaseKiwifyStore(): KiwifyStore {
       const { data, error } = await update.select("id");
       if (error) throw error;
       return data?.length ?? 0;
+    },
+
+    async recordTransaction(input) {
+      /* Só os campos que vieram: no conflito o upsert não toca nas colunas ausentes (um reembolso sem valores não zera o
+         bruto/líquido da venda); na inserção elas assumem o default da tabela. */
+      const fields: TransactionUpdate = { status: input.status };
+      if (input.refundReason) fields.refund_reason = input.refundReason;
+      if (input.customerName) fields.customer_name = input.customerName;
+      if (input.productName) fields.product_name = input.productName;
+      if (input.courseSlug) fields.course_slug = input.courseSlug;
+      if (input.grossCents !== null) fields.gross_amount_cents = input.grossCents;
+      if (input.feeCents !== null) fields.fee_amount_cents = input.feeCents;
+      if (input.netCents !== null) fields.net_amount_cents = input.netCents;
+      if (input.occurredAt) fields.occurred_at = input.occurredAt;
+
+      if (!input.email) {
+        /* customer_email é obrigatório: sem e-mail só dá para atualizar uma transação que já existe. */
+        const { data, error } = await db
+          .from("transactions")
+          .update(fields)
+          .eq("platform", TRANSACTION_PLATFORM)
+          .eq("order_id", input.orderId)
+          .select("id");
+        if (error) throw error;
+        if (!data?.length) console.warn(`kiwify: reembolso/chargeback sem e-mail não achou a transação, pedido ${input.orderId}`);
+        return;
+      }
+
+      const { error } = await db.from("transactions").upsert(
+        { ...fields, status: input.status, platform: TRANSACTION_PLATFORM, order_id: input.orderId, customer_email: input.email },
+        /* Aprovação (reenvio ou atrasada) nunca desfaz reembolso/chargeback; estes sempre atualizam. */
+        { onConflict: "platform,order_id", ignoreDuplicates: input.status === "paid" },
+      );
+      if (error) throw error;
+    },
+
+    async markLeadConverted(email, name, userId) {
+      /* `eq` literal (sem curingas do ilike): todo lead entra com e-mail em minúsculas (API, painel e este webhook);
+         `email` aqui já vem em minúsculas do payload. */
+      const { data: updated, error: updateError } = await db
+        .from("leads")
+        .update({ status: "converted", ...(userId ? { converted_user_id: userId } : {}) })
+        .eq("email", email)
+        .neq("status", "converted")
+        .select("id");
+      if (updateError) throw updateError;
+      if (updated && updated.length > 0) return;
+
+      /* Nenhum lead mudou: ou já estava convertido, ou nunca existiu um com este e-mail. */
+      const { data: existing, error: readError } = await db
+        .from("leads")
+        .select("id")
+        .eq("email", email)
+        .limit(1);
+      if (readError) throw readError;
+      if (existing && existing.length > 0) return;
+
+      /* shortcut: leads não tem unique no e-mail; dois webhooks simultâneos do mesmo e-mail novo podem criar duas linhas.
+         Aceitável (o CRM lista as duas); trocar por índice único em lower(email) se virar problema. */
+      const { error: insertError } = await db.from("leads").insert({
+        name: name ?? email,
+        email,
+        source: "checkout",
+        status: "converted",
+        ...(userId ? { converted_user_id: userId } : {}),
+      });
+      if (insertError) throw insertError;
     },
 
     async inviteStudent(email) {

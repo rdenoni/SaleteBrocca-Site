@@ -57,8 +57,9 @@ export default function PrivacyPage() {
           <p className={styles.notice} role="note">
             <Info aria-hidden="true" />
             <span>
-              <strong>Versão provisória.</strong> Este texto ainda precisa ser validado pela titular do site e por
-              profissional jurídico antes do lançamento. Os itens marcados como “A confirmar” dependem dessa decisão.
+              <strong>Em complemento.</strong> Faltam definir o endereço comercial e o mecanismo de transferência
+              internacional de dados. Esses itens aparecem como “A confirmar” e serão preenchidos assim que forem
+              definidos.
             </span>
           </p>
           <p className={styles.updated}>
@@ -106,9 +107,7 @@ export default function PrivacyPage() {
               )}
               <div>
                 <dt>CPF ou CNPJ</dt>
-                <dd>
-                  <Pending />
-                </dd>
+                <dd>CPF 612.693.957-34</dd>
               </div>
               <div>
                 <dt>Endereço</dt>
@@ -128,18 +127,16 @@ export default function PrivacyPage() {
             <dl className={styles.pendingList}>
               <div>
                 <dt>Encarregado</dt>
-                <dd>
-                  <Pending />
-                </dd>
+                <dd>{PROFILE_NAME}</dd>
               </div>
               <div>
                 <dt>E-mail para pedidos sobre dados</dt>
-                <dd>{EMAIL.href ? <a href={EMAIL.href}>{EMAIL.display}</a> : <Pending />}</dd>
+                <dd>{EMAIL.href ? <a href={EMAIL.href}>{EMAIL.display}</a> : EMAIL.display}</dd>
               </div>
             </dl>
             <p>
-              Enquanto o e-mail não é confirmado, use o <Link href={PRIVACY_FORM_HREF}>formulário de contato</Link> e
-              escolha o assunto “{PRIVACY_SUBJECT}”.
+              Você também pode usar o <Link href={PRIVACY_FORM_HREF}>formulário de contato</Link> e escolher o assunto “
+              {PRIVACY_SUBJECT}”.
             </p>
           </section>
 
@@ -242,34 +239,25 @@ export default function PrivacyPage() {
 
           <section id="retencao" className={styles.section} aria-labelledby="retencao-titulo">
             <h2 id="retencao-titulo">Por quanto tempo guardamos os dados</h2>
-            <p>Guardamos os dados só pelo tempo necessário para a finalidade. Hoje, na prática:</p>
+            <p>Guardamos os dados só pelo tempo necessário para a finalidade. Estes são os prazos:</p>
             <ul className={styles.plainList}>
               <li>
-                Formulários de avaliação e de contato: ainda não são enviados e, portanto, não são guardados.
+                <strong>Registros de acesso</strong> (endereço IP, dispositivo, localização aproximada e data e hora do
+                primeiro e do último acesso de cada dispositivo logado): 6 meses, conforme o art. 15 do Marco Civil da Internet (Lei 12.965/2014).
+                Depois disso, são apagados automaticamente.
+              </li>
+              <li>
+                <strong>Pedidos, matrículas e dados de compra:</strong> 5 anos após o fim do acesso ao curso, pelos prazos
+                do Código de Defesa do Consumidor e pelas obrigações fiscais. O acesso ao curso vale por 2 anos a
+                partir da compra.
+              </li>
+              <li>
+                <strong>Mensagens de contato e pedidos de avaliação:</strong> 2 anos após o último contato. Hoje os
+                formulários ainda não enviam dados; o prazo vale a partir da ativação do envio.
               </li>
               <li>Progresso das aulas: é apagado junto com a conta, se a conta for excluída.</li>
-              <li>
-                Sua escolha sobre cookies: fica no seu navegador até você limpá-lo ou mudá-la.
-              </li>
-              <li>
-                Matrículas e registros de pedidos da Kiwify: o sistema não os apaga sozinho, e o acesso ao curso hoje não
-                tem data de expiração.
-              </li>
+              <li>Sua escolha sobre cookies: fica no seu navegador até você limpá-lo ou mudá-la.</li>
             </ul>
-            <dl className={styles.pendingList}>
-              <div>
-                <dt>Prazo de guarda de matrículas e registros de pedidos</dt>
-                <dd>
-                  <Pending />
-                </dd>
-              </div>
-              <div>
-                <dt>Prazo de guarda das mensagens recebidas pelos formulários</dt>
-                <dd>
-                  <Pending />
-                </dd>
-              </div>
-            </dl>
             <p>Depois do prazo, os dados são apagados ou anonimizados, exceto se a lei exigir que sejam mantidos.</p>
           </section>
 
@@ -345,9 +333,15 @@ export default function PrivacyPage() {
               de atender.
             </p>
             <p>
-              Pela LGPD (art. 19), a confirmação de que tratamos seus dados e o acesso a eles são dados de forma
-              imediata, em formato simplificado, ou em até 15 dias, por declaração completa. Os demais pedidos também são
-              respondidos no prazo legal.
+              Se você é aluno, pode baixar seus dados em arquivo JSON, sem precisar pedir a ninguém, em{" "}
+              <Link href="/area-do-aluno/conta">Minha conta</Link>, no botão “Baixar meus dados”. A exclusão da conta
+              pode ser pedida no mesmo lugar, em “Pedir exclusão da conta”, ou por e-mail ao Encarregado; o pedido é
+              analisado e executado por nossa equipe.
+            </p>
+            <p>
+              Respondemos aos pedidos em até 15 dias, com a declaração completa prevista no art. 19, II, da LGPD. A
+              confirmação de que tratamos seus dados e o acesso a eles também podem ser dados de forma imediata, em
+              formato simplificado.
             </p>
             <h3 id="anpd" className={styles.subtitle}>
               Reclamação à ANPD
