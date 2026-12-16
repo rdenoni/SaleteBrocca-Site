@@ -59,7 +59,7 @@
 
 .quote {
   text-align: center;
-  font: 300 24px/40px var(--font-serif);
+  font: 300 20px/34px var(--font-serif);
 }
 
 .markOpen,
@@ -291,8 +291,8 @@
 
 @media (max-width: 767px) {
   .quote {
-    font-size: 20px;
-    line-height: 34px;
+    font-size: 18px;
+    line-height: 30px;
   }
 
   .markOpen,
