@@ -83,7 +83,7 @@ export const MANAGED_INTEGRATION_KEYS = [
     secret: true,
     generatable: false,
     placeholder: "re_...",
-    help: "Chave da Resend com domínio saletebrocca.com verificado para responder e-mails.",
+    help: "Chave Full access da Resend (envia respostas e lê os e-mails recebidos), com domínio saletebrocca.com verificado.",
   },
   {
     key: "ADMIN_FROM_EMAIL",
@@ -102,6 +102,15 @@ export const MANAGED_INTEGRATION_KEYS = [
     generatable: true,
     placeholder: "Token aleatório para x-inbound-token",
     help: "Protege o endpoint /api/admin/emails/inbound contra envios não autorizados.",
+  },
+  {
+    key: "RESEND_INBOUND_WEBHOOK_SECRET",
+    group: "ADM E-mails (Resend)",
+    label: "Segredo do Webhook de E-mails Recebidos (Resend)",
+    secret: true,
+    generatable: false,
+    placeholder: "whsec_...",
+    help: "Signing secret do webhook email.received no Resend, apontado para /api/admin/emails/inbound.",
   },
 ] as const;
 
