@@ -20,7 +20,7 @@ test.describe("Privacidade", () => {
   test("fluxos reais de dados, direitos da LGPD e texto jurídico pendente", async ({ page }) => {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1, name: "Política de privacidade" })).toBeVisible();
-    await expect(page.getByRole("note").filter({ hasText: "Versão provisória." })).toBeVisible();
+    await expect(page.getByRole("note").filter({ hasText: "Em complemento." })).toBeVisible();
 
     const dados = page.locator("#dados");
     await expect(dados.getByRole("link", { name: "Pedido de avaliação" })).toHaveAttribute("href", "/avaliacao#formulario");
@@ -64,8 +64,9 @@ test.describe("Privacidade", () => {
       "href",
       "/contato#formulario",
     );
-    /* CPF/CNPJ, endereço, encarregado, e-mail, transferência e prazos ainda não foram definidos pela cliente. */
-    expect(await page.locator("main .pending").count()).toBeGreaterThanOrEqual(8);
+    /* Definidos em 16/12/2026: CPF, Encarregada e prazos. Faltam endereço comercial e transferência internacional. */
+    await expect(page.locator("main").getByText("CPF 612.693.957-34")).toBeVisible();
+    await expect(page.locator("main .pending")).toHaveCount(2);
   });
 
   test("cookies: só necessários hoje e botão que reabre as preferências", async ({ page }) => {

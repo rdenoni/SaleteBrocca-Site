@@ -1,11 +1,29 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isCleanupDue, sessionRetentionCutoff } from "@/lib/admin/session-retention";
 import { checkRateLimit, extractClientIp } from "@/lib/security/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
+const PURGE_INTERVAL_MS = 60 * 60 * 1000;
+
+// shortcut: limpeza oportunista (no máx. 1x/h por instância do servidor, sem agendador); trocar por função agendada
+// (Supabase pg_cron ou Netlify Scheduled Function) se o tráfego cair a ponto de a rota ficar dias sem rodar.
+let lastPurgeAt = 0;
+
+async function purgeExpiredSessions(admin: ReturnType<typeof createSupabaseAdminClient>): Promise<void> {
+  const now = Date.now();
+  if (!isCleanupDue(lastPurgeAt, now, PURGE_INTERVAL_MS)) return;
+  lastPurgeAt = now;
+  try {
+    const { error } = await admin.from("user_sessions").delete().lt("last_seen_at", sessionRetentionCutoff(now));
+    if (error) console.error("[heartbeat] falha ao apagar sessões antigas:", error.code, error.message);
+  } catch (err) {
+    console.error("[heartbeat] falha ao apagar sessões antigas:", err instanceof Error ? err.message : "erro desconhecido");
+  }
+}
 
 function parseDevice(ua: string): string {
   const browser = /Edg\//.test(ua)
@@ -88,7 +106,25 @@ export async function POST(request: Request) {
   const sessionKey = createHash("sha256").update(`${user.id}:${ipAddress}:${deviceLabel}`).digest("hex").slice(0, 32);
 
   const admin = createSupabaseAdminClient();
-  await admin.from("user_sessions").upsert(
+
+  /* "Encerrar sessão" no painel grava status 'revoked'; o upsert abaixo o desfaria. Só uma entrada nova (login depois
+     da revogação) reativa a sessão; senão encerra o login deste aparelho. */
+  const { data: existing, error: readError } = await admin
+    .from("user_sessions")
+    .select("status, last_seen_at")
+    .eq("session_key", sessionKey)
+    .maybeSingle();
+  if (readError) {
+    console.error("[heartbeat] falha ao ler sessão:", readError.code, readError.message);
+    return NextResponse.json({ error: "Falha ao registrar sessão." }, { status: 500, headers: NO_STORE });
+  }
+  const signedInAfterRevoke = Date.parse(user.last_sign_in_at ?? "") > Date.parse(existing?.last_seen_at ?? "");
+  if (existing?.status === "revoked" && !signedInAfterRevoke) {
+    await supabase.auth.signOut({ scope: "local" });
+    return NextResponse.json({ error: "Sessão encerrada pelo administrador." }, { status: 403, headers: NO_STORE });
+  }
+
+  const { error } = await admin.from("user_sessions").upsert(
     {
       user_id: user.id,
       user_email: user.email ?? "",
@@ -106,6 +142,11 @@ export async function POST(request: Request) {
     },
     { onConflict: "session_key" },
   );
+  if (error) {
+    console.error("[heartbeat] falha ao gravar sessão:", error.code, error.message);
+    return NextResponse.json({ error: "Falha ao registrar sessão." }, { status: 500, headers: NO_STORE });
+  }
 
+  await purgeExpiredSessions(admin);
   return NextResponse.json({ ok: true });
 }

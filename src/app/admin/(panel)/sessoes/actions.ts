@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { logAdminAction, requireAdmin } from "@/lib/admin/auth";
+import { sessionRetentionCutoff } from "@/lib/admin/session-retention";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function revokeSessionAction(formData: FormData): Promise<void> {
@@ -33,7 +34,7 @@ export async function cleanupOldSessionsAction(): Promise<void> {
   const session = await requireAdmin("/admin/sessoes");
   if (session.mode !== "live") return;
 
-  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const cutoff = sessionRetentionCutoff(Date.now());
   const admin = createSupabaseAdminClient();
   await admin.from("user_sessions").delete().lt("last_seen_at", cutoff);
   await logAdminAction({

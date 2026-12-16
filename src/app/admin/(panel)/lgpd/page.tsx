@@ -60,18 +60,18 @@ const LGPD_PILLARS: readonly LgpdPillar[] = [
   {
     number: 7,
     title: "Retenção de Dados",
-    status: "Em implementação",
+    status: "Conforme",
     description:
-      "Política de retenção de dados em definição. Sessões antigas podem ser limpas manualmente pelo administrador.",
+      "Política de retenção publicada em /privacidade: registros de acesso por 6 meses (art. 15 do Marco Civil da Internet), apagados automaticamente; pedidos por 5 anos; mensagens de contato por 2 anos.",
     actionHref: "/admin/sessoes",
-    actionLabel: "Limpar sessões antigas",
+    actionLabel: "Ver sessões",
   },
   {
     number: 8,
     title: "Direitos do Titular",
-    status: "Parcial",
+    status: "Conforme",
     description:
-      "Usuários podem acessar e editar seus dados via perfil. Portabilidade (backup JSON) e exclusão de conta podem ser executadas pelo administrador.",
+      "O aluno baixa os próprios dados (JSON) e pede a exclusão da conta em Minha Conta; o administrador executa a exclusão e a portabilidade em Usuários. Os pedidos são respondidos em até 15 dias pelo Encarregado (contato@saletebrocca.com).",
     actionHref: "/admin/usuarios",
     actionLabel: "Gerenciar titulares",
   },
@@ -80,7 +80,10 @@ const LGPD_PILLARS: readonly LgpdPillar[] = [
 export default async function AdminLgpdPage() {
   await requireAdmin("/admin/lgpd");
 
-  const conformes = LGPD_PILLARS.filter((p) => p.status === "Conforme").length;
+  const countByStatus = (status: LgpdPillar["status"]) => LGPD_PILLARS.filter((p) => p.status === status).length;
+  const conformes = countByStatus("Conforme");
+  const emImplementacao = countByStatus("Em implementação");
+  const parciais = countByStatus("Parcial");
 
   return (
     <div className={styles.stack}>
@@ -98,8 +101,8 @@ export default async function AdminLgpdPage() {
           <span className={`${styles.pill} ${styles.pillActive}`}>
             {conformes} de {LGPD_PILLARS.length} pilares conformes
           </span>
-          <span className={styles.pill}>1 em implementação</span>
-          <span className={styles.pill}>1 parcial</span>
+          {emImplementacao > 0 && <span className={styles.pill}>{emImplementacao} em implementação</span>}
+          {parciais > 0 && <span className={styles.pill}>{parciais} parcial</span>}
         </div>
       </header>
 
@@ -144,10 +147,10 @@ export default async function AdminLgpdPage() {
 
         <div className={styles.itemList}>
           <article className={styles.itemCard}>
-            <h3 className={styles.itemTitle}>1. CPF ou CNPJ e endereço comercial (Decreto 7.962/2013)</h3>
+            <h3 className={styles.itemTitle}>1. Endereço comercial (Decreto 7.962/2013)</h3>
             <p className={styles.itemDesc}>
-              Substituir os selos &ldquo;A confirmar&rdquo; em <code>/privacidade</code> e{" "}
-              <code>/termos-de-uso</code> pelo CPF/CNPJ e endereço comercial oficial.
+              CPF da titular já publicado em <code>/privacidade</code> e <code>/termos-de-uso</code> (16/12/2026).
+              Falta substituir os selos &ldquo;A confirmar&rdquo; do endereço comercial pelo endereço oficial.
             </p>
             <div className={styles.actionRow}>
               <Link href="/privacidade" className={styles.miniBtn}>
@@ -160,10 +163,11 @@ export default async function AdminLgpdPage() {
           </article>
 
           <article className={styles.itemCard}>
-            <h3 className={styles.itemTitle}>2. Encarregado LGPD (DPO) e canais oficiais</h3>
+            <h3 className={styles.itemTitle}>2. Mecanismo de transferência internacional de dados</h3>
             <p className={styles.itemDesc}>
-              Definir nome/e-mail do Encarregado (art. 41 da LGPD), confirmar WhatsApp/E-mail oficiais e definir os
-              prazos de guarda de dados para remover o aviso &ldquo;Versão provisória&rdquo;.
+              Encarregado (Maria Salete Brocca Denoni, contato@saletebrocca.com), canais e prazos de guarda já
+              definidos (16/12/2026). Falta definir os países e o mecanismo de transferência internacional por
+              fornecedor (art. 33 da LGPD) em <code>/privacidade</code>.
             </p>
             <div className={styles.actionRow}>
               <Link href="/admin/links" className={styles.miniBtn}>

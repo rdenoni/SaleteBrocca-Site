@@ -55,7 +55,7 @@ export function SessionsClient({ snapshot }: { snapshot: AdminSessionsSnapshot }
           <form action={cleanupOldSessionsAction}>
             <button type="submit" className={styles.secondaryBtn}>
               <Trash2 size={15} aria-hidden="true" />
-              <span>Limpar sessões &gt; 30 dias</span>
+              <span>Limpar sessões &gt; 6 meses</span>
             </button>
           </form>
         </div>

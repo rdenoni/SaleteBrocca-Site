@@ -10,6 +10,7 @@ import { MotionPace, STUDENT_PACE } from "@/motion/MotionPace";
 import { Reveal } from "@/motion/Reveal";
 import { Stagger, StaggerItem } from "@/motion/Stagger";
 import { motionTokens } from "@/motion/tokens";
+import { DireitosDoTitular } from "./DireitosDoTitular";
 import styles from "./conta.module.css";
 
 export const metadata: Metadata = {
@@ -125,6 +126,19 @@ export default async function AccountPage() {
           </Stagger>
         </section>
       </div>
+
+      <section className={styles.rightsPanel} aria-labelledby="conta-lgpd">
+        <Stagger trigger="mount" delay={panelStart(3)} className={styles.stack}>
+          <StaggerItem>
+            <h2 id="conta-lgpd" className={styles.title}>
+              Seus direitos sobre os dados (LGPD)
+            </h2>
+          </StaggerItem>
+        </Stagger>
+        <Reveal trigger="mount" delay={panelStart(3) + duration.quick + stagger.items}>
+          <DireitosDoTitular />
+        </Reveal>
+      </section>
       </StudentShell>
     </MotionPace>
   );

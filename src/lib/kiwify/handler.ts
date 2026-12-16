@@ -1,5 +1,5 @@
 import { decideKiwifyAction, type EnrollmentRevokeStatus, type KiwifyAction } from "./decide";
-import { parseKiwifyPayload, type KiwifyEvent } from "./payload";
+import { commissionsInCents, parseKiwifyPayload, type KiwifyEvent } from "./payload";
 import { verifyKiwifySignature } from "./signature";
 
 /* Resultado da reserva do evento (order_id + event_type):
@@ -30,6 +30,26 @@ export function classifyExistingEvent(state: StoredEventState, nowMs: number): "
   return ageMs < RECLAIM_WINDOW_MS ? "in_flight" : "retry";
 }
 
+/** Valores do enum `transactions.status` que a Kiwify produz. */
+export type KiwifyTransactionStatus = "paid" | "refunded" | "chargeback";
+
+export interface RecordTransactionInput {
+  orderId: string;
+  status: KiwifyTransactionStatus;
+  email: string | null;
+  customerName: string | null;
+  productName: string | null;
+  courseSlug: string | null;
+  /** Centavos; null = não veio no payload (não sobrescreve o que já está gravado). */
+  grossCents: number | null;
+  feeCents: number | null;
+  netCents: number | null;
+  /** ISO; null = deixa o banco usar a hora do recebimento. */
+  occurredAt: string | null;
+  /** Tipo do evento (order_refunded, chargeback) quando o status não é "paid". */
+  refundReason: string | null;
+}
+
 export interface KiwifyStore {
   /** `payload` é o objeto mínimo de `minimalEventPayload`: nunca o corpo bruto da Kiwify. */
   claimEvent(input: {
@@ -49,6 +69,11 @@ export interface KiwifyStore {
     email: string | null;
     productId: string | null;
   }): Promise<number>;
+  /** Grava o pedido em `transactions` (Financeiro). Aprovação nunca desfaz reembolso/chargeback já gravado; reembolso e
+      chargeback atualizam o status. Sem e-mail só atualiza uma transação já existente. */
+  recordTransaction(input: RecordTransactionInput): Promise<void>;
+  /** Marca o lead do e-mail como convertido (CRM); sem nenhum lead com esse e-mail, cria um com origem "checkout". */
+  markLeadConverted(email: string, name: string | null, userId?: string): Promise<void>;
   /** Convida o aluno a criar a senha; conta já existente não é erro. */
   inviteStudent(email: string): Promise<void>;
   markProcessed(orderId: string, eventType: string): Promise<void>;
@@ -93,7 +118,62 @@ function minimalEventPayload(event: KiwifyEvent): Record<string, string | null> 
     order_status: event.orderStatus,
     webhook_event_type: event.eventType,
     product_id: event.productId,
+    /* Valores crus (sem nome, e-mail, CPF nem telefone): permitem conferir a unidade no primeiro evento real. */
+    charge_amount: amountText(event.commissions.chargeAmount),
+    kiwify_fee: amountText(event.commissions.kiwifyFee),
+    my_commission: amountText(event.commissions.myCommission),
   };
+}
+
+function amountText(amount: number | null): string | null {
+  return amount === null ? null : String(amount);
+}
+
+/* Observação do 200 quando a gravação em transactions/leads falhou (o acesso do aluno foi liberado mesmo assim). */
+const NOTE_BOOKKEEPING_FAILED = "financeiro_ou_crm_falhou";
+
+/** Grava Financeiro (transactions) e CRM (leads) sem nunca barrar a matrícula: falha vai para o log, só com pedido/tipo. */
+async function recordBookkeeping(
+  action: Extract<KiwifyAction, { kind: "grant" | "revoke" }>,
+  event: KiwifyEvent,
+  deps: KiwifyHandlerDeps,
+): Promise<boolean> {
+  const amounts = commissionsInCents(event.commissions, event.orderId);
+  const meta: KiwifyLogMeta = { orderId: event.orderId, eventType: event.eventType };
+  let ok = true;
+  const attempt = async (label: string, write: () => Promise<void>) => {
+    try {
+      await write();
+    } catch (error) {
+      ok = false;
+      /* PostgrestError não é Error: o `code` do Postgres (ex.: 23514) é o que ajuda a achar a causa. */
+      const code = (error as { code?: unknown } | null)?.code;
+      const kind = typeof code === "string" ? code : error instanceof Error ? error.name : "erro";
+      deps.log?.(`kiwify: falha ao gravar ${label} (${kind})`, meta);
+    }
+  };
+
+  await attempt("transação", () =>
+    deps.store.recordTransaction({
+      orderId: event.orderId,
+      status: action.kind === "grant" ? "paid" : action.status,
+      email: event.email,
+      customerName: event.customerName,
+      productName: event.productName,
+      courseSlug: action.courseSlug,
+      grossCents: amounts.gross,
+      feeCents: amounts.fee,
+      netCents: amounts.net,
+      occurredAt: event.occurredAt,
+      refundReason: action.kind === "revoke" ? event.eventType : null,
+    }),
+  );
+  /* Só a aprovação converte o lead; reembolso e chargeback não "desconvertem". */
+  if (action.kind === "grant" && event.email) {
+    const email = event.email;
+    await attempt("lead", () => deps.store.markLeadConverted(email, event.customerName));
+  }
+  return ok;
 }
 
 /* Observações devolvidas no corpo do 200 e no log de uma revogação sem curso identificado. */
@@ -113,8 +193,10 @@ async function applyAction(
       orderId: event.orderId,
       productId: event.productId,
     });
+    /* Depois da matrícula e antes do convite: o aluno já tem acesso; falha aqui só é registrada no log. */
+    const bookkept = await recordBookkeeping(action, event, deps);
     await deps.store.inviteStudent(event.email);
-    return undefined;
+    return bookkept ? undefined : NOTE_BOOKKEEPING_FAILED;
   }
   if (action.kind !== "revoke") return undefined;
 
@@ -125,10 +207,12 @@ async function applyAction(
     email: event.email,
     productId: event.productId,
   });
-  if (action.courseSlug) return undefined;
+  const bookkept = await recordBookkeeping(action, event, deps);
   /* Sem produto/curso no payload não dá para registrar uma matrícula já revogada: uma aprovação que chegar depois
      ainda liberaria o acesso. O evento fica como processado, com esta observação. */
-  return affected > 0 ? NOTE_WHOLE_ORDER : NOTE_NO_ENROLLMENT;
+  const revokeNote = action.courseSlug ? undefined : affected > 0 ? NOTE_WHOLE_ORDER : NOTE_NO_ENROLLMENT;
+  /* A falha do financeiro/CRM não esconde a observação da revogação: as duas vão juntas. */
+  return [bookkept ? undefined : NOTE_BOOKKEEPING_FAILED, revokeNote].filter(Boolean).join("; ") || undefined;
 }
 
 /**

@@ -97,7 +97,7 @@ test.describe("Contato", () => {
     await expect(form.getByText("Não inclua dados de saúde de crianças ou adolescentes.")).toBeVisible();
   });
 
-  test("WhatsApp conecta direto ao aplicativo ou WhatsApp Web e e-mail sem confirmação não vira link", async ({
+  test("WhatsApp conecta direto ao aplicativo ou WhatsApp Web e e-mail oficial vira link mailto", async ({
     page,
   }) => {
     const whatsappSection = page.locator("#whatsapp");
@@ -109,8 +109,8 @@ test.describe("Contato", () => {
       await expect(link).toHaveAttribute("data-whatsapp-app", /^whatsapp:\/\/send\?phone=55/);
       await expect(link).toHaveAttribute("data-whatsapp-web", /^https:\/\/web\.whatsapp\.com\/send\?phone=55/);
     }
-    await expect(page.getByText("E-mail em confirmação")).toBeVisible();
-    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+    await expect(page.locator('main a[href="mailto:contato@saletebrocca.com"]').first()).toBeVisible();
+    await expect(page.getByText("E-mail em confirmação")).toHaveCount(0);
   });
 
   test("WhatsApp vem primeiro no mobile", async ({ page }) => {
