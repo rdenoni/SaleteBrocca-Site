@@ -1,0 +1,96 @@
+/* Alvos de 48px (os botões compartilhados do cms.module.css são menores). */
+.page button,
+.page a[href],
+.page input:not([type="radio"], [type="checkbox"]),
+.page label:has(> input[type="checkbox"]) {
+  min-height: 48px;
+}
+
+.page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.page button:focus-visible,
+.page a:focus-visible,
+.page summary:focus-visible,
+.page input:is([type="radio"], [type="checkbox"]):focus-visible {
+  outline: 3px solid var(--blue-strong);
+  outline-offset: 2px;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary {
+  min-height: 48px;
+  padding: 13px 0;
+  cursor: pointer;
+  color: var(--navy);
+  font: 400 14px/22px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 48px;
+  min-height: 48px;
+  color: var(--navy);
+  font: 700 13px/18px var(--font-sans);
+  cursor: pointer;
+}
+
+.radio input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue-strong);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.warning {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #ecd28a;
+  background: #fff7e0;
+  color: #6b4b00;
+  font: 600 13.5px/20px var(--font-sans);
+}

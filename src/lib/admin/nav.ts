@@ -82,6 +82,15 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         description: "Adicionar e editar artigos e episódios de podcast.",
       },
       {
+        id: "avaliacoes",
+        label: "Avaliações",
+        href: "/admin/avaliacoes",
+        icon: "file-text",
+        stage: 10,
+        ready: true,
+        description: "Quizzes por módulo e avaliação final do curso: perguntas, gabarito e publicação.",
+      },
+      {
         id: "loja-preview",
         label: "Loja (Prévia Admin)",
         href: "/loja",
