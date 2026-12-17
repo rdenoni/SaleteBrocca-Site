@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { CourseAssessments } from "@/components/student/CourseAssessments";
 import { ProgressBar } from "@/components/student/ProgressBar";
 import { StudentModuleList } from "@/components/student/StudentModuleList";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
+import { listCourseAssessments } from "@/lib/assessments/student";
 import { COURSES_PATH } from "@/lib/auth-paths";
 import { getCourse, getCourses } from "@/lib/content/courses";
 import {
@@ -51,7 +53,7 @@ export default async function StudentCoursePage({ params }: StudentCoursePagePro
   const course = await getEnrolledCourse(slug);
   if (!course) redirect(COURSES_PATH);
 
-  const progressByCourse = await getStudentProgress();
+  const [progressByCourse, assessments] = await Promise.all([getStudentProgress(), listCourseAssessments(course.slug)]);
   const progress = getCourseProgress(course, progressByCourse);
   const start = studentContentStart(course.title);
   /* A base azul se desvela primeiro; o texto começa com ela já subindo. */
@@ -103,6 +105,8 @@ export default async function StudentCoursePage({ params }: StudentCoursePagePro
           delay={afterTitle(motionTokens, MODULES_TITLE)}
         />
       </section>
+
+      <CourseAssessments course={course} assessments={assessments} />
     </StudentShell>
   );
 }

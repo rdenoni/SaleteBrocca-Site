@@ -20,7 +20,8 @@ Migrations aplicadas no Supabase de produção: `certificados` (20261217120000) 
    - configuração com `enabled=true` e `workload_minutes` > 0.
    Nota mínima e número de tentativas são de cada avaliação (padrão no editor: 70% e ilimitadas). As chaves antigas
    `min_score_percent` e `required_assessments` da configuração são ignoradas.
-3. **`final_score`** = melhor nota aprovada da avaliação final (privada: nunca aparece para o aluno nem na validação).
+3. **`final_score`** = melhor nota aprovada da avaliação final. Privada: não aparece no certificado nem na validação
+   pública (o aluno vê as próprias notas só na tela das avaliações).
 4. **Carga horária**: a do certificado é `workload_minutes` da configuração, confirmada pela responsável no painel. O
    painel mostra a soma sugerida (`suggestWorkloadMinutes` em `src/lib/certificates/workload.ts`): vídeo
    (`lesson_videos`, hoje 16.180 s = 270 min) + leitura (`reading_minutes` na configuração; estimativa inicial 72 min =
