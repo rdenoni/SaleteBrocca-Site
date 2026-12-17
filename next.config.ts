@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/biblioteca", destination: "/biblioteca/index.html" },
+      /* Landing page de venda do curso: estática em public/lp. */
+      { source: "/lp/dificuldades-na-aprendizagem", destination: "/lp/dificuldades-na-aprendizagem/index.html" },
       /* Motion Design System (laboratório de movimento): exportação estática do projeto salete-motion-lab em
          public/motion. Cada rota é um .html ao lado de uma pasta de dados (/motion/home.html, /motion/home/...). */
       { source: "/motion", destination: "/motion/index.html" },
