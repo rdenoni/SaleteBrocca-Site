@@ -15,6 +15,9 @@ export type LeadSource = "avaliacao" | "contato" | "checkout" | "manual";
 export type SupportTicketStatus = "open" | "answered" | "closed";
 export type SupportTicketCategory = "acesso" | "pagamento" | "curso" | "tecnico" | "lgpd" | "outro";
 export type UserSessionStatus = "active" | "idle" | "revoked";
+export type CertificateStatus = "issued" | "revoked";
+export type AssessmentKind = "module_quiz" | "final";
+export type AssessmentOption = { id: string; text: string };
 
 export type Database = {
   public: {
@@ -834,9 +837,152 @@ export type Database = {
         };
         Relationships: [];
       };
+      certificates: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          course_slug: string;
+          certificate_number: string;
+          verification_token_hash: string;
+          workload_minutes: number;
+          final_score: number | null;
+          status: CertificateStatus;
+          issued_at: string;
+          pdf_storage_path: string;
+          student_name_snapshot: string;
+          course_title_snapshot: string;
+          course_content_snapshot: string;
+          instructor_name_snapshot: string;
+          replaces_certificate_id: string | null;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          revocation_reason: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          course_slug: string;
+          certificate_number: string;
+          verification_token_hash: string;
+          workload_minutes: number;
+          final_score?: number | null;
+          status?: CertificateStatus;
+          issued_at?: string;
+          pdf_storage_path: string;
+          student_name_snapshot: string;
+          course_title_snapshot: string;
+          course_content_snapshot: string;
+          instructor_name_snapshot: string;
+          replaces_certificate_id?: string | null;
+        };
+        /* Só a revogação muda uma linha (o gatilho do banco recusa o resto). */
+        Update: {
+          status?: "revoked";
+          revoked_at?: string;
+          revoked_by?: string | null;
+          revocation_reason?: string;
+        };
+        Relationships: [];
+      };
+      assessments: {
+        Row: {
+          id: string;
+          course_slug: string;
+          kind: AssessmentKind;
+          module_number: number | null;
+          title: string;
+          instructions: string;
+          passing_score_percent: number;
+          max_attempts: number | null;
+          estimated_minutes: number | null;
+          is_required: boolean;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          course_slug: string;
+          kind: AssessmentKind;
+          module_number?: number | null;
+          title: string;
+          instructions?: string;
+          passing_score_percent: number;
+          max_attempts?: number | null;
+          estimated_minutes?: number | null;
+          is_required?: boolean;
+          is_published?: boolean;
+        };
+        Update: {
+          title?: string;
+          instructions?: string;
+          module_number?: number | null;
+          passing_score_percent?: number;
+          max_attempts?: number | null;
+          estimated_minutes?: number | null;
+          is_required?: boolean;
+          is_published?: boolean;
+        };
+        Relationships: [];
+      };
+      assessment_questions: {
+        Row: {
+          id: string;
+          assessment_id: string;
+          position: number;
+          prompt: string;
+          options: AssessmentOption[];
+          correct_option_id: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          assessment_id: string;
+          position?: number;
+          prompt: string;
+          options: AssessmentOption[];
+          correct_option_id: string;
+        };
+        Update: {
+          position?: number;
+          prompt?: string;
+          options?: AssessmentOption[];
+          correct_option_id?: string;
+        };
+        Relationships: [];
+      };
+      assessment_attempts: {
+        Row: {
+          id: string;
+          user_id: string;
+          assessment_id: string;
+          answers: Record<string, string>;
+          correct_count: number;
+          question_count: number;
+          score_percent: number;
+          passed: boolean;
+          submitted_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          assessment_id: string;
+          answers: Record<string, string>;
+          correct_count: number;
+          question_count: number;
+          score_percent: number;
+          passed: boolean;
+        };
+        /* Tentativa não se altera. */
+        Update: { [_ in never]: never };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      reserve_certificate_number: { Args: Record<string, never>; Returns: number };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };
