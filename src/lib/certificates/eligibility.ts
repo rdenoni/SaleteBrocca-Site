@@ -1,0 +1,95 @@
+/* Regra única de elegibilidade ao certificado (docs/13, seção 0). Pura: tudo entra por parâmetro, lido do banco no
+   servidor. Só `lesson_progress` conta como aula concluída; tempo de vídeo nunca entra. */
+import { enrollmentGrantsAccess, type EnrollmentAccessFields } from "../content/enrollment-access";
+
+export interface EligibilityAttempt {
+  score_percent: number;
+  passed: boolean;
+}
+
+export interface EligibilityAssessment {
+  id: string;
+  kind: "module_quiz" | "final";
+  module_number: number | null;
+  title: string;
+  is_required: boolean;
+  is_published: boolean;
+  passing_score_percent: number;
+  /** Tentativas deste aluno. */
+  attempts: readonly EligibilityAttempt[];
+}
+
+export interface EligibilityInput {
+  /** Matrículas do aluno neste curso, de qualquer status. */
+  enrollments: readonly EnrollmentAccessFields[];
+  nowMs?: number;
+  requiredLessonCodes: readonly string[];
+  completedLessonCodes: readonly string[];
+  assessments: readonly EligibilityAssessment[];
+  studentName: string | null;
+  config: { enabled: boolean; workloadMinutes: number | null };
+  /** Reemissão pelo painel: aceita matrícula vencida, mas não reembolsada, estornada ou cancelada. */
+  allowExpiredEnrollment?: boolean;
+}
+
+/** `not_available` e `final_unavailable` são pendências do curso, não do aluno. */
+export type PendingCode =
+  | "not_available"
+  | "enrollment"
+  | "lessons"
+  | "assessment"
+  | "final_unavailable"
+  | "name";
+
+export interface PendingItem {
+  code: PendingCode;
+  message: string;
+}
+
+export interface EligibilityResult {
+  eligible: boolean;
+  pending: PendingItem[];
+  /** Melhor nota aprovada da avaliação final (privada). */
+  finalScore: number | null;
+}
+
+export function evaluateEligibility(input: EligibilityInput): EligibilityResult {
+  const pending: PendingItem[] = [];
+  const add = (code: PendingCode, message: string) => pending.push({ code, message });
+
+  if (!input.config.enabled || !input.config.workloadMinutes || input.config.workloadMinutes <= 0) {
+    add("not_available", "O certificado deste curso ainda não está disponível.");
+  }
+
+  const hasEnrollment = input.enrollments.some((item) =>
+    input.allowExpiredEnrollment ? item.status === "active" : enrollmentGrantsAccess(item, input.nowMs),
+  );
+  if (!hasEnrollment) add("enrollment", "É preciso ter uma matrícula ativa e dentro do prazo.");
+
+  const completed = new Set(input.completedLessonCodes);
+  const total = input.requiredLessonCodes.length;
+  const missing = input.requiredLessonCodes.filter((code) => !completed.has(code)).length;
+  if (missing > 0 || total === 0) {
+    add("lessons", `${missing === 1 ? "Falta 1" : `Faltam ${missing}`} de ${total} aulas.`);
+  }
+
+  const published = input.assessments.filter((item) => item.is_published);
+  const final = published.find((item) => item.kind === "final");
+  if (!final) add("final_unavailable", "A avaliação final ainda não está disponível.");
+
+  for (const item of published) {
+    /* A avaliação final é obrigatória mesmo que alguém a marque como opcional. */
+    if (!item.is_required && item.kind !== "final") continue;
+    if (item.attempts.some((attempt) => attempt.passed)) continue;
+    add("assessment", `Falta aprovação em “${item.title}” (nota mínima: ${item.passing_score_percent}%).`);
+  }
+
+  if (!input.studentName?.trim()) add("name", "Preencha seu nome completo no perfil.");
+
+  const scores = final?.attempts.filter((attempt) => attempt.passed).map((attempt) => attempt.score_percent) ?? [];
+  return {
+    eligible: pending.length === 0,
+    pending,
+    finalScore: scores.length > 0 ? Math.max(...scores) : null,
+  };
+}
