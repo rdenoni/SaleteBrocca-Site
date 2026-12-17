@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getRuntimeSecret } from "@/lib/admin/secrets";
+import { revokeActiveCertificateForEnrollmentLoss } from "@/lib/certificates/revoke";
 import { getCourse } from "@/lib/content/courses";
 import { accessExpiresAt } from "@/lib/kiwify/access";
 import { checkRateLimit, extractClientIp } from "@/lib/security/rate-limit";
@@ -133,21 +134,39 @@ export async function POST(request: Request) {
     );
 
     if (enrollStatus) {
-      await admin.from("enrollments").upsert(
-        {
-          email: customerEmail,
-          course_slug: "dificuldades-na-aprendizagem",
-          status: enrollStatus,
-          source: "hotmart",
-          order_id: transactionId,
-          product_id: product.id ? String(product.id) : null,
-          /* Mesmo prazo da Kiwify; reembolso e chargeback não mexem na data. */
-          ...(enrollStatus === "active"
-            ? { expires_at: accessExpiresAt(getCourse("dificuldades-na-aprendizagem")?.kiwify.accessMonths, new Date()) }
-            : {}),
-        },
-        { onConflict: "source,order_id,course_slug" },
-      );
+      const { data: enrollments } = await admin
+        .from("enrollments")
+        .upsert(
+          {
+            email: customerEmail,
+            course_slug: "dificuldades-na-aprendizagem",
+            status: enrollStatus,
+            source: "hotmart",
+            order_id: transactionId,
+            product_id: product.id ? String(product.id) : null,
+            /* Mesmo prazo da Kiwify; reembolso e chargeback não mexem na data. */
+            ...(enrollStatus === "active"
+              ? {
+                  expires_at: accessExpiresAt(
+                    getCourse("dificuldades-na-aprendizagem")?.kiwify.accessMonths,
+                    new Date(),
+                  ),
+                }
+              : {}),
+          },
+          { onConflict: "source,order_id,course_slug" },
+        )
+        .select("user_id, course_slug");
+
+      if (enrollStatus === "refunded" || enrollStatus === "chargeback") {
+        const reason =
+          enrollStatus === "chargeback"
+            ? "Compra estornada (chargeback) na Hotmart"
+            : "Matrícula reembolsada pela Hotmart";
+        for (const row of enrollments ?? []) {
+          if (row.user_id) await revokeActiveCertificateForEnrollmentLoss(row.user_id, row.course_slug, reason);
+        }
+      }
     }
   }
 
