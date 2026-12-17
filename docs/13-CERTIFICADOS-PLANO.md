@@ -1,7 +1,40 @@
 # Certificados de conclusão: diagnóstico e plano
 
-Branch `feat/certificados` (checkout LOJA, a partir de `origin/main` 86efa61). Documento de 17/12/2026. Nada foi
-aplicado no banco e nenhum código foi alterado: isto é a auditoria obrigatória e a proposta para aprovação.
+Branch `feat/certificados` (checkout LOJA, a partir de `origin/main` 86efa61). Documento de 17/12/2026: auditoria e
+proposta. **As decisões aprovadas depois estão na seção 0 e valem sobre o resto do documento.**
+
+## 0. Decisões aprovadas (17/12/2026)
+
+Migrations aplicadas no Supabase de produção: `certificados` (20261217120000) e `avaliacoes` (20261217130000).
+
+1. **Escopo**: certificados **e** avaliações (um quiz por módulo + avaliação final com caso prático), com tela do
+   aluno, correção no servidor, refazer e editor no painel. Perguntas e caso prático vêm da Salete: nada de conteúdo
+   clínico inventado; nada publicado (`is_published=false`) até ela enviar.
+2. **Regra de elegibilidade** (tudo lido do banco no servidor, nunca do navegador):
+   - matrícula `active` e no prazo (`enrollmentGrantsAccess`);
+   - as 21 aulas do catálogo concluídas em `lesson_progress`;
+   - cada avaliação **publicada e obrigatória** (`is_published and is_required`) do curso aprovada: alguma tentativa
+     com `passed=true` (vale a melhor nota);
+   - **avaliação final obrigatória sempre**: sem avaliação final publicada, ninguém é elegível;
+   - nome completo no perfil (`profiles.full_name` não vazio);
+   - configuração com `enabled=true` e `workload_minutes` > 0.
+   Nota mínima e número de tentativas são de cada avaliação (padrão no editor: 70% e ilimitadas). As chaves antigas
+   `min_score_percent` e `required_assessments` da configuração são ignoradas.
+3. **`final_score`** = melhor nota aprovada da avaliação final (privada: nunca aparece para o aluno nem na validação).
+4. **Carga horária**: a do certificado é `workload_minutes` da configuração, confirmada pela responsável no painel. O
+   painel mostra a soma sugerida (`suggestWorkloadMinutes` em `src/lib/certificates/workload.ts`): vídeo
+   (`lesson_videos`, hoje 16.180 s = 270 min) + leitura (`reading_minutes` na configuração; estimativa inicial 72 min =
+   14.244 palavras dos 11 PDFs a 200 palavras/min) + `estimated_minutes` das avaliações obrigatórias publicadas. Hoje:
+   342 min = 5h42min, mais as avaliações. Formato no certificado: `formatWorkload` (342 → "5h42min").
+   O "333 min" do painel Stream é armazenamento da conta Mux (26 assets, 5 deles versões antigas), não duração do curso.
+5. **Reembolso ou estorno** (webhook Kiwify): revoga automaticamente o certificado ativo, com motivo, registra auditoria
+   e a página pública passa a mostrar REVOGADO.
+6. **Token**: `src/lib/certificates/token.ts` (32 bytes em base64url; banco guarda SHA-256 em hex; formato conferido
+   antes de consultar).
+7. **Conteúdo programático padrão**: títulos dos 6 módulos do catálogo, separados por "; ". `content_summary` na
+   configuração substitui.
+8. **No PDF**: rótulo "Nº do certificado" (não "código de validação"); carga horária sem "26 aulas"; só o nome impresso
+   de Maria Salete Brocca Denoni na assinatura (sem imagem).
 
 ## 1. Diagnóstico
 
