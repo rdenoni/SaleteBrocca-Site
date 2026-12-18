@@ -354,7 +354,7 @@ Nenhuma nova. Usa `NEXT_PUBLIC_SITE_URL` (domínio do QR), `NEXT_PUBLIC_SUPABASE
 **Aplicado em produção:** migrations `certificados` (20261217120000) e `avaliacoes` (20261217130000).
 **Escrita, NÃO aplicada:** `20261218100000_certificados_ajustes_revisao.sql` (trigger aceita `revoked_by` nulo; sequência sem acesso público). Precisa de aprovação.
 
-**Fluxo:** aula concluída, quiz aprovado ou visita à página do curso chama `ensureCertificate`, que confere elegibilidade no servidor, reserva o número, gera o PDF vetorial, guarda no bucket privado `certificados` e grava em `certificates`. Idempotente (índice único parcial). Download por `/api/certificados/[id]` (URL assinada de 60 s); validação pública em `/validar-certificado/[token]` (só o hash do token é guardado). Reembolso/estorno revoga sozinho. Admin: `/admin/certificados` (lista, ficha, ver PDF, revogar, reemitir, configuração).
+**Fluxo:** aula concluída, quiz aprovado ou visita à página Avaliações do curso chama `ensureCertificate`, que confere elegibilidade no servidor, reserva o número, gera o PDF vetorial, guarda no bucket privado `certificados` e grava em `certificates`. Idempotente (índice único parcial). Download por `/api/certificados/[id]` (URL assinada de 60 s); validação pública em `/validar-certificado/[token]` (só o hash do token é guardado). Reembolso/estorno revoga sozinho. Admin: `/admin/certificados` (lista, ficha, ver PDF, revogar, reemitir, configuração).
 
 **Variáveis de ambiente novas:** nenhuma.
 
@@ -365,3 +365,9 @@ Nenhuma nova. Usa `NEXT_PUBLIC_SITE_URL` (domínio do QR), `NEXT_PUBLIC_SUPABASE
 4. Aprovar e aplicar a migration de ajustes.
 5. Deploy preview: conferir fontes/logo no pacote da função, PDF no celular e leitura do QR impresso.
 6. Decisões abertas: reemissão automática após nova compra; cancelamento Hotmart não revoga; tentativas ilimitadas nos quizzes.
+
+### Quiz por aula e menu do curso (18/12/2026, branch feat/quiz-por-aula; ainda não aplicado)
+
+- **Menu:** dentro de /area-do-aluno/cursos/[slug]/** a barra global dá lugar à do curso: Meus cursos (volta à lista), Aulas (módulos e progresso) e Avaliações (certificado, quizzes das aulas, dos módulos e avaliação final).
+- **Quiz da aula:** aparece ao fim da aula, é respondido ali mesmo e nunca trava a aula nem o "Concluir aula". Publicado e obrigatório, entra nas pendências do certificado ("Quiz da aula 1.2 — título").
+- **Banco:** `supabase/migrations/20261218150000_quiz_por_aula.sql` (NÃO aplicada; precisa de aprovação): coluna `lesson_code`, tipo `lesson_quiz`, checks de coerência e um quiz por aula. Admin > Avaliações cria o quiz escolhendo a aula.

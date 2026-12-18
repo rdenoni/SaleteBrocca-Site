@@ -81,7 +81,7 @@ export function StudentShell({
       <PageBanner eyebrow={eyebrow} title={title} subtitle={subtitle} size="compact" />
       <div className={`container ${styles.shell}`}>
         <Reveal variant="fade" trigger="mount" delay={start} className={styles.bar}>
-          <nav aria-label={course ? "Seções do curso" : "Seções da Área do Aluno"} className={styles.nav}>
+          <nav aria-label={course ? "Seções do curso" : "Seções da Área do Aluno"} className={course ? `${styles.nav} ${styles.courseNav}` : styles.nav}>
             <Stagger as="ul" trigger="mount" delay={start}>
               {tabs.map((section) => (
                 <StaggerItem as="li" variant="fade" key={section.id}>

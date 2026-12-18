@@ -111,6 +111,17 @@
   }
 }
 
+/* Barra do curso: três abas cabem em 375px numa linha só (a global tem cinco e quebra). */
+@media (max-width: 767px) {
+  .courseNav ul {
+    gap: var(--space-1);
+  }
+
+  .courseNav .tab {
+    padding: 0 var(--space-3);
+  }
+}
+
 .signOut {
   margin-left: auto;
 }
