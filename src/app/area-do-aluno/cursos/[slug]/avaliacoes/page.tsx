@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { ClipboardCheck } from "lucide-react";
+import { CircleAlert, ClipboardCheck } from "lucide-react";
 import { CertificatePanel } from "@/components/student/CertificatePanel";
 import { CourseAssessments } from "@/components/student/CourseAssessments";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
@@ -50,8 +50,20 @@ export default async function CourseAssessmentsPage({ params }: CourseAssessment
   return (
     <StudentShell eyebrow={course.title} title={TITLE} course={{ slug: course.slug, active: "avaliacoes" }}>
       <CertificatePanel result={certificate} />
-      <CourseAssessments course={course} assessments={assessments} />
-      {assessments.length === 0 && (
+      {assessments === null ? (
+        <Reveal trigger="mount" delay={studentContentStart(TITLE, true)}>
+          <div role="alert">
+            <EmptyState
+              icon={<CircleAlert />}
+              title="Avaliações indisponíveis no momento"
+              text="Não foi possível carregar as avaliações. Tente novamente em instantes."
+            />
+          </div>
+        </Reveal>
+      ) : (
+        <CourseAssessments course={course} assessments={assessments} />
+      )}
+      {assessments?.length === 0 && (
         <Reveal trigger="mount" delay={studentContentStart(TITLE, true)}>
           <EmptyState
             icon={<ClipboardCheck />}

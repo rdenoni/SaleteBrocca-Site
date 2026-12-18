@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Circle, CircleAlert, CircleCheck, RotateCcw, type LucideIcon } from "lucide-react";
+import { ChevronDown, Circle, CircleAlert, CircleCheck, RotateCcw, type LucideIcon } from "lucide-react";
 import { formatPercent, type AttemptSummary } from "@/lib/assessments/grading";
 import { lessonNumberLabel } from "@/lib/assessments/lesson-quiz";
 import type { StudentAssessment } from "@/lib/assessments/student";
@@ -89,7 +89,10 @@ export function CourseAssessments({
                 final da própria aula e é necessário para o certificado.
               </p>
               <details className={styles.details}>
-                <summary className={styles.detailsSummary}>Ver os quizzes das aulas</summary>
+                <summary className={styles.detailsSummary}>
+                  <ChevronDown aria-hidden="true" size={20} className={styles.chevron} />
+                  Ver os quizzes das aulas
+                </summary>
                 <AssessmentItems course={course} items={lessonQuizzes} delay={delay} />
               </details>
             </>

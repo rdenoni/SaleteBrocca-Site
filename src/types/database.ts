@@ -920,6 +920,7 @@ export type Database = {
           title?: string;
           instructions?: string;
           module_number?: number | null;
+          lesson_code?: string | null;
           passing_score_percent?: number;
           max_attempts?: number | null;
           estimated_minutes?: number | null;

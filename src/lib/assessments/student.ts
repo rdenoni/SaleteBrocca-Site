@@ -74,8 +74,9 @@ async function withSummaries(
 }
 
 /** Avaliações publicadas do curso: pela ordem dos módulos (em cada módulo, as aulas), a final por último.
-    Falha na leitura devolve lista vazia: a página do curso não pode cair por causa das avaliações. */
-export async function listCourseAssessments(courseSlug: string): Promise<readonly StudentAssessment[]> {
+    Sem sessão (demonstração): lista vazia. Falha na leitura: null, para a tela avisar o aluno em vez de dizer que não
+    há avaliação; quem chama não deixa a página cair por isso. */
+export async function listCourseAssessments(courseSlug: string): Promise<readonly StudentAssessment[] | null> {
   if (!(await getStudentSession())) return [];
   try {
     const supabase = await createSupabaseServerClient();
@@ -89,7 +90,7 @@ export async function listCourseAssessments(courseSlug: string): Promise<readonl
     return await withSummaries(supabase, data);
   } catch (error) {
     console.error(`Falha ao carregar as avaliações: ${error instanceof Error ? error.message : error}`);
-    return [];
+    return null;
   }
 }
 
