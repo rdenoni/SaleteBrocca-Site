@@ -18,10 +18,11 @@ const VERIFICATION_URL = `https://saletebrocca.com/validar-certificado/${"Ab3_-"
 const LONG_NAME =
   "Maria Antonieta Conceição de Albuquerque Vasconcelos Figueiredo dos Santos Guimarães e Silva Bragança Neto";
 
-const quiz = (id: string, kind: "module_quiz" | "final", passed: boolean, score = passed ? 90 : 50) => ({
+const quiz = (id: string, kind: "module_quiz" | "lesson_quiz" | "final", passed: boolean, score = passed ? 90 : 50) => ({
   id,
   kind,
   module_number: kind === "final" ? null : 1,
+  lesson_code: kind === "lesson_quiz" ? "M01_A02" : null,
   title: id,
   is_required: true,
   is_published: true,
@@ -71,6 +72,25 @@ test.describe("elegibilidade", () => {
     ]);
     const optional = { ...missing, is_required: false };
     expect(codes({ assessments: [optional, quiz("Final", "final", true)] })).toEqual([]);
+  });
+
+  test("quiz de aula publicado e obrigatório entra nas pendências, com o rótulo da aula", () => {
+    const lessonQuiz = { ...quiz("Transtornos específicos da aprendizagem", "lesson_quiz", false), attempts: [] };
+    const result = evaluateEligibility(input({ assessments: [lessonQuiz, quiz("Final", "final", true)] }));
+    expect(result.pending).toEqual([
+      {
+        code: "assessment",
+        message: "Falta aprovação em “Quiz da aula 1.2 — Transtornos específicos da aprendizagem” (nota mínima: 70%).",
+      },
+    ]);
+    expect(codes({ assessments: [quiz("Aula", "lesson_quiz", true), quiz("Final", "final", true)] })).toEqual([]);
+  });
+
+  test("quiz de aula não publicado ou opcional não trava o certificado", () => {
+    const base = { ...quiz("Aula", "lesson_quiz", false), attempts: [] };
+    const final = quiz("Final", "final", true);
+    expect(codes({ assessments: [{ ...base, is_published: false }, final] })).toEqual([]);
+    expect(codes({ assessments: [{ ...base, is_required: false }, final] })).toEqual([]);
   });
 
   test("sem avaliação final publicada ninguém é elegível; marcada opcional continua obrigatória", () => {

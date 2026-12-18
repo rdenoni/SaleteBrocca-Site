@@ -1,5 +1,6 @@
 /* Regra única de elegibilidade ao certificado (docs/13, seção 0). Pura: tudo entra por parâmetro, lido do banco no
    servidor. Só `lesson_progress` conta como aula concluída; tempo de vídeo nunca entra. */
+import { lessonQuizLabel } from "../assessments/lesson-quiz";
 import { enrollmentGrantsAccess, type EnrollmentAccessFields } from "../content/enrollment-access";
 
 export interface EligibilityAttempt {
@@ -9,8 +10,10 @@ export interface EligibilityAttempt {
 
 export interface EligibilityAssessment {
   id: string;
-  kind: "module_quiz" | "final";
+  kind: "module_quiz" | "lesson_quiz" | "final";
   module_number: number | null;
+  /** Só em quiz de aula (ex.: M01_A02). */
+  lesson_code?: string | null;
   title: string;
   is_required: boolean;
   is_published: boolean;
@@ -81,7 +84,9 @@ export function evaluateEligibility(input: EligibilityInput): EligibilityResult 
     /* A avaliação final é obrigatória mesmo que alguém a marque como opcional. */
     if (!item.is_required && item.kind !== "final") continue;
     if (item.attempts.some((attempt) => attempt.passed)) continue;
-    add("assessment", `Falta aprovação em “${item.title}” (nota mínima: ${item.passing_score_percent}%).`);
+    const label =
+      item.kind === "lesson_quiz" && item.lesson_code ? lessonQuizLabel(item.lesson_code, item.title) : item.title;
+    add("assessment", `Falta aprovação em “${label}” (nota mínima: ${item.passing_score_percent}%).`);
   }
 
   if (!input.studentName?.trim()) add("name", "Preencha seu nome completo no perfil.");

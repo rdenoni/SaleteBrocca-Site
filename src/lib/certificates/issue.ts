@@ -84,7 +84,7 @@ export async function loadEligibility(
     db.from("lesson_progress").select("lesson_code").eq("user_id", userId).eq("course_slug", course.slug),
     db
       .from("assessments")
-      .select("id, kind, module_number, title, is_required, is_published, passing_score_percent")
+      .select("id, kind, module_number, lesson_code, title, is_required, is_published, passing_score_percent")
       .eq("course_slug", course.slug)
       .eq("is_published", true),
     db.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
