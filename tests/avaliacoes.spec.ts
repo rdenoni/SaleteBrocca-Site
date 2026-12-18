@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { gradeAttempt, isValidAnswers, summarizeAttempts } from "../src/lib/assessments/grading";
 import {
   findLessonModule,
+  lessonQuizInstructions,
   LESSON_CODE_PATTERN,
   lessonNumberLabel,
   lessonQuizLabel,
@@ -101,6 +102,19 @@ test.describe("quiz por aula", () => {
       expect(lessonNumberLabel(lesson.code), lesson.code).toBe(`${courseModule.number}.${position}`);
       expect(findLessonModule(course, lesson.code)?.module.number).toBe(courseModule.number);
     }
+  });
+
+  test("instruções do quiz não repetem o aviso fixo da aula", () => {
+    const notice =
+      "Responda sobre o que você acabou de assistir. Você pode seguir para a próxima aula sem fazer o quiz, mas ele é necessário para receber o certificado.";
+    expect(lessonQuizInstructions(notice)).toEqual([]);
+    expect(lessonQuizInstructions("RESPONDA SOBRE O QUE VOCE ACABOU DE ASSISTIR!")).toEqual([]);
+    expect(lessonQuizInstructions("")).toEqual([]);
+    /* O que é específico do quiz continua. */
+    expect(lessonQuizInstructions(`${notice} Leia cada alternativa com calma.\n\nConsidere o caso da aula.`)).toEqual([
+      "Leia cada alternativa com calma.",
+      "Considere o caso da aula.",
+    ]);
   });
 
   test("código fora do catálogo ou do formato não é aceito", () => {
