@@ -4,6 +4,7 @@ import { ProgressBar } from "@/components/student/ProgressBar";
 import { StudentModuleList } from "@/components/student/StudentModuleList";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
 import { COURSES_PATH } from "@/lib/auth-paths";
+import { ensureCertificateQuietly } from "@/lib/certificates/issue";
 import { getCourse, getCourses } from "@/lib/content/courses";
 import { getCourseProgress, getEnrolledCourse, getStudentProgress, lessonHref, requireStudentSession } from "@/lib/content/student";
 import { MotionButton } from "@/motion/MotionButton";
@@ -34,19 +35,24 @@ export async function generateMetadata({ params }: StudentCoursePageProps): Prom
   return course ? { title: `${course.title} | Área do Aluno` } : {};
 }
 
-/* "Aulas": só o resumo do progresso e os módulos com as aulas. Certificado e avaliações ficam em /avaliacoes.
+/* "Aulas": só o resumo do progresso e os módulos com as aulas. O painel do certificado e as avaliações ficam em /avaliacoes.
    Movimento (ordem de leitura): banner (nome do curso) → barra do curso → resumo do progresso (ao montar: a base
    azul, depois "Seu progresso" e a contagem, a barra que cresce e "Continuar aula") → "Módulos e aulas" → módulos de
    cima para baixo, com as aulas do módulo aberto em cascata (por viewport: espera o topo). */
 export default async function StudentCoursePage({ params }: StudentCoursePageProps) {
   const { slug } = await params;
   if (!getCourse(slug)) notFound();
-  await requireStudentSession(`/area-do-aluno/cursos/${slug}`);
+  const session = await requireStudentSession(`/area-do-aluno/cursos/${slug}`);
   /* Sem matrícula ativa não há conteúdo do curso (o certificado já emitido continua em "Meus cursos"). */
   const course = await getEnrolledCourse(slug);
   if (!course) redirect(COURSES_PATH);
 
-  const progressByCourse = await getStudentProgress();
+  /* A visita emite o certificado se o aluno já for elegível (recupera falhas e quem concluiu antes); o painel fica em
+     Avaliações. Sem sessão (demonstração) não há certificado. */
+  const [progressByCourse] = await Promise.all([
+    getStudentProgress(),
+    session ? ensureCertificateQuietly(session.userId, course.slug) : null,
+  ]);
   const progress = getCourseProgress(course, progressByCourse);
   const start = studentContentStart(course.title, true);
   /* A base azul se desvela primeiro; o texto começa com ela já subindo. */
