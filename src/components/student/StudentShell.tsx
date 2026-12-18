@@ -11,12 +11,11 @@ import { afterBanner } from "@/motion/timeline";
 import { motionTokens } from "@/motion/tokens";
 import styles from "./StudentShell.module.css";
 
-export type StudentSection = "inicio" | "cursos" | "materiais" | "suporte" | "conta";
+export type StudentSection = "inicio" | "cursos" | "suporte" | "conta";
 
 const SECTIONS: readonly { id: StudentSection; label: string; href: string }[] = [
   { id: "inicio", label: "Início", href: "/area-do-aluno" },
   { id: "cursos", label: "Meus cursos", href: "/area-do-aluno/cursos" },
-  { id: "materiais", label: "Materiais", href: "/area-do-aluno/materiais" },
   { id: "suporte", label: "Suporte", href: "/area-do-aluno/suporte" },
   { id: "conta", label: "Minha conta", href: "/area-do-aluno/conta" },
 ];
@@ -82,7 +81,7 @@ export function StudentShell({
       <PageBanner eyebrow={eyebrow} title={title} subtitle={subtitle} size="compact" />
       <div className={`container ${styles.shell}`}>
         <Reveal variant="fade" trigger="mount" delay={start} className={styles.bar}>
-          <nav aria-label={course ? "Seções do curso" : "Seções da Área do Aluno"} className={course ? `${styles.nav} ${styles.courseNav}` : styles.nav}>
+          <nav aria-label={course ? "Seções do curso" : "Seções da Área do Aluno"} className={styles.nav}>
             <Stagger as="ul" trigger="mount" delay={start}>
               {tabs.map((section) => (
                 <StaggerItem as="li" variant="fade" key={section.id}>

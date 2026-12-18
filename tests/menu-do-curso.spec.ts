@@ -74,8 +74,21 @@ test("Materiais do curso lista só os materiais do curso, com download protegido
 test("o menu global continua fora do curso", async ({ page }) => {
   await page.goto("/area-do-aluno/cursos");
   const nav = page.getByRole("navigation", { name: GLOBAL_NAV });
-  await expect(nav.getByRole("link")).toHaveText(["Início", "Meus cursos", "Materiais", "Suporte", "Minha conta"]);
+  await expect(nav.getByRole("link")).toHaveText(["Início", "Meus cursos", "Suporte", "Minha conta"]);
   await expect(page.getByRole("navigation", { name: COURSE_NAV })).toHaveCount(0);
+  for (const link of await nav.getByRole("link").all()) {
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(48);
+  }
+  await expectNoHorizontalScroll(page);
+  await shot(page, "meus-cursos-menu-global");
+});
+
+test("a página global de Materiais abre por URL, sem aba ativa no menu geral", async ({ page }) => {
+  await page.goto("/area-do-aluno/materiais");
+  await expect(page.getByRole("heading", { level: 1, name: "Materiais complementares" })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: GLOBAL_NAV });
+  await expect(nav.getByRole("link", { name: "Materiais" })).toHaveCount(0);
+  await expect(nav.locator("[aria-current]")).toHaveCount(0);
 });
 
 test("aula sem quiz publicado não mostra quiz", async ({ page }) => {
