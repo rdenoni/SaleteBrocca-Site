@@ -47,6 +47,8 @@ export type PendingCode =
 export interface PendingItem {
   code: PendingCode;
   message: string;
+  /** Pendência de quiz de aula: a tela pode juntar muitas numa linha só. */
+  group?: "lesson_quiz";
 }
 
 export interface EligibilityResult {
@@ -58,7 +60,8 @@ export interface EligibilityResult {
 
 export function evaluateEligibility(input: EligibilityInput): EligibilityResult {
   const pending: PendingItem[] = [];
-  const add = (code: PendingCode, message: string) => pending.push({ code, message });
+  const add = (code: PendingCode, message: string, group?: PendingItem["group"]) =>
+    pending.push(group ? { code, message, group } : { code, message });
 
   if (!input.config.enabled || !input.config.workloadMinutes || input.config.workloadMinutes <= 0) {
     add("not_available", "O certificado deste curso ainda não está disponível.");
@@ -81,12 +84,16 @@ export function evaluateEligibility(input: EligibilityInput): EligibilityResult 
   if (!final) add("final_unavailable", "A avaliação final ainda não está disponível.");
 
   for (const item of published) {
-    /* A avaliação final é obrigatória mesmo que alguém a marque como opcional. */
-    if (!item.is_required && item.kind !== "final") continue;
+    /* A final e o quiz de aula publicado são sempre obrigatórios, mesmo que alguém os marque como opcionais. */
+    if (!item.is_required && item.kind === "module_quiz") continue;
     if (item.attempts.some((attempt) => attempt.passed)) continue;
     const label =
       item.kind === "lesson_quiz" && item.lesson_code ? lessonQuizLabel(item.lesson_code, item.title) : item.title;
-    add("assessment", `Falta aprovação em “${label}” (nota mínima: ${item.passing_score_percent}%).`);
+    add(
+      "assessment",
+      `Falta aprovação em “${label}” (nota mínima: ${item.passing_score_percent}%).`,
+      item.kind === "lesson_quiz" ? "lesson_quiz" : undefined,
+    );
   }
 
   if (!input.studentName?.trim()) add("name", "Preencha seu nome completo no perfil.");

@@ -98,7 +98,7 @@ export async function updateAssessmentAction(id: string, formData: FormData): Pr
   const parsed = parseAssessmentForm(formData);
   if (!parsed.ok) return refuse(parsed.error);
 
-  const current = await admin.from("assessments").select("is_published").eq("id", id).maybeSingle();
+  const current = await admin.from("assessments").select("is_published, kind").eq("id", id).maybeSingle();
   if (current.error) return dbFailure("ler avaliação", current.error);
   if (!current.data) return refuse(GONE);
 
@@ -111,7 +111,9 @@ export async function updateAssessmentAction(id: string, formData: FormData): Pr
     if (!questions.count) return refuse("Cadastre pelo menos uma pergunta antes de publicar. Nada foi salvo.");
   }
 
-  const { data, error } = await admin.from("assessments").update(parsed.value).eq("id", id).select("id");
+  /* Quiz de aula publicado é sempre obrigatório (o formulário nem mostra o campo): nunca grava false. */
+  const values = current.data.kind === "lesson_quiz" ? { ...parsed.value, is_required: true } : parsed.value;
+  const { data, error } = await admin.from("assessments").update(values).eq("id", id).select("id");
   if (error) return dbFailure("salvar avaliação", error);
   if (!data.length) return refuse(GONE);
 

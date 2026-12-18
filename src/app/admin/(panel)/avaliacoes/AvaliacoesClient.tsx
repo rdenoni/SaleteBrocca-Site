@@ -268,6 +268,7 @@ export function AssessmentEditor({ assessment }: { assessment: AdminAssessment }
   const removal = useAdminAction();
   const questionRemoval = useAdminAction();
   const isFinal = assessment.kind === "final";
+  const isLesson = assessment.kind === "lesson_quiz";
   const { attemptCount, passedStudentCount, questions } = assessment;
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -359,10 +360,16 @@ export function AssessmentEditor({ assessment }: { assessment: AdminAssessment }
               </span>
             </label>
           </div>
-          <label className={cms.checkboxRow}>
-            <input type="checkbox" name="isRequired" defaultChecked={assessment.isRequired} />
-            <span>Obrigatória para o certificado</span>
-          </label>
+          {isLesson ? (
+            <p className={cms.hint}>
+              Quiz de aula publicado é sempre obrigatório para o certificado (e nunca trava a aula).
+            </p>
+          ) : (
+            <label className={cms.checkboxRow}>
+              <input type="checkbox" name="isRequired" defaultChecked={assessment.isRequired} />
+              <span>Obrigatória para o certificado</span>
+            </label>
+          )}
           <label className={cms.checkboxRow}>
             <input type="checkbox" name="isPublished" defaultChecked={assessment.isPublished} />
             <span>Publicada (visível para os alunos)</span>

@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import QRCode from "qrcode";
 import { evaluateEligibility, type EligibilityInput } from "../src/lib/certificates/eligibility";
+import { summarizePending } from "../src/lib/certificates/pending-summary";
 import { fitTextLines, QR_SIZE_PT, renderCertificatePdf } from "../src/lib/certificates/pdf";
 import { formatWorkload } from "../src/lib/certificates/workload";
 import { getCourse } from "../src/lib/content/courses";
@@ -81,16 +82,44 @@ test.describe("elegibilidade", () => {
       {
         code: "assessment",
         message: "Falta aprovação em “Quiz da aula 1.2 — Transtornos específicos da aprendizagem” (nota mínima: 70%).",
+        group: "lesson_quiz",
       },
     ]);
     expect(codes({ assessments: [quiz("Aula", "lesson_quiz", true), quiz("Final", "final", true)] })).toEqual([]);
   });
 
-  test("quiz de aula não publicado ou opcional não trava o certificado", () => {
+  test("quiz de aula não publicado não trava o certificado; publicado é obrigatório mesmo marcado como opcional", () => {
     const base = { ...quiz("Aula", "lesson_quiz", false), attempts: [] };
     const final = quiz("Final", "final", true);
     expect(codes({ assessments: [{ ...base, is_published: false }, final] })).toEqual([]);
-    expect(codes({ assessments: [{ ...base, is_required: false }, final] })).toEqual([]);
+    expect(codes({ assessments: [{ ...base, is_required: false }, final] })).toEqual(["assessment"]);
+    /* O quiz de módulo opcional continua opcional. */
+    const optionalModule = { ...quiz("Módulo", "module_quiz", false), attempts: [], is_required: false };
+    expect(codes({ assessments: [optionalModule, final] })).toEqual([]);
+  });
+
+  test("pendências de quiz de aula vêm marcadas para a tela juntá-las", () => {
+    const pending = evaluateEligibility(
+      input({ assessments: [{ ...quiz("Aula", "lesson_quiz", false), attempts: [] }, quiz("Final", "final", false)] }),
+    ).pending;
+    expect(pending.map((item) => item.group)).toEqual(["lesson_quiz", undefined]);
+  });
+
+  test("mais de 5 quizzes de aula pendentes viram uma linha só; até 5 aparecem um a um", () => {
+    const lessonQuizzes = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        ...quiz(`Aula ${index}`, "lesson_quiz", false),
+        lesson_code: `M01_A${String(index + 1).padStart(2, "0")}`,
+        attempts: [],
+      }));
+    const pendingFor = (count: number) =>
+      evaluateEligibility(input({ assessments: [...lessonQuizzes(count), quiz("Final", "final", false)] })).pending;
+
+    expect(summarizePending(pendingFor(5))).toHaveLength(6);
+    const grouped = summarizePending(pendingFor(21));
+    expect(grouped).toHaveLength(2);
+    expect(grouped[0].message).toContain("Final");
+    expect(grouped[1].message).toContain("Faltam 21 quizzes de aula.");
   });
 
   test("sem avaliação final publicada ninguém é elegível; marcada opcional continua obrigatória", () => {

@@ -115,7 +115,7 @@ export default async function AdminAssessmentsPage({
                             <span className={`${cms.pill} ${item.isPublished ? cms.pillActive : ""}`}>
                               {item.isPublished ? "Publicada" : "Rascunho"}
                             </span>
-                            <span className={cms.pill}>{item.isRequired ? "Obrigatória" : "Opcional"}</span>
+                            <span className={cms.pill}>Obrigatória</span>
                           </div>
                           <AssessmentDetails item={item} />
                         </div>

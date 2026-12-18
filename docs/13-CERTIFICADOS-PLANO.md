@@ -354,7 +354,7 @@ Nenhuma nova. Usa `NEXT_PUBLIC_SITE_URL` (domínio do QR), `NEXT_PUBLIC_SUPABASE
 **Aplicado em produção:** migrations `certificados` (20261217120000) e `avaliacoes` (20261217130000).
 **Escrita, NÃO aplicada:** `20261218100000_certificados_ajustes_revisao.sql` (trigger aceita `revoked_by` nulo; sequência sem acesso público). Precisa de aprovação.
 
-**Fluxo:** aula concluída, quiz aprovado ou visita à página Avaliações do curso chama `ensureCertificate`, que confere elegibilidade no servidor, reserva o número, gera o PDF vetorial, guarda no bucket privado `certificados` e grava em `certificates`. Idempotente (índice único parcial). Download por `/api/certificados/[id]` (URL assinada de 60 s); validação pública em `/validar-certificado/[token]` (só o hash do token é guardado). Reembolso/estorno revoga sozinho. Admin: `/admin/certificados` (lista, ficha, ver PDF, revogar, reemitir, configuração).
+**Fluxo:** aula concluída, quiz aprovado ou visita às páginas Aulas e Avaliações do curso chama `ensureCertificate`, que confere elegibilidade no servidor, reserva o número, gera o PDF vetorial, guarda no bucket privado `certificados` e grava em `certificates`. Idempotente (índice único parcial). Download por `/api/certificados/[id]` (URL assinada de 60 s); validação pública em `/validar-certificado/[token]` (só o hash do token é guardado). Reembolso/estorno revoga sozinho. Admin: `/admin/certificados` (lista, ficha, ver PDF, revogar, reemitir, configuração).
 
 **Variáveis de ambiente novas:** nenhuma.
 
@@ -371,5 +371,5 @@ Nenhuma nova. Usa `NEXT_PUBLIC_SITE_URL` (domínio do QR), `NEXT_PUBLIC_SUPABASE
 **Ordem obrigatória: aplicar a migration ANTES do deploy deste código.** O código lê e grava `lesson_code`; sem a coluna, a criação no admin, `/avaliacoes/[id]` e a emissão de certificados falham.
 
 - **Menu:** dentro de /area-do-aluno/cursos/[slug]/** a barra global dá lugar à do curso: Meus cursos (volta à lista), Aulas (módulos e progresso) e Avaliações (certificado, quizzes das aulas, dos módulos e avaliação final).
-- **Quiz da aula:** aparece ao fim da aula, é respondido ali mesmo e nunca trava a aula nem o "Concluir aula". Publicado e obrigatório, entra nas pendências do certificado ("Quiz da aula 1.2 — título").
+- **Quiz da aula:** aparece ao fim da aula, é respondido ali mesmo e nunca trava a aula nem o "Concluir aula". Publicado, é sempre obrigatório para o certificado, como a final (o admin não mostra o campo "Obrigatória" nesse tipo): entra nas pendências como "Quiz da aula 1.2 — título"; com mais de 5 pendentes a tela junta numa linha.
 - **Banco:** `supabase/migrations/20261218150000_quiz_por_aula.sql` (NÃO aplicada; precisa de aprovação): coluna `lesson_code`, tipo `lesson_quiz`, checks de coerência e um quiz por aula. Admin > Avaliações cria o quiz escolhendo a aula.
