@@ -91,6 +91,15 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         description: "Quizzes por módulo e avaliação final do curso: perguntas, gabarito e publicação.",
       },
       {
+        id: "certificados",
+        label: "Certificados",
+        href: "/admin/certificados",
+        icon: "shield-check",
+        stage: 10,
+        ready: true,
+        description: "Certificados emitidos, revogação, reemissão e carga horária oficial por curso.",
+      },
+      {
         id: "loja-preview",
         label: "Loja (Prévia Admin)",
         href: "/loja",
