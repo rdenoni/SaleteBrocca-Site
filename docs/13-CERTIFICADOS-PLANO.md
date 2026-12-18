@@ -368,6 +368,8 @@ Nenhuma nova. Usa `NEXT_PUBLIC_SITE_URL` (domínio do QR), `NEXT_PUBLIC_SUPABASE
 
 ### Quiz por aula e menu do curso (18/12/2026, branch feat/quiz-por-aula; ainda não aplicado)
 
+**Ordem obrigatória: aplicar a migration ANTES do deploy deste código.** O código lê e grava `lesson_code`; sem a coluna, a criação no admin, `/avaliacoes/[id]` e a emissão de certificados falham.
+
 - **Menu:** dentro de /area-do-aluno/cursos/[slug]/** a barra global dá lugar à do curso: Meus cursos (volta à lista), Aulas (módulos e progresso) e Avaliações (certificado, quizzes das aulas, dos módulos e avaliação final).
 - **Quiz da aula:** aparece ao fim da aula, é respondido ali mesmo e nunca trava a aula nem o "Concluir aula". Publicado e obrigatório, entra nas pendências do certificado ("Quiz da aula 1.2 — título").
 - **Banco:** `supabase/migrations/20261218150000_quiz_por_aula.sql` (NÃO aplicada; precisa de aprovação): coluna `lesson_code`, tipo `lesson_quiz`, checks de coerência e um quiz por aula. Admin > Avaliações cria o quiz escolhendo a aula.
