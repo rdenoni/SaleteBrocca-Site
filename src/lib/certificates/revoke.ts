@@ -140,6 +140,10 @@ export async function reissueCertificate(input: {
     const course = getCourse(courseSlug);
     if (!course) return { status: "unavailable", reason: "unknown_course" };
 
+    const replacement = await db.from("certificates").select("id").eq("replaces_certificate_id", id).limit(1);
+    if (replacement.error) throw new Error(`leitura dos certificados (${replacement.error.code})`);
+    if (replacement.data.length) return { status: "error", message: "Este certificado já foi substituído por outro." };
+
     if (status === "revoked") {
       const active = await db
         .from("certificates")

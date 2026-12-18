@@ -13,8 +13,7 @@ export async function MyCertificates() {
   const { data, error } = await supabase
     .from("certificates")
     .select("id, certificate_number, issued_at, workload_minutes, course_title_snapshot")
-    .eq("user_id", session.userId)
-    .eq("status", "issued")
+    .eq("status", "issued") // sem filtrar por user_id: a coluna não tem grant ao aluno, o RLS já limita às linhas dele
     .order("issued_at", { ascending: false });
 
   if (error) {

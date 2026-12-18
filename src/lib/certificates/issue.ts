@@ -263,6 +263,17 @@ export async function ensureCertificate(userId: string, courseSlug: string): Pro
       finalScore: result.finalScore,
       audit: { action: "certificate.issued", actor: "system" },
     });
+    /* Um reembolso pode ter chegado enquanto o PDF era gerado: sem certificado ativo ele não revogou nada. */
+    const recheck = await loadEligibility(db, userId, course);
+    if (!recheck.result.eligible) {
+      const { revokeCertificate } = await import("./revoke");
+      await revokeCertificate({
+        certificateId: certificate.id,
+        reason: "Matrícula deixou de valer durante a emissão",
+        actor: "system",
+      });
+      return { status: "pending", pending: recheck.result.pending };
+    }
     return { status: "issued", certificate };
   } catch (error) {
     console.error(`certificados: falha na emissão: ${error instanceof Error ? error.message : "erro"}`);
