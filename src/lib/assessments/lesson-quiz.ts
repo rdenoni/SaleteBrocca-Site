@@ -24,3 +24,31 @@ export function findLessonModule(
 export function lessonQuizLabel(code: string, title: string): string {
   return `Quiz da aula ${lessonNumberLabel(code)} — ${title}`;
 }
+
+/* O aviso fixo do quiz da aula já diz estas duas coisas; se o texto do quiz (instructions) as repetir, a tela só
+   mostra o que sobra. Compara sem acento e sem maiúsculas, sentença a sentença. */
+const FIXED_NOTICE_STARTS = [
+  "responda sobre o que voce acabou de assistir",
+  "voce pode seguir para a proxima aula sem fazer o quiz",
+];
+
+const plain = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .trim();
+
+/** Parágrafos das instruções do quiz de aula sem as frases que o aviso fixo já traz. */
+export function lessonQuizInstructions(instructions: string): string[] {
+  return instructions
+    .split(/\r?\n\s*\n/)
+    .map((paragraph) =>
+      paragraph
+        .split(/(?<=[.!?])\s+/)
+        .filter((sentence) => !FIXED_NOTICE_STARTS.some((start) => plain(sentence).startsWith(start)))
+        .join(" ")
+        .trim(),
+    )
+    .filter(Boolean);
+}

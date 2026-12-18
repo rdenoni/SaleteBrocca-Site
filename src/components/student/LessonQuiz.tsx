@@ -1,5 +1,6 @@
 import { AssessmentForm } from "@/components/student/AssessmentForm";
 import { formatPercent } from "@/lib/assessments/grading";
+import { lessonQuizInstructions } from "@/lib/assessments/lesson-quiz";
 import type { StudentAssessment, StudentQuestion } from "@/lib/assessments/student";
 import styles from "./LessonQuiz.module.css";
 
@@ -11,7 +12,7 @@ interface LessonQuizProps {
 /* Quiz no fim da aula, respondido ali mesmo. Nunca trava a aula nem o "Concluir aula"; só é exigido para o certificado. */
 export function LessonQuiz({ assessment, questions }: LessonQuizProps) {
   const { summary } = assessment;
-  const paragraphs = assessment.instructions.split(/\r?\n\s*\n/).filter((text) => text.trim());
+  const paragraphs = lessonQuizInstructions(assessment.instructions);
   return (
     <section className={styles.quiz} aria-labelledby="quiz-da-aula">
       <h2 id="quiz-da-aula" className={styles.heading}>

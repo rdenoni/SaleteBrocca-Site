@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { getMaterials } from "../src/lib/content/materials";
 
 /* Dentro de um curso o menu global dá lugar ao menu do curso (modo demonstração: sem Supabase). */
 const COURSE = "/area-do-aluno/cursos/dificuldades-na-aprendizagem";
 const GLOBAL_NAV = "Seções da Área do Aluno";
 const COURSE_NAV = "Seções do curso";
+const MATERIALS = getMaterials("dificuldades-na-aprendizagem");
 
 async function expectNoHorizontalScroll(page: Page): Promise<void> {
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -19,6 +21,7 @@ async function shot(page: Page, name: string): Promise<void> {
 const PAGES = [
   { name: "curso-aulas", url: COURSE, current: "Aulas", ancestor: false },
   { name: "curso-aula", url: `${COURSE}/aulas/m01-a02`, current: "Aulas", ancestor: true },
+  { name: "curso-materiais", url: `${COURSE}/materiais`, current: "Materiais", ancestor: false },
   { name: "curso-avaliacoes", url: `${COURSE}/avaliacoes`, current: "Avaliações", ancestor: false },
 ];
 
@@ -27,9 +30,10 @@ for (const { name, url, current, ancestor } of PAGES) {
     await page.goto(url);
     await expect(page.getByRole("navigation", { name: GLOBAL_NAV })).toHaveCount(0);
     const nav = page.getByRole("navigation", { name: COURSE_NAV });
-    await expect(nav.getByRole("link")).toHaveText(["Meus cursos", "Aulas", "Avaliações"]);
+    await expect(nav.getByRole("link")).toHaveText(["Meus cursos", "Aulas", "Materiais", "Avaliações"]);
     await expect(nav.getByRole("link", { name: "Meus cursos" })).toHaveAttribute("href", "/area-do-aluno/cursos");
     await expect(nav.getByRole("link", { name: "Aulas" })).toHaveAttribute("href", COURSE);
+    await expect(nav.getByRole("link", { name: "Materiais" })).toHaveAttribute("href", `${COURSE}/materiais`);
     await expect(nav.getByRole("link", { name: "Avaliações" })).toHaveAttribute("href", `${COURSE}/avaliacoes`);
     await expect(nav.getByRole("link", { name: current })).toHaveAttribute("aria-current", ancestor ? "true" : "page");
     await expect(nav.locator("[aria-current]")).toHaveCount(1);
@@ -53,6 +57,18 @@ test("Aulas só tem módulos e progresso; Avaliações concentra o resto", async
   await expect(page.getByRole("heading", { name: "Módulos e aulas" })).toHaveCount(0);
   /* Demonstração: nenhuma avaliação publicada, e a página diz isso. */
   await expect(page.getByText("Nenhuma avaliação publicada ainda")).toBeVisible();
+});
+
+test("Materiais do curso lista só os materiais do curso, com download protegido", async ({ page }) => {
+  await page.goto(`${COURSE}/materiais`);
+  await expect(page.getByRole("heading", { level: 1, name: "Materiais" })).toBeVisible();
+  const items = page.locator("li", { has: page.locator('a[href^="/api/materiais/"]') });
+  await expect(items).toHaveCount(MATERIALS.length);
+  await expect(items.first()).toContainText("00 · Comece aqui: biblioteca de materiais");
+  /* Dentro do curso o nome do curso não se repete em cada linha. */
+  await expect(items.first()).not.toContainText("Dificuldades na Aprendizagem");
+  const hrefs = await items.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(hrefs).toEqual(MATERIALS.map((material) => `/api/materiais/${material.id}`));
 });
 
 test("o menu global continua fora do curso", async ({ page }) => {
