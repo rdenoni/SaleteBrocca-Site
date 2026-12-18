@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { CertificatePanel } from "@/components/student/CertificatePanel";
 import { CourseAssessments } from "@/components/student/CourseAssessments";
 import { ProgressBar } from "@/components/student/ProgressBar";
 import { StudentModuleList } from "@/components/student/StudentModuleList";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
 import { listCourseAssessments } from "@/lib/assessments/student";
 import { COURSES_PATH } from "@/lib/auth-paths";
+import { ensureCertificate } from "@/lib/certificates/issue";
 import { getCourse, getCourses } from "@/lib/content/courses";
 import {
   getCourseProgress,
@@ -48,12 +50,17 @@ export async function generateMetadata({ params }: StudentCoursePageProps): Prom
 export default async function StudentCoursePage({ params }: StudentCoursePageProps) {
   const { slug } = await params;
   if (!getCourse(slug)) notFound();
-  await requireStudentSession(`/area-do-aluno/cursos/${slug}`);
-  /* Sem matrícula ativa não há conteúdo do curso. */
+  const session = await requireStudentSession(`/area-do-aluno/cursos/${slug}`);
+  /* Sem matrícula ativa não há conteúdo do curso (o certificado já emitido continua em "Meus cursos"). */
   const course = await getEnrolledCourse(slug);
   if (!course) redirect(COURSES_PATH);
 
-  const [progressByCourse, assessments] = await Promise.all([getStudentProgress(), listCourseAssessments(course.slug)]);
+  /* Devolve o certificado existente ou emite se já estiver elegível; sem sessão (demonstração) não há certificado. */
+  const [progressByCourse, assessments, certificate] = await Promise.all([
+    getStudentProgress(),
+    listCourseAssessments(course.slug),
+    session ? ensureCertificate(session.userId, course.slug) : null,
+  ]);
   const progress = getCourseProgress(course, progressByCourse);
   const start = studentContentStart(course.title);
   /* A base azul se desvela primeiro; o texto começa com ela já subindo. */
@@ -95,6 +102,8 @@ export default async function StudentCoursePage({ params }: StudentCoursePagePro
           </Reveal>
         )}
       </Reveal>
+
+      <CertificatePanel result={certificate} />
 
       <section aria-labelledby="modulos-aulas">
         <TextReveal as="h2" id="modulos-aulas" className={styles.heading} text={MODULES_TITLE} />

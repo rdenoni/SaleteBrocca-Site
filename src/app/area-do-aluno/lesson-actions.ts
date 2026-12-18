@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { STUDENT_HOME } from "@/lib/auth-paths";
+import { ensureCertificateQuietly } from "@/lib/certificates/issue";
 import { getCourse } from "@/lib/content/courses";
 import { getLessonRefs, getStudentSession } from "@/lib/content/student";
 import { NOTE_MAX_LENGTH } from "@/lib/lesson-notes";
@@ -46,6 +47,9 @@ export async function setLessonCompleted(
 
   /* Marcar uma aula já marcada não é erro. */
   if (error && error.code !== PG_UNIQUE_VIOLATION) return { ok: false, error: SAVE_ERROR };
+
+  /* Desmarcar não mexe em certificados. A emissão nunca muda o resultado de salvar a aula. */
+  if (completed) await ensureCertificateQuietly(session.userId, course.slug);
 
   revalidatePath(STUDENT_HOME, "layout");
   return { ok: true };

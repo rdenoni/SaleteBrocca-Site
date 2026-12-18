@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GraduationCap } from "lucide-react";
 import { ContinueCard } from "@/components/student/ContinueCard";
+import { MyCertificates } from "@/components/student/MyCertificates";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LinkArrow } from "@/components/ui/LinkArrow";
@@ -56,6 +57,7 @@ export default async function MyCoursesPage() {
             </Reveal>
           )}
         </ul>
+        <MyCertificates />
       </StudentShell>
     </MotionPace>
   );

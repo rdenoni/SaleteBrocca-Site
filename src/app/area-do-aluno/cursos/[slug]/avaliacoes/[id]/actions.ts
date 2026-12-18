@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { gradeAttempt, isUuid, isValidAnswers, summarizeAttempts } from "@/lib/assessments/grading";
+import { ensureCertificateQuietly } from "@/lib/certificates/issue";
 import { getStudentSession } from "@/lib/content/student";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -84,9 +85,8 @@ export async function submitAssessmentAttempt(
     });
     if (insertError) throw new Error(insertError.message);
 
-    if (grade.passed) {
-      // certificados: emitir aqui após aprovação
-    }
+    /* Aprovada: emite o certificado se isso completar os requisitos (nunca atrapalha o resultado da tentativa). */
+    if (grade.passed) await ensureCertificateQuietly(session.userId, assessment.course_slug);
 
     revalidatePath(`/area-do-aluno/cursos/${assessment.course_slug}`);
     return {

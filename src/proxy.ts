@@ -9,5 +9,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   /* /api/aluno: o resumo do cabeçalho (sino e chip) também renova a sessão, senão o chip some nas páginas públicas
      quando o token vence. */
-  matcher: ["/area-do-aluno/:path*", "/auth/:path*", "/loja/:path*", "/api/aluno/:path*"],
+  matcher: ["/area-do-aluno/:path*", "/auth/:path*", "/loja/:path*", "/api/aluno/:path*", "/api/certificados/:path*"],
 };
