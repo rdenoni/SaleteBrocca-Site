@@ -348,3 +348,20 @@ Nenhuma nova. Usa `NEXT_PUBLIC_SITE_URL` (domínio do QR), `NEXT_PUBLIC_SUPABASE
 - [ ] Aplicar a migration em produção (único banco) com sua aprovação.
 - [ ] Ligar `enabled` na configuração.
 - [ ] Corrigir a landing page se os 333 min e os quizzes não forem confirmados (exposição pelo CDC).
+
+## Estado final da implementação (18/12/2026)
+
+**Aplicado em produção:** migrations `certificados` (20261217120000) e `avaliacoes` (20261217130000).
+**Escrita, NÃO aplicada:** `20261218100000_certificados_ajustes_revisao.sql` (trigger aceita `revoked_by` nulo; sequência sem acesso público). Precisa de aprovação.
+
+**Fluxo:** aula concluída, quiz aprovado ou visita à página do curso chama `ensureCertificate`, que confere elegibilidade no servidor, reserva o número, gera o PDF vetorial, guarda no bucket privado `certificados` e grava em `certificates`. Idempotente (índice único parcial). Download por `/api/certificados/[id]` (URL assinada de 60 s); validação pública em `/validar-certificado/[token]` (só o hash do token é guardado). Reembolso/estorno revoga sozinho. Admin: `/admin/certificados` (lista, ficha, ver PDF, revogar, reemitir, configuração).
+
+**Variáveis de ambiente novas:** nenhuma.
+
+**Para ativar em produção (a emissão está desligada: `enabled:false`):**
+1. Confirmar a carga horária oficial e gravá-la em Admin > Certificados (soma sugerida: vídeo + leitura + avaliações).
+2. Salete entregar as perguntas dos quizzes e o caso prático (nada publicado); publicar em Admin > Avaliações.
+3. Alunos precisam ter nome completo no perfil.
+4. Aprovar e aplicar a migration de ajustes.
+5. Deploy preview: conferir fontes/logo no pacote da função, PDF no celular e leitura do QR impresso.
+6. Decisões abertas: reemissão automática após nova compra; cancelamento Hotmart não revoga; tentativas ilimitadas nos quizzes.
