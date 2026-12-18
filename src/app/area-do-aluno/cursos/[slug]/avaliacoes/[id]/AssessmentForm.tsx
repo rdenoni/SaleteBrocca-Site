@@ -11,7 +11,8 @@ import styles from "./avaliacao.module.css";
 
 interface AssessmentFormProps {
   assessmentId: string;
-  courseHref: string;
+  /** Destino do botão de saída ("Voltar às avaliações"); sem ele (quiz dentro da aula) o botão não aparece. */
+  backHref?: string;
   questions: readonly StudentQuestion[];
   summary: AttemptSummary;
 }
@@ -24,7 +25,7 @@ function attemptsLeftText(attemptsLeft: number | null): string {
 
 /* Decide aqui (e não na página) entre formulário, resultado e bloqueio: o envio revalida a rota, e o resultado
    precisa continuar na tela depois que o resumo vindo do servidor muda. Nunca mostra gabarito nem o que errou. */
-export function AssessmentForm({ assessmentId, courseHref, questions, summary }: AssessmentFormProps) {
+export function AssessmentForm({ assessmentId, backHref, questions, summary }: AssessmentFormProps) {
   const [result, setResult] = useState<AttemptResult>();
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -57,11 +58,11 @@ export function AssessmentForm({ assessmentId, courseHref, questions, summary }:
     });
   }
 
-  const back = (
-    <MotionButton href={courseHref} variant="outline">
-      Voltar ao curso
+  const back = backHref ? (
+    <MotionButton href={backHref} variant="outline">
+      Voltar às avaliações
     </MotionButton>
-  );
+  ) : null;
 
   if (result) {
     const canRetry = !result.passed && result.attemptsLeft !== 0;
@@ -71,7 +72,10 @@ export function AssessmentForm({ assessmentId, courseHref, questions, summary }:
         <h2 id="resultado" ref={resultRef} tabIndex={-1} className={styles.resultTitle}>
           {result.passed ? "Aprovado" : "Não aprovado"}: {formatPercent(result.scorePercent)}
         </h2>
-        {!result.passed && <p>{attemptsLeftText(result.attemptsLeft)}</p>}
+        <p>
+          Você acertou {result.correctCount} de {result.questionCount} perguntas.
+          {!result.passed && ` ${attemptsLeftText(result.attemptsLeft)}`}
+        </p>
         <div className={styles.actions}>
           {canRetry && (
             <MotionButton
@@ -101,7 +105,7 @@ export function AssessmentForm({ assessmentId, courseHref, questions, summary }:
               : "Perguntas ainda não disponíveis"}
         </p>
         {summary.passed && <p>Depois da aprovação não são feitas novas tentativas.</p>}
-        <div className={styles.actions}>{back}</div>
+        {back && <div className={styles.actions}>{back}</div>}
       </div>
     );
   }

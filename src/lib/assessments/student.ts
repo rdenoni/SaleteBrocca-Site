@@ -9,13 +9,15 @@ import { isUuid, summarizeAttempts, type AttemptSummary } from "./grading";
    tentativas (nem para filtrar). Sem sessão (inclui a demonstração), não há avaliação. */
 
 const ASSESSMENT_COLUMNS =
-  "id, course_slug, kind, module_number, title, instructions, passing_score_percent, max_attempts";
+  "id, course_slug, kind, module_number, lesson_code, title, instructions, passing_score_percent, max_attempts";
 
 export interface StudentAssessment {
   id: string;
   courseSlug: string;
   kind: AssessmentKind;
   moduleNumber: number | null;
+  /** Só em quiz de aula (ex.: M01_A02). */
+  lessonCode: string | null;
   title: string;
   instructions: string;
   passingScorePercent: number;
@@ -34,6 +36,7 @@ interface AssessmentRow {
   course_slug: string;
   kind: AssessmentKind;
   module_number: number | null;
+  lesson_code: string | null;
   title: string;
   instructions: string;
   passing_score_percent: number;
@@ -58,6 +61,7 @@ async function withSummaries(
     courseSlug: row.course_slug,
     kind: row.kind,
     moduleNumber: row.module_number,
+    lessonCode: row.lesson_code,
     title: row.title,
     instructions: row.instructions,
     passingScorePercent: row.passing_score_percent,
@@ -69,7 +73,7 @@ async function withSummaries(
   }));
 }
 
-/** Avaliações publicadas do curso: quizzes pela ordem dos módulos, a final por último.
+/** Avaliações publicadas do curso: pela ordem dos módulos (em cada módulo, as aulas), a final por último.
     Falha na leitura devolve lista vazia: a página do curso não pode cair por causa das avaliações. */
 export async function listCourseAssessments(courseSlug: string): Promise<readonly StudentAssessment[]> {
   if (!(await getStudentSession())) return [];
@@ -79,7 +83,8 @@ export async function listCourseAssessments(courseSlug: string): Promise<readonl
       .from("assessments")
       .select(ASSESSMENT_COLUMNS)
       .eq("course_slug", courseSlug)
-      .order("module_number", { nullsFirst: false });
+      .order("module_number", { nullsFirst: false })
+      .order("lesson_code", { nullsFirst: false });
     if (error) throw new Error(error.message);
     return await withSummaries(supabase, data);
   } catch (error) {
@@ -116,4 +121,28 @@ export async function getStudentAssessment(
     assessment,
     questions: questions.data.map(({ id, prompt, options }) => ({ id, prompt, options })),
   };
+}
+
+/** Quiz publicado da aula (com as perguntas, sem gabarito); null se a aula não tem quiz ou se a leitura falhar:
+    a aula nunca cai por causa do quiz. */
+export async function getLessonQuiz(
+  courseSlug: string,
+  lessonCode: string,
+): Promise<{ assessment: StudentAssessment; questions: readonly StudentQuestion[] } | null> {
+  if (!(await getStudentSession())) return null;
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("assessments")
+      .select("id")
+      .eq("course_slug", courseSlug)
+      .eq("kind", "lesson_quiz")
+      .eq("lesson_code", lessonCode)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? await getStudentAssessment(data.id) : null;
+  } catch (error) {
+    console.error(`Falha ao carregar o quiz da aula: ${error instanceof Error ? error.message : error}`);
+    return null;
+  }
 }

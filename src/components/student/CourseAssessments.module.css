@@ -84,3 +84,29 @@
     line-height: 30px;
   }
 }
+
+.summary {
+  margin-bottom: var(--space-4);
+  color: var(--navy);
+  font: 400 17px/26px var(--font-sans);
+}
+
+.summary strong {
+  font-size: 22px;
+}
+
+.details {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.detailsSummary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: var(--space-3);
+  color: var(--blue-strong);
+  font: 700 15px/22px var(--font-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}

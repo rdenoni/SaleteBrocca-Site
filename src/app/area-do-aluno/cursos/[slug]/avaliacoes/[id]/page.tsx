@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
 import { formatPercent } from "@/lib/assessments/grading";
+import { lessonNumberLabel } from "@/lib/assessments/lesson-quiz";
 import { getStudentAssessment } from "@/lib/assessments/student";
 import { getCourse } from "@/lib/content/courses";
 import { requireStudentSession } from "@/lib/content/student";
@@ -28,18 +29,27 @@ export default async function AssessmentPage({ params }: AssessmentPageProps) {
 
   const { assessment, questions } = data;
   const { summary } = assessment;
-  const courseHref = `/area-do-aluno/cursos/${slug}`;
+  const listHref = `/area-do-aluno/cursos/${slug}/avaliacoes`;
   const isFinal = assessment.kind === "final";
-  const eyebrow = isFinal ? "Avaliação final" : `Quiz do módulo ${assessment.moduleNumber}`;
+  const eyebrow = isFinal
+    ? "Avaliação final"
+    : assessment.lessonCode
+      ? `Quiz da aula ${lessonNumberLabel(assessment.lessonCode)}`
+      : `Quiz do módulo ${assessment.moduleNumber}`;
   const paragraphs = assessment.instructions.split(/\r?\n\s*\n/).filter((text) => text.trim());
-  const start = studentContentStart(assessment.title);
+  const start = studentContentStart(assessment.title, true);
 
   return (
-    <StudentShell eyebrow={eyebrow} title={assessment.title} active="cursos" activeIsAncestor>
+    <StudentShell
+      eyebrow={eyebrow}
+      title={assessment.title}
+      course={{ slug, active: "avaliacoes" }}
+      activeIsAncestor
+    >
       <Reveal trigger="mount" delay={start} className={styles.page}>
-        <Link href={courseHref} className={styles.back}>
+        <Link href={listHref} className={styles.back}>
           <ChevronLeft aria-hidden="true" size={18} />
-          Voltar ao curso
+          Voltar às avaliações
         </Link>
 
         <p className={styles.rules}>
@@ -61,7 +71,7 @@ export default async function AssessmentPage({ params }: AssessmentPageProps) {
         <AssessmentForm
           key={assessment.id}
           assessmentId={assessment.id}
-          courseHref={courseHref}
+          backHref={listHref}
           questions={questions}
           summary={summary}
         />
