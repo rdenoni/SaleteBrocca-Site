@@ -222,7 +222,7 @@ export async function saveTestimonialAction(
     });
 
     revalidatePath("/");
-    revalidatePath("/avaliacao");
+    revalidatePath("/atendimento");
     revalidatePath("/admin/hero");
     return { status: "ok", message: `Comentário de "${authorName}" salvo com sucesso.` };
   } catch (err) {
@@ -244,6 +244,6 @@ export async function deleteTestimonialAction(formData: FormData): Promise<void>
     targetId: id,
   });
   revalidatePath("/");
-  revalidatePath("/avaliacao");
+  revalidatePath("/atendimento");
   revalidatePath("/admin/hero");
 }

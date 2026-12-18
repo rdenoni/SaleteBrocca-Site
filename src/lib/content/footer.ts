@@ -14,7 +14,7 @@ export function getFooterColumns(): FooterColumn[] {
     {
       title: "Atendimento",
       links: [
-        { label: "Marcar avaliação", href: "/avaliacao" },
+        { label: "Agendar atendimento", href: "/atendimento" },
         { label: "Sobre a Salete", href: "/sobre" },
         { label: "Contato", href: "/contato" },
       ],

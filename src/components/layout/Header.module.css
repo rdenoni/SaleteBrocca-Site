@@ -201,7 +201,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  min-width: clamp(92px, 7.6vw, 114px);
+  min-width: clamp(92px, 10.2vw, 148px);
   padding: 44px clamp(10px, 1.15vw, 16px) 0;
   font: 700 14px/20px var(--font-sans);
   letter-spacing: 0.06em;

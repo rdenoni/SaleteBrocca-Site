@@ -6,14 +6,14 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const DESKTOP_MIN_WIDTH = 1100;
 const NAV_NAME = "Principal";
 /* Menu principal público: Loja restrita exclusivamente a administradores. */
-const MAIN_NAV_LABELS = ["Cursos", "Avaliação", "Conteúdo", "Sobre", "Contato"];
+const MAIN_NAV_LABELS = ["Cursos", "Atendimento", "Conteúdo", "Sobre", "Contato"];
 
 /* Rodapé aprovado (4 colunas, máximo de 3 links por coluna). */
 const FOOTER_COLUMNS = [
   {
     title: "Atendimento",
     links: [
-      { label: "Marcar avaliação", href: "/avaliacao" },
+      { label: "Agendar atendimento", href: "/atendimento" },
       { label: "Sobre a Salete", href: "/sobre" },
       { label: "Contato", href: "/contato" },
     ],
@@ -118,7 +118,7 @@ test.describe("cabeçalho: gota do item ativo", () => {
 
   const routes: [string, string][] = [
     ["/cursos", "Cursos"],
-    ["/avaliacao", "Avaliação"],
+    ["/atendimento", "Atendimento"],
     ["/sobre", "Sobre"],
     ["/contato", "Contato"],
     ["/cursos/dificuldades-na-aprendizagem", "Cursos"],
@@ -146,7 +146,7 @@ test.describe("cabeçalho: gota do item ativo", () => {
     await page.goto("/cursos");
     const nav = page.getByRole("navigation", { name: NAV_NAME, exact: true });
     await expect(nav.getByRole("link")).toHaveText(MAIN_NAV_LABELS);
-    await expect(nav.getByRole("link", { name: "Avaliação", exact: true })).toHaveAttribute("href", "/avaliacao");
+    await expect(nav.getByRole("link", { name: "Atendimento", exact: true })).toHaveAttribute("href", "/atendimento");
     await expect(nav.getByRole("link", { name: "Loja", exact: true })).toHaveCount(0);
   });
 
@@ -296,7 +296,7 @@ test.describe("menu móvel", () => {
       await expect(link).toBeVisible();
       expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(48);
     }
-    await expect(dialog.getByRole("link", { name: "Avaliação", exact: true })).toHaveAttribute("href", "/avaliacao");
+    await expect(dialog.getByRole("link", { name: "Atendimento", exact: true })).toHaveAttribute("href", "/atendimento");
     await expect(dialog.getByRole("link", { name: "Loja", exact: true })).toHaveCount(0);
     await expect(dialog.getByRole("link", { name: "Sobre", exact: true })).toHaveAttribute("aria-current", "page");
     await expect(dialog.getByRole("link", { name: "Área do Aluno" })).toHaveAttribute("href", "/area-do-aluno");
@@ -415,12 +415,12 @@ test.describe("rodapé", () => {
     await expect(footer.getByRole("navigation", { name: "Profissão", exact: true })).toHaveCount(0);
   });
 
-  test("'Marcar avaliação' do rodapé leva a /avaliacao", async ({ page }) => {
+  test("'Agendar atendimento' do rodapé leva a /atendimento", async ({ page }) => {
     test.skip(isMobile(page), "no celular o mapa do site fica oculto");
     await page.goto("/cursos");
     const footer = page.getByRole("contentinfo");
-    await footer.getByRole("link", { name: "Marcar avaliação", exact: true }).click();
-    await expect(page).toHaveURL(/\/avaliacao$/, { timeout: 15_000 });
+    await footer.getByRole("link", { name: "Agendar atendimento", exact: true }).click();
+    await expect(page).toHaveURL(/\/atendimento$/, { timeout: 15_000 });
   });
 
   test("links não ganham sublinhado no hover: clareiam e recuam 3px", async ({ page }) => {

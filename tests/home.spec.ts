@@ -132,7 +132,7 @@ test.describe("Home", () => {
     if (isDesktop(width)) {
       await expect(desktopNav).toBeVisible();
       await expect(menuButton).toBeHidden();
-      for (const label of ["Cursos", "Avaliação", "Conteúdo", "Sobre", "Contato"]) {
+      for (const label of ["Cursos", "Atendimento", "Conteúdo", "Sobre", "Contato"]) {
         await expect(desktopNav.getByRole("link", { name: label, exact: true })).toBeVisible();
       }
       return;
@@ -172,10 +172,10 @@ test.describe("Home", () => {
     );
   });
 
-  test("avaliação da Home leva a /avaliacao pelo link 'Como funciona a avaliação'", async ({ page }) => {
-    await expect(page.locator("#avaliacao").getByRole("link", { name: "Como funciona a avaliação" })).toHaveAttribute(
+  test("avaliação da Home leva a /atendimento pelo link 'Como funciona o atendimento'", async ({ page }) => {
+    await expect(page.locator("#avaliacao").getByRole("link", { name: "Como funciona o atendimento" })).toHaveAttribute(
       "href",
-      "/avaliacao",
+      "/atendimento",
     );
   });
 

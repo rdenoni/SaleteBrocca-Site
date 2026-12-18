@@ -95,11 +95,11 @@ export default async function ContactPage() {
           aria-labelledby="agendamento-titulo"
         >
           <h2 id="agendamento-titulo" className={styles.sectionTitle}>
-            Avaliação
+            Atendimento
           </h2>
-          <p className={styles.text}>O pedido de avaliação tem página própria, com o formulário.</p>
-          <MotionButton href="/avaliacao" variant="primary" withCurtain>
-            Pedir avaliação
+          <p className={styles.text}>O agendamento e a lista de espera têm página própria.</p>
+          <MotionButton href="/atendimento" variant="primary" withCurtain>
+            Agendar atendimento
           </MotionButton>
         </Reveal>
 
