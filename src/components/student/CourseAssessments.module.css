@@ -1,0 +1,86 @@
+.section {
+  margin-top: var(--space-12);
+}
+
+.heading {
+  margin-bottom: var(--space-6);
+  font: 800 30px/38px var(--font-sans);
+  color: var(--navy);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 72px;
+  padding: var(--space-4) var(--space-6);
+  border: 2px solid var(--light-gray);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.item:hover {
+  border-color: var(--cyan);
+}
+
+.info {
+  display: grid;
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.group {
+  color: var(--text-muted);
+  font: 400 14px/20px var(--font-sans);
+}
+
+.title {
+  font: 700 18px/26px var(--font-sans);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font: 700 14px/20px var(--font-sans);
+}
+
+.status svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.status[data-status="passed"] {
+  color: var(--success);
+}
+
+.status[data-status="failed"],
+.status[data-status="exhausted"] {
+  color: var(--error);
+}
+
+@media (max-width: 767px) {
+  .item {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .heading {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}

@@ -1,0 +1,78 @@
+.page {
+  padding-block: var(--space-12) var(--space-24);
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: 680px;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  font: 400 16px/26px var(--font-sans);
+  color: var(--charcoal);
+}
+
+.logo {
+  height: auto;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--light-blue);
+  font: 700 20px/28px var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.badge svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.card[data-state="valid"] .badge {
+  background: var(--success);
+  color: var(--white);
+}
+
+.card[data-state="revoked"] .badge {
+  background: var(--error);
+  color: var(--white);
+}
+
+.card a {
+  color: var(--blue-strong);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--light-blue);
+}
+
+.list dt {
+  font: 700 13px/16px var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.list dd {
+  margin: var(--space-1) 0 0;
+  font: 700 18px/28px var(--font-sans);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}

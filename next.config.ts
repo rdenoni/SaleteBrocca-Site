@@ -13,9 +13,18 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/* O PDF do certificado lê fontes e logo do disco: precisam ir no pacote das funções que emitem. */
+const CERTIFICATE_ASSETS = ["./src/lib/certificates/fonts/**/*", "./public/brand/logo/simbolo-cor.png"];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/area-do-aluno/**": CERTIFICATE_ASSETS,
+    "/admin/**": CERTIFICATE_ASSETS,
+    "/api/aluno/**": CERTIFICATE_ASSETS,
+    "/api/certificados/**": CERTIFICATE_ASSETS,
+  },
   experimental: {
     optimizePackageImports: ["lucide-react", "motion"],
   },

@@ -1,12 +1,14 @@
 import "server-only";
 
 import { CONFIRM_PATH, SET_PASSWORD_PATH } from "@/lib/auth-paths";
+import { revokeActiveCertificateForEnrollmentLoss } from "@/lib/certificates/revoke";
 import { getCourse } from "@/lib/content/courses";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { absoluteUrl } from "@/lib/site-url";
 import type { Database, Json } from "@/types/database";
 import { classifyExistingEvent, type ClaimResult, type KiwifyStore } from "./handler";
 import { accessExpiresAt } from "./access";
+import type { EnrollmentRevokeStatus } from "./decide";
 
 /* Postgres: violação de unique. */
 const UNIQUE_VIOLATION = "23505";
@@ -17,6 +19,18 @@ type TransactionUpdate = Database["public"]["Tables"]["transactions"]["Update"];
 
 function isExistingUserError(error: { code?: string }): boolean {
   return error.code === "email_exists" || error.code === "user_already_exists";
+}
+
+/* Quem perdeu a matrícula perde o certificado. A chamada nunca lança: o webhook segue o trabalho dele. */
+async function revokeCertificates(
+  rows: ReadonlyArray<{ user_id: string | null; course_slug: string }> | null,
+  status: EnrollmentRevokeStatus,
+): Promise<void> {
+  const reason =
+    status === "chargeback" ? "Compra estornada (chargeback) na Kiwify" : "Matrícula reembolsada pela Kiwify";
+  for (const row of rows ?? []) {
+    if (row.user_id) await revokeActiveCertificateForEnrollmentLoss(row.user_id, row.course_slug, reason);
+  }
 }
 
 /** Store real da Kiwify (service role: ignora RLS). Chamar dentro da requisição, nunca no escopo do módulo. */
@@ -90,8 +104,9 @@ export function createSupabaseKiwifyStore(): KiwifyStore {
             { email, course_slug: courseSlug, status, source: "kiwify", order_id: orderId, product_id: productId },
             { onConflict: "source,order_id,course_slug" },
           )
-          .select("id");
+          .select("id, user_id, course_slug");
         if (error) throw error;
+        await revokeCertificates(data, status);
         return data?.length ?? 0;
       }
 
@@ -99,8 +114,9 @@ export function createSupabaseKiwifyStore(): KiwifyStore {
          ou as do curso quando só o e-mail falta). */
       let update = db.from("enrollments").update({ status }).eq("source", "kiwify").eq("order_id", orderId);
       if (courseSlug) update = update.eq("course_slug", courseSlug);
-      const { data, error } = await update.select("id");
+      const { data, error } = await update.select("id, user_id, course_slug");
       if (error) throw error;
+      await revokeCertificates(data, status);
       return data?.length ?? 0;
     },
 
