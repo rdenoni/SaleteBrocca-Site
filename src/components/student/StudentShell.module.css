@@ -100,26 +100,16 @@
     margin-bottom: var(--space-8);
   }
 
-  .tab {
-    padding: 0 var(--space-4);
-  }
-
-  /* Quatro abas não cabem em 375px: quebram em duas linhas, para a aba ativa nunca ficar escondida na rolagem. */
+  /* Quatro abas (a global e a do curso) não cabem numa linha em 375px: viram duas linhas de duas, sem sobra solta e
+     sem rolagem, para a aba ativa nunca ficar escondida. */
   .nav ul {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-}
-
-/* Barra do curso: quatro abas não cabem numa linha em 375px; viram duas linhas de duas, sem sobra solta. */
-@media (max-width: 767px) {
-  .courseNav ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-1);
+    overflow-x: visible;
   }
 
-  .courseNav .tab {
+  .tab {
     justify-content: center;
     padding: 0 var(--space-3);
   }
