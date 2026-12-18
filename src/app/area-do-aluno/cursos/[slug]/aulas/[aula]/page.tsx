@@ -33,7 +33,7 @@ import { Stagger, StaggerItem } from "@/motion/Stagger";
 import { TextReveal } from "@/motion/TextReveal";
 import { afterTitle } from "@/motion/timeline";
 import { motionTokens } from "@/motion/tokens";
-import materialStyles from "../../../../materiais/materiais.module.css";
+import materialStyles from "@/components/student/MaterialsList.module.css";
 import styles from "./player.module.css";
 
 const SIDEBAR_TITLE = "Aulas do curso";

@@ -22,9 +22,9 @@ const SECTIONS: readonly { id: StudentSection; label: string; href: string }[] =
 ];
 
 /* Dentro de um curso (/area-do-aluno/cursos/[slug]/**) a barra global dá lugar à barra do curso. */
-export type CourseSection = "aulas" | "avaliacoes";
+export type CourseSection = "aulas" | "materiais" | "avaliacoes";
 
-const COURSE_TAB_COUNT = 3;
+const COURSE_TAB_COUNT = 4;
 
 const { duration, stagger } = motionTokens;
 
@@ -72,6 +72,7 @@ export function StudentShell({
     ? [
         { id: "meus-cursos", label: "Meus cursos", href: "/area-do-aluno/cursos", back: true },
         { id: "aulas", label: "Aulas", href: `/area-do-aluno/cursos/${course.slug}` },
+        { id: "materiais", label: "Materiais", href: `/area-do-aluno/cursos/${course.slug}/materiais` },
         { id: "avaliacoes", label: "Avaliações", href: `/area-do-aluno/cursos/${course.slug}/avaliacoes` },
       ]
     : SECTIONS;
