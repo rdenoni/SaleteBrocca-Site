@@ -91,7 +91,7 @@ export async function submitAssessmentAttempt(
     if (grade.passed) await ensureCertificateQuietly(session.userId, assessment.course_slug);
 
     /* "layout": atualiza também a página da aula (quiz por aula) e a lista de avaliações do curso. */
-    revalidatePath(`/area-do-aluno/cursos/${assessment.course_slug}`, "layout");
+    revalidatePath("/area-do-aluno/cursos/[slug]", "layout");
     return {
       ok: true,
       result: {

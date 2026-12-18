@@ -6,8 +6,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import { formatPercent, type AttemptSummary } from "@/lib/assessments/grading";
 import type { StudentQuestion } from "@/lib/assessments/student";
 import { MotionButton } from "@/motion/MotionButton";
-import { submitAssessmentAttempt, type AttemptResult } from "./actions";
-import styles from "./avaliacao.module.css";
+import { submitAssessmentAttempt, type AttemptResult } from "@/app/area-do-aluno/assessment-actions";
+import styles from "./AssessmentForm.module.css";
 
 interface AssessmentFormProps {
   assessmentId: string;

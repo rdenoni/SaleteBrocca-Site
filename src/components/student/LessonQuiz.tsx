@@ -1,4 +1,4 @@
-import { AssessmentForm } from "@/app/area-do-aluno/cursos/[slug]/avaliacoes/[id]/AssessmentForm";
+import { AssessmentForm } from "@/components/student/AssessmentForm";
 import { formatPercent } from "@/lib/assessments/grading";
 import type { StudentAssessment, StudentQuestion } from "@/lib/assessments/student";
 import styles from "./LessonQuiz.module.css";

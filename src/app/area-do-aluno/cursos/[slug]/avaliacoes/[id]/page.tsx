@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { AssessmentForm } from "@/components/student/AssessmentForm";
+import styles from "@/components/student/AssessmentForm.module.css";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
 import { formatPercent } from "@/lib/assessments/grading";
 import { lessonNumberLabel } from "@/lib/assessments/lesson-quiz";
@@ -10,8 +12,6 @@ import { getCourse } from "@/lib/content/courses";
 import { requireStudentSession } from "@/lib/content/student";
 import { Reveal } from "@/motion/Reveal";
 import { motionTokens } from "@/motion/tokens";
-import { AssessmentForm } from "./AssessmentForm";
-import styles from "./avaliacao.module.css";
 
 export const metadata: Metadata = { title: "Avaliação | Área do Aluno" };
 
