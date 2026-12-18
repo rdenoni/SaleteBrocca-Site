@@ -65,7 +65,7 @@ const DEFAULT_SLIDES: readonly HeroSlide[] = [
     imagePosition: "65% 30%",
     tone: "blue",
     ctaLabel: "Pedir avaliação",
-    ctaHref: "/avaliacao",
+    ctaHref: "/atendimento",
   },
   {
     id: "conteudo",

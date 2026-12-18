@@ -45,10 +45,10 @@ test.describe("Sobre", () => {
     await expect(page.getByText("CRFa/RJ 8589").first()).toBeVisible();
   });
 
-  test("chamada final leva a /avaliacao", async ({ page }) => {
+  test("chamada final leva a /atendimento", async ({ page }) => {
     await expect(
       page.getByRole("region", { name: "Marque uma avaliação" }).getByRole("link", { name: "Marcar avaliação" }),
-    ).toHaveAttribute("href", "/avaliacao");
+    ).toHaveAttribute("href", "/atendimento");
   });
 
   test("índice leva à seção", async ({ page }) => {
@@ -76,10 +76,10 @@ test.describe("Contato", () => {
     }
   });
 
-  test("#agendamento é um bloco curto que leva a /avaliacao", async ({ page }) => {
+  test("#agendamento é um bloco curto que leva a /atendimento", async ({ page }) => {
     const block = page.locator("section#agendamento");
     await expect(block).toHaveCount(1);
-    await expect(block.getByRole("link", { name: "Pedir avaliação" })).toHaveAttribute("href", "/avaliacao");
+    await expect(block.getByRole("link", { name: "Agendar atendimento" })).toHaveAttribute("href", "/atendimento");
     await expect(block.locator("form, input")).toHaveCount(0);
   });
 

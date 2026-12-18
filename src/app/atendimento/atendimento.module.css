@@ -1,0 +1,472 @@
+/* Página /atendimento. Cores e espaços só dos tokens; texto sobre ciano é navy, e --blue-strong é o azul de texto pequeno. */
+
+.heading {
+  margin: 0;
+  font: 800 40px/48px var(--font-sans);
+  color: var(--navy);
+}
+
+.lead {
+  max-width: 56ch;
+  margin: var(--space-6) 0 0;
+  font: 400 18px/32px var(--font-serif);
+  color: var(--charcoal);
+}
+
+.onDark {
+  color: var(--white);
+}
+
+/* ---------- Dois caminhos (dentro do banner) ---------- */
+
+.paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.path {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--navy);
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition:
+    translate 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+  .path:hover {
+    translate: 0 -4px;
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.pathIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--light-blue);
+  color: var(--blue-strong);
+}
+
+.pathIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pathText {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.pathEyebrow {
+  font: 700 13px/20px var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.pathTitle {
+  font: 700 22px/30px var(--font-sans);
+}
+
+.pathDesc {
+  font: 400 16px/26px var(--font-sans);
+  color: var(--charcoal);
+}
+
+/* ---------- Famílias ---------- */
+
+.families {
+  padding-block: var(--space-24);
+  background: var(--white);
+}
+
+.familiesGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.familiesText {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-6);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.stepNumber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--navy);
+  color: var(--cyan);
+  font: 800 20px/1 var(--font-sans);
+}
+
+.stepNumberCyan {
+  background: var(--cyan);
+  color: var(--navy);
+}
+
+.stepTitle {
+  margin: 0 0 var(--space-2);
+  font: 700 20px/28px var(--font-sans);
+  color: var(--navy);
+}
+
+.stepText,
+.stepList {
+  margin: 0;
+  font: 400 17px/28px var(--font-sans);
+  color: var(--charcoal);
+}
+
+.stepList {
+  padding-left: var(--space-6);
+}
+
+/* ---------- Agenda (iframe) ou WhatsApp ---------- */
+
+.agenda {
+  display: grid;
+  flex: 1 1 460px;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-8);
+  border: 1px solid var(--light-gray);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.agendaHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.agendaTitle {
+  margin: 0;
+  font: 700 22px/30px var(--font-sans);
+  color: var(--navy);
+}
+
+.agendaMeta {
+  font: 400 14px/22px var(--font-sans);
+  color: var(--text-muted);
+}
+
+.agendaFrame {
+  width: 100%;
+  height: 640px;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.agendaNote {
+  margin: 0;
+  font: 400 14px/22px var(--font-sans);
+  color: var(--text-muted);
+}
+
+/* ---------- Botões do bloco ---------- */
+
+.solidBtn,
+.outlineBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  font: 700 15px/1 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.solidBtn {
+  background: var(--blue-strong);
+  color: var(--white);
+}
+
+.outlineBtn {
+  border: 2px solid var(--navy);
+  color: var(--navy);
+  background: transparent;
+  list-style: none;
+}
+
+.outlineBtn::-webkit-details-marker {
+  display: none;
+}
+
+.solidBtn:hover,
+.outlineBtn:hover {
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* ---------- Lista de espera ---------- */
+
+.waitlist {
+  margin-top: var(--space-12);
+}
+
+.waitlistBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--light-blue);
+}
+
+.waitlistCopy {
+  flex: 1 1 420px;
+}
+
+.waitlistTitle {
+  margin: 0 0 var(--space-2);
+  font: 700 22px/30px var(--font-sans);
+  color: var(--navy);
+}
+
+.waitlistText {
+  margin: 0;
+  font: 400 17px/28px var(--font-sans);
+  color: var(--charcoal);
+}
+
+.waitlistActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.waitlistDetails[open] {
+  flex: 1 1 100%;
+}
+
+/* ---------- Profissionais (navy) ---------- */
+
+.pros {
+  padding-block: var(--space-24);
+  background: var(--navy);
+  color: var(--white);
+}
+
+.prosGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+.prosText {
+  flex: 5 1 400px;
+  min-width: 0;
+}
+
+.prosEyebrow {
+  color: var(--cyan);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--on-navy-muted);
+  border-radius: var(--radius-pill);
+  font: 400 14px/22px var(--font-sans);
+  color: var(--white);
+}
+
+.prosSteps {
+  display: grid;
+  flex: 7 1 480px;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prosStep {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--navy-raised);
+}
+
+.prosStepTitle {
+  margin: 0 0 var(--space-2);
+  font: 700 20px/28px var(--font-sans);
+  color: var(--white);
+}
+
+.prosStepText {
+  margin: 0;
+  font: 400 17px/28px var(--font-sans);
+  color: var(--on-navy-muted);
+}
+
+/* ---------- Profissionais habilitados ---------- */
+
+.network {
+  padding-block: var(--space-24);
+  background: var(--light-blue);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-8);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--light-gray);
+  box-shadow: 0 0 0 3px var(--cyan);
+  font: 800 28px/1 var(--font-sans);
+  color: var(--navy);
+}
+
+.cardName {
+  margin: 0;
+  font: 700 20px/28px var(--font-sans);
+  color: var(--navy);
+}
+
+.cardRole {
+  margin: 0;
+  font: 400 14px/22px var(--font-sans);
+  color: var(--text-muted);
+}
+
+.cardPlace {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: 400 14px/22px var(--font-sans);
+  color: var(--charcoal);
+}
+
+.cardPlace svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--blue-strong);
+}
+
+@media (max-width: 1099px) {
+  .paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .heading {
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  .families,
+  .pros,
+  .network {
+    padding-block: var(--space-16);
+  }
+
+  .agenda {
+    padding: var(--space-6);
+  }
+
+  .agendaFrame {
+    height: 560px;
+  }
+
+  .waitlistBox {
+    padding: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path,
+  .solidBtn,
+  .outlineBtn {
+    transition: none;
+  }
+
+  .path:hover {
+    translate: none;
+  }
+}

@@ -20,7 +20,7 @@ export const DATA_FLOWS: readonly DataFlow[] = [
   {
     id: "avaliacao",
     title: "Pedido de avaliação",
-    href: "/avaliacao#formulario",
+    href: "/atendimento#lista-de-espera",
     fields: ["Nome", "Telefone"],
     status:
       "Hoje o formulário só confere os campos no seu navegador: nada é enviado nem guardado. Quando o envio for ativado, os dados passam a ser recebidos pela Salete.",

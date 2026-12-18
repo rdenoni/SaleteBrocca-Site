@@ -32,7 +32,7 @@ export function FinalCta() {
         </Reveal>
         <Stagger className={styles.actions} delay={step(t.duration.gentle)}>
           <StaggerItem>
-            <MotionButton href="/avaliacao" variant="primary" withCurtain>
+            <MotionButton href="/atendimento" variant="primary" withCurtain>
               Marcar avaliação
             </MotionButton>
           </StaggerItem>

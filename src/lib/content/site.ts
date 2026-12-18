@@ -8,7 +8,7 @@ export const SITE_DESCRIPTION =
 /* Menu principal público: a Loja fica oculta e restrita somente a administradores até a liberação das vendas. */
 export const MAIN_NAV: readonly NavItem[] = [
   { label: "Cursos", href: "/cursos" },
-  { label: "Avaliação", href: "/avaliacao" },
+  { label: "Atendimento", href: "/atendimento" },
   { label: "Conteúdo", href: "/conteudo" },
   { label: "Sobre", href: "/sobre" },
   { label: "Contato", href: "/contato" },

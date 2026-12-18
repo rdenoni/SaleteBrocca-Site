@@ -48,7 +48,7 @@ test.describe("SEO: sitemap e robots", () => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).not.toMatch(/<lastmod>|<priority>|<changefreq>/);
     expect(urls.map((url) => url.pathname)).toEqual(
-      expect.arrayContaining(["/", "/cursos", "/cursos/dificuldades-na-aprendizagem", "/avaliacao", "/sobre", "/contato"]),
+      expect.arrayContaining(["/", "/cursos", "/cursos/dificuldades-na-aprendizagem", "/atendimento", "/sobre", "/contato"]),
     );
   });
 

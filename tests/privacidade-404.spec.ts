@@ -23,7 +23,7 @@ test.describe("Privacidade", () => {
     await expect(page.getByRole("note").filter({ hasText: "Em complemento." })).toBeVisible();
 
     const dados = page.locator("#dados");
-    await expect(dados.getByRole("link", { name: "Pedido de avaliação" })).toHaveAttribute("href", "/avaliacao#formulario");
+    await expect(dados.getByRole("link", { name: "Pedido de avaliação" })).toHaveAttribute("href", "/atendimento#lista-de-espera");
     await expect(dados.getByRole("link", { name: "Formulário de contato" })).toHaveAttribute("href", "/contato#formulario");
     await expect(dados.getByRole("link", { name: "Área do Aluno", exact: true })).toHaveAttribute("href", "/area-do-aluno/login");
     await expect(dados.getByRole("link", { name: "Suporte da Área do Aluno", exact: true })).toHaveAttribute(

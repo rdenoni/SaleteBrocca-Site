@@ -94,7 +94,7 @@ const FALLBACK_HERO_SLIDES: readonly AdminHeroSlide[] = [
     text: "Atendimento clínico e orientação para famílias e escolas diante de dificuldades na aprendizagem.",
     badge: "",
     ctaLabel: "Pedir avaliação",
-    ctaHref: "/avaliacao",
+    ctaHref: "/atendimento",
     mediaType: "video",
     mediaUrl: "/videos/hero/avaliacao-fonoaudiologica.mp4",
     imagePosition: "65% 30%",

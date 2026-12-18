@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
         statusCode: MOVED_PERMANENTLY,
       })),
       /* /loja?categoria=cursos não redireciona mais: a Loja tem a categoria "Cursos" (vitrine que leva a /cursos/[slug]). */
+      /* A página de avaliação virou /atendimento: links salvos, buscadores e o #formulario antigo continuam chegando. */
+      { source: "/avaliacao", destination: "/atendimento", statusCode: MOVED_PERMANENTLY },
     ];
   },
   /* A biblioteca de marca vive em public/biblioteca (arquivos estáticos). O Next não serve index.html de pasta:
@@ -72,6 +74,8 @@ const nextConfig: NextConfig = {
       "media-src 'self' blob: https://*.mux.com https://stream.mux.com https://*.supabase.co",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.mux.com https://*.litix.io",
       "font-src 'self' data:",
+      /* Agenda embutida em /atendimento: só os hosts aceitos pelo painel (src/lib/atendimento/parse.ts). */
+      "frame-src 'self' https://calendly.com https://*.calendly.com https://cal.com https://*.cal.com https://calendar.google.com https://calendar.app.google",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self' https://pay.kiwify.com.br",

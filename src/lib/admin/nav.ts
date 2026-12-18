@@ -82,6 +82,15 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         description: "Adicionar e editar artigos e episódios de podcast.",
       },
       {
+        id: "atendimento",
+        label: "Atendimento",
+        href: "/admin/atendimento",
+        icon: "users",
+        stage: 10,
+        ready: true,
+        description: "Agenda embutida e profissionais habilitados da página Atendimento.",
+      },
+      {
         id: "avaliacoes",
         label: "Avaliações",
         href: "/admin/avaliacoes",
