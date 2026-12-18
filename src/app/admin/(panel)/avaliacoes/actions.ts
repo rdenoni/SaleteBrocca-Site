@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { parseAssessmentForm, parseQuestionForm, type ActionResult } from "@/lib/admin/assessments";
 import { logAdminAction, requireAdmin, type AdminSession } from "@/lib/admin/auth";
+import { findLessonModule } from "@/lib/assessments/lesson-quiz";
 import { getCourse } from "@/lib/content/courses";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/database";
@@ -39,25 +40,36 @@ async function done(
   return { ok: true };
 }
 
-/* moduleNumber null = avaliação final. */
-export async function createAssessmentAction(courseSlug: string, moduleNumber: number | null): Promise<ActionResult> {
+/* Com lessonCode: quiz da aula (o módulo vem do catálogo, nunca do cliente). Sem ele, moduleNumber null = avaliação final. */
+export async function createAssessmentAction(
+  courseSlug: string,
+  moduleNumber: number | null,
+  lessonCode: string | null = null,
+): Promise<ActionResult> {
   const { session, admin } = await begin();
   if (!admin) return refuse(DEMO);
 
   const course = getCourse(String(courseSlug));
-  const courseModule = course?.modules.find((item) => item.number === moduleNumber);
-  if (!course || (moduleNumber !== null && !courseModule)) return refuse("Curso ou módulo fora do catálogo.");
+  if (!course) return refuse("Curso fora do catálogo.");
+  const lessonModule = lessonCode === null ? undefined : findLessonModule(course, String(lessonCode));
+  if (lessonCode !== null && !lessonModule) return refuse("Aula fora do catálogo.");
+  const courseModule = lessonModule?.module ?? course.modules.find((item) => item.number === moduleNumber);
+  if (!lessonModule && moduleNumber !== null && !courseModule) return refuse("Curso ou módulo fora do catálogo.");
 
-  const kind = courseModule ? "module_quiz" : "final";
+  const kind = lessonModule ? "lesson_quiz" : courseModule ? "module_quiz" : "final";
   const { data, error } = await admin
     .from("assessments")
     .insert({
       course_slug: course.slug,
       kind,
       module_number: courseModule?.number ?? null,
-      title: courseModule
-        ? `Quiz — Módulo ${courseModule.number}: ${courseModule.title}`
-        : "Avaliação final — caso prático",
+      lesson_code: lessonModule?.lesson.code ?? null,
+      /* Quiz de aula: só o título da aula, porque o aluno e as pendências já mostram "Quiz da aula 1.2 — ...". */
+      title: lessonModule
+        ? lessonModule.lesson.title
+        : courseModule
+          ? `Quiz — Módulo ${courseModule.number}: ${courseModule.title}`
+          : "Avaliação final — caso prático",
       passing_score_percent: 70,
       max_attempts: null,
       is_required: true,
@@ -74,6 +86,7 @@ export async function createAssessmentAction(courseSlug: string, moduleNumber: n
     course_slug: course.slug,
     kind,
     module_number: courseModule?.number ?? null,
+    lesson_code: lessonModule?.lesson.code ?? null,
   });
 }
 
@@ -85,7 +98,7 @@ export async function updateAssessmentAction(id: string, formData: FormData): Pr
   const parsed = parseAssessmentForm(formData);
   if (!parsed.ok) return refuse(parsed.error);
 
-  const current = await admin.from("assessments").select("is_published").eq("id", id).maybeSingle();
+  const current = await admin.from("assessments").select("is_published, kind").eq("id", id).maybeSingle();
   if (current.error) return dbFailure("ler avaliação", current.error);
   if (!current.data) return refuse(GONE);
 
@@ -98,7 +111,9 @@ export async function updateAssessmentAction(id: string, formData: FormData): Pr
     if (!questions.count) return refuse("Cadastre pelo menos uma pergunta antes de publicar. Nada foi salvo.");
   }
 
-  const { data, error } = await admin.from("assessments").update(parsed.value).eq("id", id).select("id");
+  /* Quiz de aula publicado é sempre obrigatório (o formulário nem mostra o campo): nunca grava false. */
+  const values = current.data.kind === "lesson_quiz" ? { ...parsed.value, is_required: true } : parsed.value;
+  const { data, error } = await admin.from("assessments").update(values).eq("id", id).select("id");
   if (error) return dbFailure("salvar avaliação", error);
   if (!data.length) return refuse(GONE);
 

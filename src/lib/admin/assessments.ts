@@ -18,6 +18,8 @@ export interface AdminAssessment {
   courseSlug: string;
   kind: AssessmentKind;
   moduleNumber: number | null;
+  /** Só em quiz de aula (ex.: M01_A02). */
+  lessonCode: string | null;
   title: string;
   instructions: string;
   passingScorePercent: number;
@@ -169,6 +171,7 @@ export async function getAdminAssessmentsSnapshot(): Promise<AdminAssessmentsSna
       courseSlug: row.course_slug,
       kind: row.kind,
       moduleNumber: row.module_number,
+      lessonCode: row.lesson_code,
       title: row.title,
       instructions: row.instructions,
       passingScorePercent: row.passing_score_percent,

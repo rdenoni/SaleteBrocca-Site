@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import type { ActionResult, AdminAssessment, AdminQuestion } from "@/lib/admin/assessments";
+import { lessonNumberLabel } from "@/lib/assessments/lesson-quiz";
 import {
   createAssessmentAction,
   createQuestionAction,
@@ -88,6 +89,57 @@ export function RowActions({
       </div>
       {notice}
     </>
+  );
+}
+
+export interface LessonOption {
+  code: string;
+  label: string;
+  moduleLabel: string;
+}
+
+/* Cria o quiz de uma aula: o select só oferece as aulas que ainda não têm quiz (um por aula). */
+export function NewLessonQuiz({ courseSlug, lessons }: { courseSlug: string; lessons: readonly LessonOption[] }) {
+  const { pending, run, notice } = useAdminAction();
+
+  if (lessons.length === 0) return <p className={cms.hint}>Todas as aulas do curso já têm quiz.</p>;
+
+  function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const lessonCode = String(new FormData(event.currentTarget).get("lessonCode") ?? "");
+    run(() => createAssessmentAction(courseSlug, null, lessonCode), "Criado como rascunho.");
+  }
+
+  const modules = [...new Set(lessons.map((lesson) => lesson.moduleLabel))];
+  return (
+    <form onSubmit={create} className={cms.form}>
+      <label className={cms.field}>
+        <span className={cms.label}>Aula do novo quiz *</span>
+        <select className={cms.select} name="lessonCode" required defaultValue="">
+          <option value="" disabled>
+            Escolha a aula
+          </option>
+          {modules.map((moduleLabel) => (
+            <optgroup key={moduleLabel} label={moduleLabel}>
+              {lessons
+                .filter((lesson) => lesson.moduleLabel === moduleLabel)
+                .map((lesson) => (
+                  <option key={lesson.code} value={lesson.code}>
+                    {lesson.label}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      {notice}
+      <div className={cms.formActions}>
+        <button type="submit" className={cms.primaryBtn} disabled={pending}>
+          <Plus size={16} aria-hidden="true" />
+          <span>{pending ? "Criando..." : "Criar quiz de aula"}</span>
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -216,6 +268,7 @@ export function AssessmentEditor({ assessment }: { assessment: AdminAssessment }
   const removal = useAdminAction();
   const questionRemoval = useAdminAction();
   const isFinal = assessment.kind === "final";
+  const isLesson = assessment.kind === "lesson_quiz";
   const { attemptCount, passedStudentCount, questions } = assessment;
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -243,6 +296,7 @@ export function AssessmentEditor({ assessment }: { assessment: AdminAssessment }
         </Link>
         <h1 className={cms.title}>{assessment.title}</h1>
         <p className={cms.subtitle}>
+          {assessment.lessonCode ? `Quiz da aula ${lessonNumberLabel(assessment.lessonCode)} · ` : ""}
           {assessment.isPublished ? "Publicada" : "Rascunho"} · {attemptCount} tentativa(s) · {passedStudentCount}{" "}
           aluno(s) aprovado(s)
         </p>
@@ -306,10 +360,16 @@ export function AssessmentEditor({ assessment }: { assessment: AdminAssessment }
               </span>
             </label>
           </div>
-          <label className={cms.checkboxRow}>
-            <input type="checkbox" name="isRequired" defaultChecked={assessment.isRequired} />
-            <span>Obrigatória para o certificado</span>
-          </label>
+          {isLesson ? (
+            <p className={cms.hint}>
+              Quiz de aula publicado é sempre obrigatório para o certificado (e nunca trava a aula).
+            </p>
+          ) : (
+            <label className={cms.checkboxRow}>
+              <input type="checkbox" name="isRequired" defaultChecked={assessment.isRequired} />
+              <span>Obrigatória para o certificado</span>
+            </label>
+          )}
           <label className={cms.checkboxRow}>
             <input type="checkbox" name="isPublished" defaultChecked={assessment.isPublished} />
             <span>Publicada (visível para os alunos)</span>

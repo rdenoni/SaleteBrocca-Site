@@ -16,7 +16,7 @@ export type SupportTicketStatus = "open" | "answered" | "closed";
 export type SupportTicketCategory = "acesso" | "pagamento" | "curso" | "tecnico" | "lgpd" | "outro";
 export type UserSessionStatus = "active" | "idle" | "revoked";
 export type CertificateStatus = "issued" | "revoked";
-export type AssessmentKind = "module_quiz" | "final";
+export type AssessmentKind = "module_quiz" | "lesson_quiz" | "final";
 export type AssessmentOption = { id: string; text: string };
 
 export type Database = {
@@ -890,6 +890,8 @@ export type Database = {
           course_slug: string;
           kind: AssessmentKind;
           module_number: number | null;
+          /** Só em quiz de aula (ex.: M01_A02). */
+          lesson_code: string | null;
           title: string;
           instructions: string;
           passing_score_percent: number;
@@ -905,6 +907,7 @@ export type Database = {
           course_slug: string;
           kind: AssessmentKind;
           module_number?: number | null;
+          lesson_code?: string | null;
           title: string;
           instructions?: string;
           passing_score_percent: number;
@@ -917,6 +920,7 @@ export type Database = {
           title?: string;
           instructions?: string;
           module_number?: number | null;
+          lesson_code?: string | null;
           passing_score_percent?: number;
           max_attempts?: number | null;
           estimated_minutes?: number | null;

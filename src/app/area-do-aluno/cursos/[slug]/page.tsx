@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { CertificatePanel } from "@/components/student/CertificatePanel";
-import { CourseAssessments } from "@/components/student/CourseAssessments";
 import { ProgressBar } from "@/components/student/ProgressBar";
 import { StudentModuleList } from "@/components/student/StudentModuleList";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
-import { listCourseAssessments } from "@/lib/assessments/student";
 import { COURSES_PATH } from "@/lib/auth-paths";
-import { ensureCertificate } from "@/lib/certificates/issue";
+import { ensureCertificateQuietly } from "@/lib/certificates/issue";
 import { getCourse, getCourses } from "@/lib/content/courses";
-import {
-  getCourseProgress,
-  getEnrolledCourse,
-  getStudentProgress,
-  lessonHref,
-  requireStudentSession,
-} from "@/lib/content/student";
+import { getCourseProgress, getEnrolledCourse, getStudentProgress, lessonHref, requireStudentSession } from "@/lib/content/student";
 import { MotionButton } from "@/motion/MotionButton";
 import { Reveal } from "@/motion/Reveal";
 import { Stagger, StaggerItem } from "@/motion/Stagger";
@@ -44,7 +35,8 @@ export async function generateMetadata({ params }: StudentCoursePageProps): Prom
   return course ? { title: `${course.title} | Área do Aluno` } : {};
 }
 
-/* Movimento (ordem de leitura): banner (nome do curso) → barra de seções → resumo do progresso (ao montar: a base
+/* "Aulas": só o resumo do progresso e os módulos com as aulas. O painel do certificado e as avaliações ficam em /avaliacoes.
+   Movimento (ordem de leitura): banner (nome do curso) → barra do curso → resumo do progresso (ao montar: a base
    azul, depois "Seu progresso" e a contagem, a barra que cresce e "Continuar aula") → "Módulos e aulas" → módulos de
    cima para baixo, com as aulas do módulo aberto em cascata (por viewport: espera o topo). */
 export default async function StudentCoursePage({ params }: StudentCoursePageProps) {
@@ -55,19 +47,19 @@ export default async function StudentCoursePage({ params }: StudentCoursePagePro
   const course = await getEnrolledCourse(slug);
   if (!course) redirect(COURSES_PATH);
 
-  /* Devolve o certificado existente ou emite se já estiver elegível; sem sessão (demonstração) não há certificado. */
-  const [progressByCourse, assessments, certificate] = await Promise.all([
+  /* A visita emite o certificado se o aluno já for elegível (recupera falhas e quem concluiu antes); o painel fica em
+     Avaliações. Sem sessão (demonstração) não há certificado. */
+  const [progressByCourse] = await Promise.all([
     getStudentProgress(),
-    listCourseAssessments(course.slug),
-    session ? ensureCertificate(session.userId, course.slug) : null,
+    session ? ensureCertificateQuietly(session.userId, course.slug) : null,
   ]);
   const progress = getCourseProgress(course, progressByCourse);
-  const start = studentContentStart(course.title);
+  const start = studentContentStart(course.title, true);
   /* A base azul se desvela primeiro; o texto começa com ela já subindo. */
   const bodyStart = start + duration.base;
 
   return (
-    <StudentShell eyebrow="Meus cursos" title={course.title} active="cursos" activeIsAncestor>
+    <StudentShell eyebrow="Meus cursos" title={course.title} course={{ slug: course.slug, active: "aulas" }}>
       <Reveal
         as="section"
         variant="mask"
@@ -103,8 +95,6 @@ export default async function StudentCoursePage({ params }: StudentCoursePagePro
         )}
       </Reveal>
 
-      <CertificatePanel result={certificate} />
-
       <section aria-labelledby="modulos-aulas">
         <TextReveal as="h2" id="modulos-aulas" className={styles.heading} text={MODULES_TITLE} />
         <StudentModuleList
@@ -114,8 +104,6 @@ export default async function StudentCoursePage({ params }: StudentCoursePagePro
           delay={afterTitle(motionTokens, MODULES_TITLE)}
         />
       </section>
-
-      <CourseAssessments course={course} assessments={assessments} />
     </StudentShell>
   );
 }

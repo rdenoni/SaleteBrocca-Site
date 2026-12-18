@@ -5,11 +5,13 @@ import { ChevronLeft, ChevronRight, Download, FileText, Play } from "lucide-reac
 import { CompleteLessonButton } from "@/components/student/CompleteLessonButton";
 import { LessonEntranceOnce } from "@/components/student/LessonEntranceOnce";
 import { LessonNotes } from "@/components/student/LessonNotes";
+import { LessonQuiz } from "@/components/student/LessonQuiz";
 import { LessonVideo } from "@/components/student/LessonVideo";
 import { LessonTabs } from "@/components/student/LessonTabs";
 import { StudentModuleList } from "@/components/student/StudentModuleList";
 import { StudentShell, studentContentStart } from "@/components/student/StudentShell";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { getLessonQuiz } from "@/lib/assessments/student";
 import { COURSES_PATH } from "@/lib/auth-paths";
 import { getCourse, getCourses } from "@/lib/content/courses";
 import {
@@ -75,10 +77,10 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   return location ? { title: `${location.lesson.title} | Área do Aluno` } : {};
 }
 
-/* Movimento (ordem de leitura): banner (nome da aula) → barra de seções → "Voltar ao curso" → player (ao montar; só
+/* Movimento (ordem de leitura): banner (nome da aula) → barra do curso → "Voltar às aulas" → player (ao montar; só
    uma entrada de opacidade curta, o player nunca fica escondido nem esperando) → a lista de aulas à direita (por
    viewport: já está na tela no desktop e espera o topo; no celular entra quando chega) → abaixo da dobra: botões
-   (anterior, concluir, próxima), aviso, abas. Dentro da lista: título → módulos → aulas do módulo aberto.
+   (anterior, concluir, próxima), aviso, abas, quiz da aula (quando publicado). Dentro da lista: título → módulos → aulas do módulo aberto.
    Tudo no ritmo LESSON_PACE: tela aberta muitas vezes seguidas, a entrada tem de ser breve. */
 export default async function LessonPage({ params }: LessonPageProps) {
   const { slug, aula } = await params;
@@ -87,28 +89,34 @@ export default async function LessonPage({ params }: LessonPageProps) {
   if (!catalogCourse || !catalogLesson) notFound();
   await requireStudentSession(`/area-do-aluno/cursos/${slug}/aulas/${aula}`);
   /* Em paralelo: o vídeo confere a matrícula de novo (mesma consulta, em cache), então não espera a da página. */
-  const [course, progress, playback, note] = await Promise.all([
+  const [course, progress, playback, note, quiz] = await Promise.all([
     getEnrolledCourse(slug),
     getStudentProgress(),
     loadPlayback(slug, aula),
     getLessonNote(slug, catalogLesson.lesson.code),
+    getLessonQuiz(slug, catalogLesson.lesson.code),
   ]);
   /* Sem matrícula ativa não há conteúdo de aula. */
   const location = course ? findLesson(course, aula) : undefined;
   if (!course || !location) redirect(COURSES_PATH);
 
   const { lesson, previous, next } = location;
-  const start = studentContentStart(lesson.title);
+  const start = studentContentStart(lesson.title, true);
   const materials = getLessonMaterials(course.slug, lesson.code);
   const position = `Módulo ${lesson.moduleNumber} · Aula ${lesson.numberInModule}`;
 
   return (
     <LessonEntranceOnce pace={LESSON_PACE}>
-      <StudentShell eyebrow={position} title={lesson.title} active="cursos" activeIsAncestor>
+      <StudentShell
+        eyebrow={position}
+        title={lesson.title}
+        course={{ slug: course.slug, active: "aulas" }}
+        activeIsAncestor
+      >
         <Reveal trigger="mount" delay={start}>
           <Link href={`/area-do-aluno/cursos/${course.slug}`} className={styles.back}>
             <ChevronLeft aria-hidden="true" size={18} />
-            Voltar ao curso
+            Voltar às aulas
           </Link>
         </Reveal>
 
@@ -243,6 +251,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 ]}
               />
             </Reveal>
+
+            {quiz && <LessonQuiz assessment={quiz.assessment} questions={quiz.questions} />}
           </div>
 
           <Reveal as="aside" variant="fade" className={styles.sidebar} aria-labelledby="lista-aulas">

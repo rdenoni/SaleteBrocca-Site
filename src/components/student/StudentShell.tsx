@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Info } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { PageBanner } from "@/components/layout/PageBanner";
 import { signOut } from "@/app/area-do-aluno/auth-actions";
 import { isDemoMode } from "@/lib/content/student";
@@ -21,6 +21,11 @@ const SECTIONS: readonly { id: StudentSection; label: string; href: string }[] =
   { id: "conta", label: "Minha conta", href: "/area-do-aluno/conta" },
 ];
 
+/* Dentro de um curso (/area-do-aluno/cursos/[slug]/**) a barra global dá lugar à barra do curso. */
+export type CourseSection = "aulas" | "avaliacoes";
+
+const COURSE_TAB_COUNT = 3;
+
 const { duration, stagger } = motionTokens;
 
 /** Quando a barra de seções entra (s): com o subtítulo do banner já subindo. */
@@ -30,8 +35,9 @@ function barStart(title: string): number {
 
 /** Quando o conteúdo da página começa (s, ao montar): a barra de seções já está subindo (ordem de leitura).
     As páginas usam este valor como atraso do primeiro bloco; o resto entra por viewport e espera sozinho. */
-export function studentContentStart(title: string): number {
-  return barStart(title) + (SECTIONS.length - 1) * stagger.items + duration.quick;
+export function studentContentStart(title: string, courseMode = false): number {
+  const tabs = courseMode ? COURSE_TAB_COUNT : SECTIONS.length;
+  return barStart(title) + (tabs - 1) * stagger.items + duration.quick;
 }
 
 interface StudentShellProps {
@@ -42,6 +48,9 @@ interface StudentShellProps {
   active?: StudentSection;
   /** A página atual é filha da seção ativa (ex.: uma aula dentro de Meus cursos): aria-current="true", não "page". */
   activeIsAncestor?: boolean;
+  /** Modo curso: barra "Meus cursos · Aulas · Avaliações" no lugar da barra global (`active` é ignorado). Quem usa
+      este modo calcula o atraso do conteúdo com studentContentStart(title, true). */
+  course?: { slug: string; active: CourseSection };
   children: ReactNode;
 }
 
@@ -54,24 +63,34 @@ export function StudentShell({
   subtitle,
   active,
   activeIsAncestor = false,
+  course,
   children,
 }: StudentShellProps) {
   const demo = isDemoMode();
   const start = barStart(title);
+  const tabs: readonly { id: string; label: string; href: string; back?: boolean }[] = course
+    ? [
+        { id: "meus-cursos", label: "Meus cursos", href: "/area-do-aluno/cursos", back: true },
+        { id: "aulas", label: "Aulas", href: `/area-do-aluno/cursos/${course.slug}` },
+        { id: "avaliacoes", label: "Avaliações", href: `/area-do-aluno/cursos/${course.slug}/avaliacoes` },
+      ]
+    : SECTIONS;
+  const activeId = course ? course.active : active;
   return (
     <>
       <PageBanner eyebrow={eyebrow} title={title} subtitle={subtitle} size="compact" />
       <div className={`container ${styles.shell}`}>
         <Reveal variant="fade" trigger="mount" delay={start} className={styles.bar}>
-          <nav aria-label="Seções da Área do Aluno" className={styles.nav}>
+          <nav aria-label={course ? "Seções do curso" : "Seções da Área do Aluno"} className={course ? `${styles.nav} ${styles.courseNav}` : styles.nav}>
             <Stagger as="ul" trigger="mount" delay={start}>
-              {SECTIONS.map((section) => (
+              {tabs.map((section) => (
                 <StaggerItem as="li" variant="fade" key={section.id}>
                   <Link
                     href={section.href}
                     className={styles.tab}
-                    aria-current={section.id === active ? (activeIsAncestor ? "true" : "page") : undefined}
+                    aria-current={section.id === activeId ? (activeIsAncestor ? "true" : "page") : undefined}
                   >
+                    {section.back && <ArrowLeft aria-hidden="true" size={18} />}
                     {section.label}
                   </Link>
                 </StaggerItem>
@@ -79,7 +98,7 @@ export function StudentShell({
             </Stagger>
           </nav>
           {demo ? (
-            <Reveal variant="fade" trigger="mount" delay={start + SECTIONS.length * stagger.items}>
+            <Reveal variant="fade" trigger="mount" delay={start + tabs.length * stagger.items}>
               <p className={styles.demo} role="note">
                 <Info aria-hidden="true" />
                 <span>
@@ -88,7 +107,7 @@ export function StudentShell({
               </p>
             </Reveal>
           ) : (
-            <Reveal variant="fade" trigger="mount" delay={start + SECTIONS.length * stagger.items} className={styles.signOut}>
+            <Reveal variant="fade" trigger="mount" delay={start + tabs.length * stagger.items} className={styles.signOut}>
               <form action={signOut}>
                 <MotionButton type="submit" variant="outline">
                   Sair

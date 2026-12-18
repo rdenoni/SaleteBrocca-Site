@@ -10,6 +10,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface AttemptResult {
+  correctCount: number;
+  questionCount: number;
   scorePercent: number;
   passed: boolean;
   /** null = ilimitadas. */
@@ -88,10 +90,13 @@ export async function submitAssessmentAttempt(
     /* Aprovada: emite o certificado se isso completar os requisitos (nunca atrapalha o resultado da tentativa). */
     if (grade.passed) await ensureCertificateQuietly(session.userId, assessment.course_slug);
 
-    revalidatePath(`/area-do-aluno/cursos/${assessment.course_slug}`);
+    /* "layout": atualiza também a página da aula (quiz por aula) e a lista de avaliações do curso. */
+    revalidatePath("/area-do-aluno/cursos/[slug]", "layout");
     return {
       ok: true,
       result: {
+        correctCount: grade.correctCount,
+        questionCount: grade.questionCount,
         scorePercent: grade.scorePercent,
         passed: grade.passed,
         attemptsLeft: previous.attemptsLeft === null ? null : previous.attemptsLeft - 1,

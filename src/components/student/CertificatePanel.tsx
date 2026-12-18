@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Download, ExternalLink } from "lucide-react";
 import { CertificateNameForm } from "@/components/student/CertificateNameForm";
 import type { EnsureCertificateResult, StudentCertificate } from "@/lib/certificates/issue";
+import { summarizePending } from "@/lib/certificates/pending-summary";
 import { formatWorkload } from "@/lib/certificates/workload";
 import styles from "./CertificatePanel.module.css";
 
@@ -89,8 +90,8 @@ export function CertificatePanel({ result }: { result: EnsureCertificateResult |
     return (
       <Note title="Para receber o certificado">
         <ul className={styles.pending}>
-          {result.pending.map((item) => (
-            <li key={item.code + item.message}>{item.message}</li>
+          {summarizePending(result.pending).map((line) => (
+            <li key={line.key}>{line.message}</li>
           ))}
         </ul>
         {result.pending.some((item) => item.code === "name") && <CertificateNameForm />}

@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { gradeAttempt, isValidAnswers, summarizeAttempts } from "../src/lib/assessments/grading";
+import {
+  findLessonModule,
+  LESSON_CODE_PATTERN,
+  lessonNumberLabel,
+  lessonQuizLabel,
+} from "../src/lib/assessments/lesson-quiz";
+import { getCourse } from "../src/lib/content/courses";
 
 /* Correção das avaliações. Lógica pura (sem navegador): roda uma vez, no projeto "desktop". */
 test.beforeEach(({}, testInfo) => {
@@ -72,5 +79,35 @@ test.describe("summarizeAttempts", () => {
     expect(summarizeAttempts(attempts, 3)).toEqual({ attemptsUsed: 2, bestScore: 80, passed: true, attemptsLeft: 1 });
     expect(summarizeAttempts(attempts, 1).attemptsLeft).toBe(0);
     expect(summarizeAttempts([], null)).toEqual({ attemptsUsed: 0, bestScore: null, passed: false, attemptsLeft: null });
+  });
+});
+
+test.describe("quiz por aula", () => {
+  test("rótulo da aula: módulo.aula, como o aluno vê", () => {
+    expect(lessonNumberLabel("M01_A02")).toBe("1.2");
+    expect(lessonNumberLabel("M00_A01")).toBe("0.1");
+    expect(lessonNumberLabel("M02_A08")).toBe("2.8");
+    expect(lessonQuizLabel("M01_A02", "Transtornos específicos")).toBe("Quiz da aula 1.2 — Transtornos específicos");
+  });
+
+  test("toda aula do catálogo tem código válido e o rótulo bate com a posição no módulo", () => {
+    const course = getCourse("dificuldades-na-aprendizagem")!;
+    const lessons = course.modules.flatMap((courseModule) =>
+      courseModule.lessons.map((lesson, index) => ({ lesson, courseModule, position: index + 1 })),
+    );
+    expect(lessons).toHaveLength(21);
+    for (const { lesson, courseModule, position } of lessons) {
+      expect(LESSON_CODE_PATTERN.test(lesson.code), lesson.code).toBe(true);
+      expect(lessonNumberLabel(lesson.code), lesson.code).toBe(`${courseModule.number}.${position}`);
+      expect(findLessonModule(course, lesson.code)?.module.number).toBe(courseModule.number);
+    }
+  });
+
+  test("código fora do catálogo ou do formato não é aceito", () => {
+    const course = getCourse("dificuldades-na-aprendizagem")!;
+    for (const code of ["M09_A01", "M01_A99", "m01_a01", "M1_A1", "", "M01_A01 "]) {
+      expect(findLessonModule(course, code), code).toBeUndefined();
+    }
+    expect(LESSON_CODE_PATTERN.test("M01_A01\n")).toBe(false);
   });
 });

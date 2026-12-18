@@ -29,7 +29,7 @@ function parseFullName(value: unknown): { name: string } | { error: string } {
 }
 
 /* Grava profiles.full_name com o login do aluno: o RLS só deixa ele alterar a própria linha. O certificado lê esse
-   nome na emissão; a página do curso é renderizada de novo e emite se já estiver tudo certo. */
+   nome na emissão; as páginas Aulas e Avaliações do curso são renderizadas de novo e emitem se já estiver tudo certo. */
 export async function saveCertificateName(
   _previous: CertificateNameState,
   formData: FormData,
