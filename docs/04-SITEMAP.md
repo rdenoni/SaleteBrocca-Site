@@ -50,7 +50,7 @@ HOME  /
 |     +-- Meus cursos            /area-do-aluno/cursos
 |     +-- Curso (módulos/aulas)  /area-do-aluno/cursos/[slug]
 |     +-- Player                 /area-do-aluno/cursos/[slug]/aulas/[aula]
-|     +-- Materiais              /area-do-aluno/materiais
+|     +-- Materiais do curso     /area-do-aluno/cursos/[slug]/materiais (sem lista geral)
 |     +-- Progresso              (dentro do dashboard)
 |
 +-- 404                          not-found
@@ -86,7 +86,7 @@ A página `/privacidade` (LGPD) é necessária porque os formulários coletam no
 | `/area-do-aluno/cursos` | Meus cursos | Área do Aluno | 6 |
 | `/area-do-aluno/cursos/[slug]` | Curso do aluno | Área do Aluno | 6 |
 | `/area-do-aluno/cursos/[slug]/aulas/[aula]` | Player | Área do Aluno | 6 |
-| `/area-do-aluno/materiais` | Materiais | Área do Aluno | 6 |
+| `/area-do-aluno/cursos/[slug]/materiais` | Materiais do curso (`/area-do-aluno/materiais` leva a Meus cursos) | Área do Aluno | 6 |
 | `/privacidade` | Política de privacidade | Footer | 8 |
 | `/termos-de-uso` | Termos de uso e de compra (texto [A CONFIRMAR]) | Footer | 8 |
 | (not-found) | 404 | - | 1 |
@@ -184,7 +184,7 @@ Curso não passa pela Loja: a compra é `/cursos/[slug]/compra`. A Loja traz um 
 Header "Área do Aluno" -> /area-do-aluno/login -> /area-do-aluno (dashboard)
    -> /area-do-aluno/cursos -> /area-do-aluno/cursos/[slug]
    -> /area-do-aluno/cursos/[slug]/aulas/[aula] (player, retoma de onde parou)
-   -> /area-do-aluno/materiais
+   -> /area-do-aluno/cursos/[slug]/materiais
 ```
 
 ### Chamada final (página Sobre)

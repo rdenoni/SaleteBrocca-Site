@@ -449,7 +449,9 @@ export default async function StudentDashboardPage() {
               )}
             </StaggerItem>
             <StaggerItem>
-              <LinkArrow href="/area-do-aluno/materiais">Ir para materiais</LinkArrow>
+              <LinkArrow href={mainCourse ? `/area-do-aluno/cursos/${mainCourse.slug}/materiais` : "/area-do-aluno/cursos"}>
+                Ir para materiais
+              </LinkArrow>
             </StaggerItem>
           </Panel>
         </div>
