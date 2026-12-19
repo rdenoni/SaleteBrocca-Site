@@ -68,11 +68,12 @@ const nextConfig: NextConfig = {
   async headers() {
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.mux.com https://cdn.jsdelivr.net",
+      /* connect.facebook.net / www.facebook.com: Pixel da Meta da landing do curso, só depois do consentimento */
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.mux.com https://cdn.jsdelivr.net https://connect.facebook.net",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://*.supabase.co https://image.mux.com",
+      "img-src 'self' data: blob: https://*.supabase.co https://image.mux.com https://www.facebook.com",
       "media-src 'self' blob: https://*.mux.com https://stream.mux.com https://*.supabase.co",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.mux.com https://*.litix.io",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.mux.com https://*.litix.io https://www.facebook.com https://connect.facebook.net",
       "font-src 'self' data:",
       /* Agenda embutida em /atendimento: só os hosts aceitos pelo painel (src/lib/atendimento/parse.ts). */
       "frame-src 'self' https://calendly.com https://*.calendly.com https://cal.com https://*.cal.com https://calendar.google.com https://calendar.app.google",

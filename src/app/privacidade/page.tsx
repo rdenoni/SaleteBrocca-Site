@@ -153,8 +153,9 @@ export default function PrivacyPage() {
               ))}
             </ul>
             <p>
-              Não coletamos dados de cartão nem de pagamento no site, e não usamos ferramentas de análise de visitas,
-              publicidade nem fontes ou conteúdo carregados de outros sites.
+              Não coletamos dados de cartão nem de pagamento no site e não usamos ferramentas de análise de visitas. A
+              única ferramenta de publicidade é o Pixel da Meta, na página de venda do curso, e ele só é carregado depois
+              que você aceita os cookies de marketing.
             </p>
           </section>
 
@@ -298,8 +299,8 @@ export default function PrivacyPage() {
               ))}
             </dl>
             <p>
-              Se algum dia usarmos medição de audiência ou marketing, só vamos ativá-los depois da sua escolha, e você
-              poderá mudar de ideia quando quiser.
+              Medição de audiência e marketing só são ativados depois da sua escolha, e você pode mudar de ideia quando
+              quiser.
             </p>
             <p>
               <CookiePreferencesButton className={styles.linkButton}>Abrir preferências de cookies</CookiePreferencesButton>

@@ -83,8 +83,8 @@ export function CookieConsent() {
         <div className={styles.text}>
           <p className={styles.title}>Sua privacidade</p>
           <p>
-            Hoje este site usa apenas cookies necessários ao funcionamento, como o do login da Área do Aluno. Não
-            usamos medição de audiência nem cookies de marketing; se isso mudar, vamos pedir a sua escolha antes.{" "}
+            Este site usa cookies necessários ao funcionamento, como o do login da Área do Aluno. Na página de venda do
+            curso, o Pixel da Meta mede os anúncios, só se você aceitar os cookies de marketing.{" "}
             <Link href="/privacidade#cookies">Saiba mais na política de privacidade</Link>.
           </p>
         </div>

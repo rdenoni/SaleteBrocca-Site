@@ -5,7 +5,7 @@
 export const CONSENT_STORAGE_KEY = "sb-cookie-consent";
 
 /** Sobe quando as categorias ou o uso dos cookies mudam: quem escolheu numa versão antiga volta a ser perguntado. */
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2;
 
 /** Disparado em `window` sempre que a escolha é salva (detail = registro salvo). */
 export const CONSENT_CHANGE_EVENT = "consentchange";

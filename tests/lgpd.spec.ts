@@ -21,7 +21,7 @@ test.describe("aviso de cookies", () => {
   test("aparece na primeira visita, diz que hoje só há cookies necessários e leva à política", async ({ page }) => {
     await page.goto("/");
     await expect(banner(page)).toBeVisible();
-    await expect(banner(page).getByText("apenas cookies necessários", { exact: false })).toBeVisible();
+    await expect(banner(page).getByText("só se você aceitar os cookies de marketing", { exact: false })).toBeVisible();
     await expect(banner(page).getByRole("link", { name: "política de privacidade" })).toHaveAttribute(
       "href",
       "/privacidade#cookies",
