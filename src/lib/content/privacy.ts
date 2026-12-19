@@ -123,8 +123,13 @@ export const DATA_OPERATORS: readonly DataOperator[] = [
   },
   {
     name: "Mux",
-    role: "Hospedagem e transmissão protegida das videoaulas da Área do Aluno com tokens temporários assinados.",
-    data: "Dados técnicos de reprodução e conexão necessários para entregar o vídeo de forma segura ao aluno autenticado.",
+    role: "Hospedagem e transmissão protegida das videoaulas da Área do Aluno e do vídeo de apresentação da página de venda do curso, com tokens temporários assinados.",
+    data: "Dados técnicos de reprodução e conexão necessários para entregar o vídeo de forma segura.",
+  },
+  {
+    name: "Meta (Pixel da Meta)",
+    role: "Medição dos anúncios na página de venda do curso. Só é carregado depois que você aceita os cookies de marketing.",
+    data: "Dados técnicos do navegador e da visita (página aberta, clique em comprar ou no WhatsApp), ligados aos cookies da Meta.",
   },
   {
     name: "Netlify",
@@ -162,7 +167,8 @@ export interface CookieCategory {
 }
 
 /* Usado pela política e pelo aviso de cookies: o texto fica em um lugar só.
-   Hoje nenhuma ferramenta opcional é carregada; se isso mudar, atualize `today` e suba CONSENT_VERSION. */
+   Hoje a única ferramenta opcional é o Pixel da Meta na landing do curso; se isso mudar, atualize `today` e suba
+   CONSENT_VERSION (e o da landing, em public/lp/dificuldades-na-aprendizagem/index.html). */
 export const COOKIE_CATEGORIES: readonly CookieCategory[] = [
   {
     id: "necessary",
@@ -183,10 +189,10 @@ export const COOKIE_CATEGORIES: readonly CookieCategory[] = [
     id: "marketing",
     label: "Marketing",
     description: "Medem anúncios e personalizam ofertas em outros sites.",
-    today: "Não usamos cookies de marketing nem de publicidade.",
+    today: "Pixel da Meta, só na página de venda do curso, para medir os anúncios. Só é carregado se você aceitar.",
     required: false,
   },
 ];
 
 /** Data da última atualização do texto (AAAA-MM-DD); a página mostra "16 de dezembro de 2026". */
-export const PRIVACY_UPDATED_AT: string | null = "2026-12-16";
+export const PRIVACY_UPDATED_AT: string | null = "2026-12-19";

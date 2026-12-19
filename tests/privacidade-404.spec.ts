@@ -69,10 +69,10 @@ test.describe("Privacidade", () => {
     await expect(page.locator("main .pending")).toHaveCount(2);
   });
 
-  test("cookies: só necessários hoje e botão que reabre as preferências", async ({ page }) => {
+  test("cookies: o que cada categoria usa hoje e botão que reabre as preferências", async ({ page }) => {
     const cookies = page.locator("#cookies");
     await expect(cookies.getByText("Não usamos nenhuma ferramenta de medição de audiência.")).toBeVisible();
-    await expect(cookies.getByText("Não usamos cookies de marketing nem de publicidade.")).toBeVisible();
+    await expect(cookies.getByText(/Pixel da Meta, só na página de venda do curso/)).toBeVisible();
     await cookies.getByRole("button", { name: "Abrir preferências de cookies" }).click();
     await expect(page.getByRole("region", { name: "Aviso de cookies" })).toBeVisible();
   });
