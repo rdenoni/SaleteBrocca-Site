@@ -38,6 +38,7 @@ export function SocialButton({ network, label, href, onNoticeChange }: SocialBut
   const tapTimerRef = useRef<number | undefined>(undefined);
   const pending = href === null;
   const whatsappTargets = network === "whatsapp" && href ? buildWhatsAppTargets(href) : null;
+  const isEmail = network === "email";
 
   useEffect(() => () => window.clearTimeout(tapTimerRef.current), []);
 
@@ -115,12 +116,15 @@ export function SocialButton({ network, label, href, onNoticeChange }: SocialBut
       ) : (
         <motion.a
           href={whatsappTargets?.universalUrl ?? href}
-          target="_blank"
-          rel="noopener noreferrer"
+          /* E-mail (mailto:) abre o programa de e-mail na mesma aba; os perfis abrem em nova aba. */
+          target={isEmail ? undefined : "_blank"}
+          rel={isEmail ? undefined : "noopener noreferrer"}
           aria-label={
             network === "whatsapp"
               ? `${label} (abre no aplicativo ou WhatsApp Web)`
-              : `${label} (abre em nova aba)`
+              : isEmail
+                ? `${label}: ${href.replace(/^mailto:/, "")} (abre o seu programa de e-mail)`
+                : `${label} (abre em nova aba)`
           }
           data-whatsapp-direct={network === "whatsapp" ? "true" : undefined}
           data-whatsapp-app={whatsappTargets?.appUrl}

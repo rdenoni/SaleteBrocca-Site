@@ -37,7 +37,8 @@ export interface AdminTestimonial {
 }
 
 export interface AdminSiteLinks {
-  social: Record<SocialNetwork, string>;
+  /* O e-mail do rodapé vem de emailHref (contato), não daqui. */
+  social: Record<Exclude<SocialNetwork, "email">, string>;
   whatsappDisplay: string;
   whatsappHref: string;
   emailDisplay: string;
@@ -297,5 +298,6 @@ export async function getPublicSocialLinks(): Promise<readonly SocialLink[]> {
     { network: "instagram", label: "Instagram", href: links.social.instagram.trim() || null },
     { network: "facebook", label: "Facebook", href: links.social.facebook.trim() || null },
     { network: "whatsapp", label: "WhatsApp", href: whatsappHref },
+    { network: "email", label: "E-mail", href: links.emailHref.trim() || EMAIL.href || null },
   ];
 }

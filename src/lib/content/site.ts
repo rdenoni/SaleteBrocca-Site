@@ -1,5 +1,5 @@
 import type { NavItem, SocialLink } from "@/types/content";
-import { WHATSAPP } from "./contact";
+import { EMAIL, WHATSAPP } from "./contact";
 
 export const SITE_NAME = "Salete Brocca";
 export const SITE_DESCRIPTION =
@@ -19,12 +19,13 @@ export const STUDENT_AREA: NavItem = { label: "Área do Aluno", href: "/area-do-
 /** Item do menu destacado com a gota ciano na Home (como na referência). */
 export const HOME_FEATURED_NAV_HREF = "/cursos";
 
-/* Instagram e Facebook confirmados pela cliente. Com href o ícone vira link externo; sem href (null) vira botão que
+/* Instagram, Facebook e e-mail confirmados pela cliente. Com href o ícone vira link externo; sem href (null) vira botão que
    avisa "Endereço em confirmação". Nunca inventar endereço: preencher só com o que a cliente confirmar. */
 export const SOCIAL_LINKS: readonly SocialLink[] = [
   { network: "instagram", label: "Instagram", href: "https://www.instagram.com/saletebrocca.fono/" },
   { network: "facebook", label: "Facebook", href: "https://www.facebook.com/profile.php?id=61597086385123" },
   { network: "whatsapp", label: "WhatsApp", href: WHATSAPP.href },
+  { network: "email", label: "E-mail", href: EMAIL.href },
 ];
 
 export const LEGAL_LINKS: readonly NavItem[] = [
