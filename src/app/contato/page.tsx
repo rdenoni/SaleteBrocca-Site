@@ -33,7 +33,8 @@ const CHANNELS_DELAY = FORM_FIELDS_DELAY + FORM_STEPS * stagger.items;
 /* Dados ausentes (null) ficam ocultos; dados existentes mas não confirmados ganham uma nota discreta. */
 export default async function ContactPage() {
   const [siteLinks, socialLinks] = await Promise.all([getAdminSiteLinks(), getPublicSocialLinks()]);
-  const profiles = socialLinks.filter((link) => link.network !== "whatsapp" && link.href);
+  /* WhatsApp e e-mail já têm o próprio bloco nesta página; aqui ficam só os perfis. */
+  const profiles = socialLinks.filter((link) => link.network !== "whatsapp" && link.network !== "email" && link.href);
   const whatsappDisplay = siteLinks.whatsappDisplay.trim() || WHATSAPP.display;
   const whatsappHref =
     siteLinks.whatsappHref.trim() || siteLinks.social.whatsapp.trim() || WHATSAPP.href || null;

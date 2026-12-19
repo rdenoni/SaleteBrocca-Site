@@ -348,7 +348,7 @@ test.describe("rodapé", () => {
     /* Instagram e Facebook são links externos oficiais (nova aba); WhatsApp conecta direto ao app/web. Nenhum perfil pendente. */
     const list = footer.getByRole("list", { name: "Redes sociais" });
     await expect(list).toBeVisible();
-    await expect(list.getByRole("link")).toHaveCount(3);
+    await expect(list.getByRole("link")).toHaveCount(4);
     await expect(list.getByRole("button")).toHaveCount(0);
     await expect(footer).not.toContainText("Perfis em confirmação");
     await expect(footer).not.toContainText("Professora e fonoaudióloga clínica");
@@ -369,7 +369,12 @@ test.describe("rodapé", () => {
     await expect(whatsappLink).toHaveAttribute("data-whatsapp-web", /^https:\/\/web\.whatsapp\.com\/send\?phone=55/);
     await expect(whatsappLink).toHaveAttribute("href", /^https:\/\/wa\.me\/55/);
 
-    for (const control of [instagramLink, facebookLink, whatsappLink]) {
+    /* E-mail abre o programa de e-mail na mesma aba (mailto, sem nova aba). */
+    const emailLink = list.getByRole("link", { name: /E-mail/ });
+    await expect(emailLink).toHaveAttribute("href", "mailto:contato@saletebrocca.com");
+    await expect(emailLink).not.toHaveAttribute("target");
+
+    for (const control of [instagramLink, facebookLink, whatsappLink, emailLink]) {
       await expect(control).toBeVisible();
       /* Alvo de toque: a célula do botão (o círculo visual tem 36px) precisa ter 48px; espera a entrada terminar. */
       const target = control.locator("xpath=..");
