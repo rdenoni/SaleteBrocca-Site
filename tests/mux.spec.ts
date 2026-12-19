@@ -72,6 +72,13 @@ test("rota: aula inexistente responde 404", async ({ request }) => {
   expect(response.headers()["cache-control"]).toContain("no-store");
 });
 
+test("rota da apresentação (landing): sem chave responde 503, sem cache e sem token", async ({ request }) => {
+  const response = await request.get("/api/apresentacao");
+  expect(response.status()).toBe(503);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect(await response.json()).toEqual({ error: "vídeo indisponível no momento" });
+});
+
 test("rota: sem Supabase/chave responde 503 e não entrega token", async ({ request }) => {
   const response = await request.get("/api/aulas/dificuldades-na-aprendizagem/m00-a01/playback");
   expect(response.status()).toBe(503);
