@@ -249,8 +249,8 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .mod i{flex:none;font-style:normal;font-size:28px;font-weight:900;letter-spacing:-.04em;color:var(--line);transition:color var(--b)}
 .mod:hover i{color:var(--cyan)}
 .mat{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:center;background:#fff;border-radius:32px;padding:32px clamp(20px,4vw,56px);box-shadow:0 8px 24px rgba(15,36,56,.06)}
-.folhetos{transform:translate3d(0,calc(var(--p,0)*-36px),0) rotate(calc(var(--p,0)*3deg))}
-.mat img{width:100%;max-width:460px;margin-inline:auto;transition:transform var(--g) var(--out)}.mat:hover img{transform:rotate(-1.5deg) scale(1.02)}
+.folhetos{transform:translate3d(0,calc(var(--p,0)*-36px),0)}
+.mat img{width:100%;max-width:460px;margin-inline:auto;border-radius:24px;transition:transform var(--g) var(--out)}.mat:hover img{transform:rotate(-1.5deg) scale(1.02)}
 .mat h3{margin-top:12px;font-size:clamp(24px,2.4vw,34px);line-height:1.15;font-weight:900;letter-spacing:-.02em}
 .mat ul{margin-top:20px;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:25px}
 .mat li{display:flex;gap:12px}.mat li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:3px;background:var(--cyan)}
@@ -270,7 +270,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 <ol id="mods"></ol>
 </div>
 <div class="mat">
-<div class="folhetos"><picture><source type="image/avif" srcset="img/materiais.avif"><img src="img/materiais.webp" alt="Páginas dos materiais de apoio: o guia Observe, apoie, encaminhe e a ficha de observação rápida" width="900" height="800" loading="lazy" decoding="async" data-r="left" style="--i:3"></picture></div>
+<div class="folhetos"><picture><source type="image/avif" srcset="img/materiais-dispositivos.avif"><img src="img/materiais-dispositivos.webp" alt="Ilustração de um tablet, um celular e uma prancheta com fichas de registro, representando os materiais em PDF do curso" width="547" height="396" loading="lazy" decoding="async" data-r="left" style="--i:3"></picture></div>
 <div data-r style="--i:0">
 <p class="eyebrow">MATERIAL DE APOIO</p>
 <h3>11 PDFs para imprimir e usar como auxílio diário e com a criança</h3>
@@ -553,7 +553,7 @@ footer{font-size:15px;padding-bottom:calc(28px + 84px)}
 .bar{display:flex;position:fixed;z-index:60;left:0;right:0;bottom:0;align-items:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -10px 30px rgba(15,36,56,.16);transform:translateY(110%);transition:transform var(--b) var(--out)}
 .bar.on{transform:none}
 .bar p{flex:none;font-size:13px;line-height:17px;color:var(--muted)}.bar p strong{font-size:18px;color:var(--navy)}
-.bar .btn{flex:1;width:auto;min-height:52px;padding:12px 14px;font-size:14px;box-shadow:none}
+.bar .btn{flex:1;width:auto;min-height:52px;padding:12px 10px;font-size:13px;letter-spacing:.02em;box-shadow:none}
 }
 </style>
 
