@@ -229,12 +229,21 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .conteudo .h2 span{color:var(--blue)}
 .conteudo .sub{margin-top:16px;font-size:20px;line-height:32px;color:var(--ink)}
 .mods{display:flex;flex-wrap:wrap;gap:24px;margin-top:48px;align-items:stretch}
-.video{flex:1 1 380px;min-height:420px;position:relative;border-radius:32px;overflow:hidden;background:var(--navy)}
-.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%;transition:transform 1.2s var(--out)}
+/* vídeo de apresentação com cara de player: tela com controles + faixa azul-marinho com o título */
+.video{flex:1 1 380px;min-height:460px;display:flex;flex-direction:column;border-radius:32px;overflow:hidden;background:var(--navy);box-shadow:0 18px 40px rgba(15,36,56,.14)}
+.video .screen{position:relative;flex:1;min-height:300px;overflow:hidden}
+.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 35%;transition:transform 1.2s var(--out)}
 .video:hover img{transform:scale(1.05)}
-.video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(15,36,56,.85) 80%)}
-.video .cap{position:absolute;z-index:1;left:24px;right:24px;bottom:24px;color:#fff;display:flex;gap:16px;align-items:center}
-.video .play{flex:none;width:64px;height:64px;border-radius:16px;background:var(--cyan);display:grid;place-items:center;position:relative}
+.video .screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(15,36,56,.75))}
+.video .big{position:absolute;z-index:1;left:50%;top:50%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;transition:transform var(--b) var(--spring),background var(--q)}
+.video:hover .big{transform:scale(1.08);background:rgba(255,255,255,.32)}.video .big svg{margin-left:5px}
+.video .ctrl{position:absolute;z-index:1;left:24px;right:24px;bottom:18px;display:flex;align-items:center;gap:18px;color:#fff}.video .ctrl svg{flex:none}
+.video .trk{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.35);position:relative}
+.video .trk i{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:inherit;background:var(--cyan)}
+.video .trk i::after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.js .video .trk i{width:0;transition:width var(--story) var(--stroke) .6s}.js .video.in .trk i{width:38%}
+.video .cap{display:flex;gap:16px;align-items:center;padding:22px 24px;color:#fff}
+.video .play{flex:none;width:64px;height:64px;border-radius:50%;background:var(--cyan);display:grid;place-items:center}
 @keyframes ring{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
 .video small{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--cyan)}
 .video strong{display:block;font-size:20px;line-height:26px}.video em{font-style:normal;font-size:15px;color:var(--lb)}
@@ -264,8 +273,12 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 <p class="sub" data-r style="--i:2">Da leitura à matemática, sem complicação.</p>
 <div class="mods">
 <div class="video" data-r="left" style="--i:3">
+<div class="screen">
 <picture><source type="image/avif" srcset="img/aula-800.avif 800w, img/aula.avif 1400w" sizes="(max-width:900px) 100vw, 600px"><img src="img/aula.webp" srcset="img/aula-800.webp 800w, img/aula.webp 1400w" sizes="(max-width:900px) 100vw, 600px" alt="Salete gravando uma aula do curso no consultório" width="1400" height="788" loading="lazy" decoding="async"></picture>
-<div class="cap"><span class="play"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2438" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span><small>MÓDULO 00</small><strong>Apresentação e introdução</strong><em>Quem é a Salete e como aproveitar o curso.</em></span></div>
+<span class="big" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg></span>
+<div class="ctrl" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></svg><span class="trk"><i></i></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg></div>
+</div>
+<div class="cap"><span class="play"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2438" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/></svg></span><span><small>MÓDULO 00</small><strong>Apresentação e introdução</strong><em>Quem é a Salete e como aproveitar o curso.</em></span></div>
 </div>
 <ol id="mods"></ol>
 </div>
@@ -520,8 +533,9 @@ body{font-size:16px}
 /* conteúdo */
 .conteudo{padding-block:64px 150px}.conteudo .sub{font-size:17px;line-height:26px}
 .mods{margin-top:28px;gap:14px}
-.video{min-height:0;aspect-ratio:4/5;border-radius:24px}.video img{object-position:52% 40%}
-.video .cap{left:16px;right:16px;bottom:16px}.video .play{width:52px;height:52px}
+.video{min-height:0;border-radius:24px}.video .screen{flex:none;aspect-ratio:1/1;min-height:0}
+.video .cap{padding:16px}.video .play{width:52px;height:52px}
+.video .big{width:72px;height:72px;margin:-36px 0 0 -36px}.video .ctrl{left:16px;right:16px;bottom:14px;gap:14px}
 .video em{font-size:16px}
 .mod small{font-size:12px}.mod .t span{font-size:16px}.mod strong{font-size:18px;line-height:24px}
 /* faixa ciano */
