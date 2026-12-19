@@ -27,6 +27,8 @@ export interface StudentCourseProgress {
   completed: readonly string[];
   /** Aula em andamento (só na demonstração; com login real a próxima aula é a primeira não concluída). */
   current?: string;
+  /** Datas de conclusão (ISO), para o resumo de atividade do painel; ausente na demonstração. */
+  completedAt?: readonly string[];
 }
 
 export type ProgressByCourse = Readonly<Record<string, StudentCourseProgress>>;
@@ -117,14 +119,18 @@ export const getStudentProgress = cache(async (): Promise<ProgressByCourse> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("lesson_progress")
-    .select("course_slug, lesson_code")
+    .select("course_slug, lesson_code, completed_at")
     .eq("user_id", session.userId);
   if (error) throw new Error(`Falha ao carregar o progresso: ${error.message}`);
-  const byCourse = new Map<string, string[]>();
+  const byCourse = new Map<string, { completed: string[]; completedAt: string[] }>();
   for (const row of data) {
-    byCourse.set(row.course_slug, [...(byCourse.get(row.course_slug) ?? []), row.lesson_code]);
+    const entry = byCourse.get(row.course_slug) ?? { completed: [], completedAt: [] };
+    byCourse.set(row.course_slug, {
+      completed: [...entry.completed, row.lesson_code],
+      completedAt: [...entry.completedAt, row.completed_at],
+    });
   }
-  return Object.fromEntries([...byCourse].map(([slug, completed]) => [slug, { completed }]));
+  return Object.fromEntries(byCourse);
 });
 
 /** Anotação do aluno numa aula: "" quando não há. null quando a leitura falha: a tela não deixa editar, porque o

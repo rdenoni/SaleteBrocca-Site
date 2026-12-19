@@ -13,12 +13,14 @@ async function fullPageShot(page: Page, name: string): Promise<void> {
   for (const image of await page.locator("img").all()) {
     if (await image.isVisible()) await image.scrollIntoViewIfNeeded();
   }
+  /* Volta ao topo antes de esperar: uma foto lazy do topo que ainda estava entrando (e foi pulada acima) só carrega
+     de novo perto da tela; numa página alta, parada no rodapé, ela nunca carregaria. */
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForFunction(
     () => Array.from(document.images).every((img) => img.offsetParent === null || img.complete),
     undefined,
     { timeout: 15_000 },
   );
-  await page.evaluate(() => window.scrollTo(0, 0));
   const width = page.viewportSize()?.width ?? 0;
   await page.screenshot({ path: `tests/screenshots/current/${name}-${width}.png`, fullPage: true });
 }
@@ -65,7 +67,11 @@ test.describe("Área do Aluno — painel", () => {
     await expect(page.getByRole("progressbar", { name: "Progresso geral" })).toHaveAttribute("aria-valuenow", "14");
     const panel = page.getByRole("region", { name: "Últimos materiais" });
     await expect(panel.getByRole("listitem")).toHaveText([/Comece aqui/, /Guia prático/, /Quadros essenciais/]);
-    await expect(page.getByText("Nenhuma compra registrada")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Progresso por módulo" }).getByRole("progressbar")).toHaveCount(6);
+    const certificate = page.getByRole("region", { name: "Seu certificado" });
+    await expect(certificate.getByRole("progressbar", { name: "Progresso até o certificado" })).toHaveAttribute("aria-valuenow", "14");
+    await expect(certificate.getByRole("listitem")).toHaveCount(3);
+    await expect(page.getByText("Nenhuma compra registrada")).toHaveCount(0);
   });
 
   test("header marca Área do Aluno como página atual", async ({ page }) => {
