@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>if(location.protocol!=="file:")document.write('<base href="/lp/dificuldades-na-aprendizagem/">')</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dificuldades na Aprendizagem · Curso online com Salete Brocca</title>
 <meta name="description" content="Aprenda a reconhecer os sinais de dificuldade na aprendizagem, apoiar no dia a dia e encaminhar com responsabilidade. Curso online com Maria Salete Brocca Denoni.">
@@ -14,14 +15,14 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f2438">
-<link rel="preload" as="image" href="/lp/dificuldades-na-aprendizagem/img/salete-hero-600.webp" media="(max-width:900px)">
+<link rel="preload" as="image" href="img/salete-hero-600.webp" media="(max-width:900px)">
 <link rel="canonical" href="https://saletebrocca.com/lp/dificuldades-na-aprendizagem/">
 <link rel="icon" href="/brand/logo/icone-app.png">
 <style>
-@font-face{font-family:"Noto Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url(/lp/dificuldades-na-aprendizagem/fonts/noto-sans.woff2) format("woff2")}
-@font-face{font-family:"Noto Sans";font-style:italic;font-weight:100 900;font-display:swap;src:url(/lp/dificuldades-na-aprendizagem/fonts/noto-sans-italic.woff2) format("woff2")}
-@font-face{font-family:"Martel";font-style:normal;font-weight:300;font-display:swap;src:url(/lp/dificuldades-na-aprendizagem/fonts/martel-300.woff2) format("woff2")}
-@font-face{font-family:"Martel";font-style:normal;font-weight:400;font-display:swap;src:url(/lp/dificuldades-na-aprendizagem/fonts/martel-400.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/noto-sans.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-style:italic;font-weight:100 900;font-display:swap;src:url(fonts/noto-sans-italic.woff2) format("woff2")}
+@font-face{font-family:"Martel";font-style:normal;font-weight:300;font-display:swap;src:url(fonts/martel-300.woff2) format("woff2")}
+@font-face{font-family:"Martel";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/martel-400.woff2) format("woff2")}
 :root{color-scheme:light;--navy:#0f2438;--navy-2:#18324c;--blue:#337eb5;--blue-s:#2a6a9a;--cyan:#18cfd5;--mint:#d8f2f4;--lb:#d9e1e2;--line:#e3e8ec;--ink:#24282b;--muted:#5b6470;--om:#a9b8c6;--bg:#f4f6f8;
 /* movimento do site oficial (motion-lab) */--q:200ms;--b:320ms;--g:560ms;--s:900ms;--out:cubic-bezier(.22,1,.36,1);--io:cubic-bezier(.65,0,.35,1);--spring:cubic-bezier(.34,1.32,.64,1);--d:24px}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
@@ -44,8 +45,28 @@ img{display:block;max-width:100%;height:auto}a{color:var(--blue-s)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js [data-r]{opacity:1;transform:none}}
 </style>
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("js")</script>
+<style>
+/* lenis */
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:clip}
+/* micro animações */
+.prog{position:fixed;inset:0 0 auto 0;height:3px;z-index:80;background:var(--cyan);transform:scaleX(0);transform-origin:left;pointer-events:none}
+@supports(animation-timeline:scroll()){.prog{animation:prog linear both;animation-timeline:scroll(root)}@keyframes prog{to{transform:scaleX(1)}}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+.btn:hover::after{transform:translateX(130%);transition:transform .8s var(--out)}
+.trust li::before{transition:transform var(--g) var(--spring)}
+.js .trust:not(.in) li::before{transform:scale(0)}
+.js .trust.in li::before{transition-delay:calc(.5s + var(--k,0)*.14s)}
+.trust li:nth-child(2)::before{--k:1}.trust li:nth-child(3)::before{--k:2}.trust li:nth-child(4)::before{--k:3}
+.nums strong{transition:color var(--b),transform var(--b) var(--out)}.nums li:hover strong{color:var(--blue-s);transform:translateY(-3px)}
+.js .trail.in .step:hover b{transform:scale(1.1) rotate(-5deg);transition-delay:0s;transition-duration:var(--b)}
+.q button:hover .plus{transform:scale(1.12)}.q.open button:hover .plus{transform:rotate(45deg) scale(1.12)}
+.av{transition:transform var(--b) var(--spring)}.bub:hover .av{transform:scale(1.08)}
+.folhetos img{transform-origin:50% 60%}
+</style>
 </head>
 <body>
+<div class="prog" aria-hidden="true"></div>
 
 
 <!-- HERO -->
@@ -66,7 +87,7 @@ img{display:block;max-width:100%;height:auto}a{color:var(--blue-s)}
 .hero h1 span{display:block;color:var(--blue-s)}
 .hero .lead{margin-top:28px;font-size:20px;line-height:32px;max-width:560px}
 .hero .btn{margin-top:40px}
-.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:15px;font-weight:700;color:var(--navy)}.trust li{display:flex;align-items:center;gap:8px}.trust li::before{content:"";width:18px;height:18px;flex:none;border-radius:6px;background:var(--cyan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f2438' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat}
+.trust{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start;gap:10px 28px;margin-top:20px;font-size:15px;font-weight:700;color:var(--navy)}.trust li{display:flex;align-items:center;gap:8px}.trust li::before{content:"";width:18px;height:18px;flex:none;border-radius:6px;background:var(--cyan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f2438' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat}
 .hero .pic{width:100%;margin-inline:auto;position:relative}
 .hero .arch{position:absolute;left:-1%;right:8%;bottom:0;height:75%;background:var(--blue-s);border-radius:220px 220px 0 0;transform-origin:bottom}
 .hero .pic img{position:relative;width:117%;max-width:none;height:auto;margin-left:1%}
@@ -74,7 +95,7 @@ img{display:block;max-width:100%;height:auto}a{color:var(--blue-s)}
 </style>
 <section class="hero band" id="inicio">
 <div class="blob" aria-hidden="true"></div>
-<header class="top wrap"><img src="/lp/dificuldades-na-aprendizagem/img/logo-fono.png" alt="Salete Brocca, fonoaudióloga" width="850" height="300"></header>
+<header class="top wrap"><img src="img/logo-fono.png" alt="Salete Brocca, fonoaudióloga" width="850" height="300"></header>
 <div class="wrap grid">
 <div class="txt">
 <p class="eyebrow" data-r><i aria-hidden="true"></i>CURSO ONLINE · DIFICULDADES NA APRENDIZAGEM</p>
@@ -85,7 +106,7 @@ img{display:block;max-width:100%;height:auto}a{color:var(--blue-s)}
 </div>
 <div class="pic">
 <div class="arch" aria-hidden="true"></div>
-<img src="/lp/dificuldades-na-aprendizagem/img/salete-hero.webp" srcset="/lp/dificuldades-na-aprendizagem/img/salete-hero-600.webp 600w, /lp/dificuldades-na-aprendizagem/img/salete-hero.webp 900w" sizes="(max-width:900px) 80vw, 516px" alt="Maria Salete Brocca Denoni dando aula, de blazer claro" width="900" height="1350" fetchpriority="high">
+<img src="img/salete-hero.webp" srcset="img/salete-hero-600.webp 600w, img/salete-hero.webp 900w" sizes="(max-width:900px) 80vw, 516px" alt="Maria Salete Brocca Denoni dando aula, de blazer claro" width="900" height="1350" fetchpriority="high">
 </div>
 </div>
 </section>
@@ -242,13 +263,13 @@ img{display:block;max-width:100%;height:auto}a{color:var(--blue-s)}
 <p class="sub" data-r style="--i:2">Da leitura à matemática, sem complicação.</p>
 <div class="mods">
 <div class="video" data-r="left">
-<img src="/lp/dificuldades-na-aprendizagem/img/aula.webp" srcset="/lp/dificuldades-na-aprendizagem/img/aula-800.webp 800w, /lp/dificuldades-na-aprendizagem/img/aula.webp 1400w" sizes="(max-width:900px) 100vw, 600px" alt="Salete gravando uma aula do curso no consultório" width="1400" height="788" loading="lazy">
+<img src="img/aula.webp" srcset="img/aula-800.webp 800w, img/aula.webp 1400w" sizes="(max-width:900px) 100vw, 600px" alt="Salete gravando uma aula do curso no consultório" width="1400" height="788" loading="lazy">
 <div class="cap"><span class="play"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2438" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><span><small>MÓDULO 00</small><strong>Apresentação e introdução</strong><em>Quem é a Salete e como aproveitar o curso.</em></span></div>
 </div>
 <ol id="mods"></ol>
 </div>
 <div class="mat">
-<div class="folhetos"><img src="/lp/dificuldades-na-aprendizagem/img/materiais.webp" alt="Páginas dos materiais de apoio: o guia Observe, apoie, encaminhe e a ficha de observação rápida" width="900" height="800" loading="lazy" data-r="left"></div>
+<div class="folhetos"><img src="img/materiais.webp" alt="Páginas dos materiais de apoio: o guia Observe, apoie, encaminhe e a ficha de observação rápida" width="900" height="800" loading="lazy" data-r="left"></div>
 <div data-r style="--i:1">
 <p class="eyebrow">MATERIAL DE APOIO</p>
 <h3>11 PDFs para imprimir e usar como auxílio diário e com o paciente</h3>
@@ -299,7 +320,7 @@ img{display:block;max-width:100%;height:auto}a{color:var(--blue-s)}
 </style>
 <section class="quem band">
 <div class="wrap">
-<div class="pic" data-r="scale"><img src="/lp/dificuldades-na-aprendizagem/img/salete-mesa.webp" srcset="/lp/dificuldades-na-aprendizagem/img/salete-mesa-600.webp 600w, /lp/dificuldades-na-aprendizagem/img/salete-mesa.webp 900w" sizes="(max-width:1000px) 90vw, 560px" alt="Salete de blazer azul-marinho, gesticulando enquanto explica" width="900" height="826" loading="lazy"></div>
+<div class="pic" data-r="scale"><img src="img/salete-mesa.webp" srcset="img/salete-mesa-600.webp 600w, img/salete-mesa.webp 900w" sizes="(max-width:1000px) 90vw, 560px" alt="Salete de blazer azul-marinho, gesticulando enquanto explica" width="900" height="826" loading="lazy"></div>
 <div class="t">
 <p class="eyebrow" data-r>QUEM ENSINA</p>
 <h2 class="h2" data-r style="--i:1">Maria Salete <span>Brocca Denoni</span></h2>
@@ -319,7 +340,7 @@ img{display:block;max-width:100%;height:auto}a{color:var(--blue-s)}
 .dep{background:var(--navy);color:#fff;padding-block:104px}
 .dep .head{text-align:center;max-width:760px;margin-inline:auto}.dep .eyebrow{color:var(--cyan)}
 .dep .h2{font-size:clamp(30px,3.2vw,48px)}.dep .h2 span{color:var(--cyan)}
-.bubbles{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:28px;margin-top:48px;padding-top:10px;scrollbar-width:none;align-items:stretch}.bubbles::-webkit-scrollbar{display:none}
+.bubbles{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:28px;margin-top:48px;padding:10px 0 14px;scrollbar-width:none;align-items:stretch}.bubbles::-webkit-scrollbar{display:none}
 .bub{display:flex;flex-direction:column;flex:0 0 calc((100% - 56px)/3);scroll-snap-align:start}
 @media(max-width:1000px){.bub{flex-basis:calc((100% - 28px)/2)}}
 .car{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px}
@@ -476,7 +497,7 @@ body{font-size:16px}
 .hero h1{margin-top:14px;font-size:clamp(27px,7.6vw,34px);line-height:1.1}
 .hero .lead{margin-top:14px;font-size:17px;line-height:26px}
 .hero .btn{margin-top:22px}
-.trust{margin-top:14px;font-size:14px;gap:8px 14px}
+.trust{margin-top:14px;font-size:13px;gap:10px 12px;grid-template-columns:repeat(2,minmax(0,1fr))}.trust li{align-items:flex-start;line-height:18px}.trust li::before{margin-top:0}
 .hero .pic{max-width:330px}.hero .pic img{width:104%}
 /* números */
 .nums ul{grid-template-columns:repeat(2,minmax(0,1fr))}.nums li+li{border-left:1px solid #e8e7ea;border-top:0}.nums li:nth-child(3){border-left:0}.nums li:nth-child(n+3){border-top:1px solid #e8e7ea}.nums strong{font-size:28px;line-height:34px}.nums li{padding:18px}.nums li>span{font-size:16px;line-height:22px;display:block;margin-top:4px}
@@ -511,7 +532,7 @@ body{font-size:16px}
 .creds{gap:10px}.creds li{font-size:16px}
 /* depoimentos: carrossel com ponta do próximo card */
 .dep{padding-block:64px}
-.bubbles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:32px -20px 0;padding:0 20px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bubbles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:22px -20px 0;padding:10px 20px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .bubbles::-webkit-scrollbar{display:none}
 .bub{flex:0 0 84%;scroll-snap-align:center}
 .bub .b{padding:28px 22px 24px;gap:20px;border-radius:24px}
@@ -536,7 +557,7 @@ footer{font-size:15px;padding-bottom:calc(28px + 84px)}
 </style>
 
 <footer class="on-dark">
-<img src="/lp/dificuldades-na-aprendizagem/img/logo-branco.png" alt="Salete Brocca" width="120" height="31" loading="lazy">
+<img src="img/logo-branco.png" alt="Salete Brocca" width="120" height="31" loading="lazy">
 <span>© 2026 Salete Brocca · CRFa/RJ 8589</span>
 <a href="https://www.instagram.com/saletebrocca.fono/">Instagram</a>
 <a href="https://wa.me/554899734469">WhatsApp</a>
@@ -545,6 +566,7 @@ footer{font-size:15px;padding-bottom:calc(28px + 84px)}
 <a href="/termos-de-uso">Termos de uso</a>
 </footer>
 
+<script src="lenis.min.js"></script>
 <script>
 {
 const ic=p=>`<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f2438" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -588,6 +610,9 @@ if(TRACK.ga4){const g=document.createElement('script');g.async=true;g.src='https
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
 if(a.href.includes('/compra')){window.fbq&&fbq('track','InitiateCheckout',{value:598,currency:'BRL'});window.gtag&&gtag('event','begin_checkout',{value:598,currency:'BRL'})}
 else if(a.href.includes('wa.me')){window.fbq&&fbq('track','Contact');window.gtag&&gtag('event','contact_whatsapp')}});
+
+/* rolagem com inércia: mesma configuração do site oficial (só com mouse e movimento completo) */
+if(window.Lenis&&document.documentElement.classList.contains('js')&&!matchMedia('(pointer: coarse)').matches)new Lenis({duration:1.05,easing:x=>Math.min(1,1.001-Math.pow(2,-10*x)),smoothWheel:true,syncTouch:false,autoRaf:true,anchors:true});
 
 /* folhetos: movimento suave ao rolar, no mesmo ritmo das revelações */
 const fol=document.querySelector('.folhetos');
