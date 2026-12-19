@@ -71,11 +71,13 @@ test("Materiais do curso lista só os materiais do curso, com download protegido
   expect(hrefs).toEqual(MATERIALS.map((material) => `/api/materiais/${material.id}`));
 });
 
-test("o menu global continua fora do curso", async ({ page }) => {
-  await page.goto("/area-do-aluno/cursos");
-  const nav = page.getByRole("navigation", { name: GLOBAL_NAV });
-  await expect(nav.getByRole("link")).toHaveText(["Início", "Meus cursos", "Materiais", "Suporte", "Minha conta"]);
-  await expect(page.getByRole("navigation", { name: COURSE_NAV })).toHaveCount(0);
+test("o menu global continua fora do curso, sem Materiais (que ficam só dentro do curso)", async ({ page }) => {
+  for (const url of ["/area-do-aluno", "/area-do-aluno/cursos"]) {
+    await page.goto(url);
+    const nav = page.getByRole("navigation", { name: GLOBAL_NAV });
+    await expect(nav.getByRole("link")).toHaveText(["Início", "Meus cursos", "Suporte", "Minha conta"]);
+    await expect(page.getByRole("navigation", { name: COURSE_NAV })).toHaveCount(0);
+  }
 });
 
 test("aula sem quiz publicado não mostra quiz", async ({ page }) => {

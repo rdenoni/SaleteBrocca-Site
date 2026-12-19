@@ -67,6 +67,10 @@ test.describe("Área do Aluno — painel", () => {
     await expect(page.getByRole("progressbar", { name: "Progresso geral" })).toHaveAttribute("aria-valuenow", "14");
     const panel = page.getByRole("region", { name: "Últimos materiais" });
     await expect(panel.getByRole("listitem")).toHaveText([/Comece aqui/, /Guia prático/, /Quadros essenciais/]);
+    await expect(panel.getByRole("link", { name: /Ir para materiais/ })).toHaveAttribute(
+      "href",
+      "/area-do-aluno/cursos/dificuldades-na-aprendizagem/materiais",
+    );
     await expect(page.getByRole("region", { name: "Progresso por módulo" }).getByRole("progressbar")).toHaveCount(6);
     const certificate = page.getByRole("region", { name: "Seu certificado" });
     await expect(certificate.getByRole("progressbar", { name: "Progresso até o certificado" })).toHaveAttribute("aria-valuenow", "14");
@@ -198,16 +202,10 @@ test.describe("Área do Aluno — player", () => {
 });
 
 test.describe("Área do Aluno — materiais", () => {
-  test("lista os 11 PDFs na ordem, com link pela rota protegida", async ({ page }) => {
+  test("não há lista geral: o endereço antigo leva a Meus cursos", async ({ page }) => {
     await page.goto("/area-do-aluno/materiais");
-    await expect(page.getByRole("heading", { level: 1, name: "Materiais complementares" })).toBeVisible();
-    const items = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("link", { name: /Baixar/ }) });
-    await expect(items).toHaveCount(11);
-    await expect(items.first()).toContainText("00 · Comece aqui: biblioteca de materiais");
-    await expect(items.last()).toContainText("10 · Revisão rápida dos 6 módulos");
-    await expect(items.nth(1).getByRole("link")).toHaveAttribute("href", "/api/materiais/guia-pratico");
-    await expectNoHorizontalScroll(page);
-    await fullPageShot(page, "materiais");
+    await expect(page).toHaveURL(/\/area-do-aluno\/cursos$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Meus cursos" })).toBeVisible();
   });
 
   test("aba Materiais da aula lista os PDFs da aula; sem PDF mostra o estado vazio", async ({ page }) => {
