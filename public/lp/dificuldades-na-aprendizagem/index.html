@@ -227,7 +227,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 
 <!-- CONTEÚDO -->
 <style>
-.conteudo{background:#eaecef;padding-block:104px 200px}
+.conteudo{background:linear-gradient(180deg,#eaecef calc(100% - 230px),#fff);padding-block:104px 200px}
 .conteudo .h2 span{color:var(--blue)}
 .conteudo .sub{margin-top:16px;font-size:20px;line-height:32px;color:var(--ink)}
 .mods{display:flex;flex-wrap:wrap;gap:24px;margin-top:48px;align-items:stretch}
@@ -321,7 +321,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 
 <!-- FAIXA CTA SOBREPOSTA -->
 <style>
-.ponte{position:relative;z-index:2;margin-block:-110px}
+.ponte{--ov:110px;position:relative;z-index:2;margin-block:calc(var(--ov)*-1);background:linear-gradient(180deg,transparent var(--ov),#fff var(--ov))}
 .ponte .box{position:relative;overflow:hidden;background:var(--cyan);border-radius:40px;padding:56px clamp(24px,5vw,72px);display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between;box-shadow:0 30px 80px rgba(15,36,56,.2)}
 .ponte .box::after{content:"";position:absolute;right:-60px;bottom:-90px;width:380px;height:180px;border-radius:90px;background:#fff;opacity:.25;animation:drift 10s var(--io) infinite alternate}
 .ponte .t{position:relative;z-index:1;flex:1 1 480px}
@@ -571,7 +571,7 @@ body{font-size:16px}
 .video em{font-size:16px}
 .mod small{font-size:12px}.mod .t span{font-size:16px}.mod strong{font-size:18px;line-height:24px}
 /* faixa ciano */
-.ponte{margin-block:-90px}.ponte .box{padding:32px 22px;border-radius:28px;gap:20px}
+.ponte{--ov:90px}.ponte .box{padding:32px 22px;border-radius:28px;gap:20px}
 .ponte h2{font-size:24px}.ponte p{font-size:17px;margin-top:10px}
 /* quem ensina */
 .quem{padding-top:140px}.quem .wrap{gap:28px}
@@ -633,7 +633,7 @@ const deps=[
 ['#18324c','Salete, você é uma profissional de excelência, admirável, cujo trabalho apresenta resultados concretos e comprovados. Era impressionante acompanhar a evolução dos pacientes...','ROSICLEIS PIOR VIOLA','Ex-diretora da APAE de Cocal do Sul','RV']];
 document.getElementById('bubbles').innerHTML=deps.map(([c,q,n,r,a],i)=>`<figure class="bub" style="--c:${c};--i:${i}" data-r><div class="b"><blockquote>“${q}”</blockquote><figcaption>${a.includes('/')?`<img class="av" src="${a}" alt="${n}" width="64" height="64" loading="lazy">`:`<span class="av" aria-hidden="true">${a}</span>`}<span><strong>${n}</strong>${r}</span></figcaption></div><div class="tail" aria-hidden="true"></div></figure>`).join('');
 
-const inc=[['21 videoaulas',' · 4h30 de vídeo'],['11 materiais em PDF',' · Guias, fichas, mapas, checklists e fluxogramas'],['Quizzes interativos',' · Para fixar o conteúdo'],['Certificado',' de conclusão'],['2 anos de acesso',' para rever quando quiser']];
+const inc=[['21 videoaulas',' · 4h30 de vídeo'],['11 materiais em PDF',' · Guias, fichas, mapas, checklists, fluxogramas, glossário e casos práticos'],['Quizzes interativos',' · Para fixar o conteúdo'],['Certificado',' de conclusão'],['2 anos de acesso',' para rever quando quiser']];
 document.getElementById('inc').innerHTML=inc.map(([b,t],i)=>`<li data-r style="--i:${i};--d:8px"><b><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f2438" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></b><span><strong>${b}</strong>${t}</span></li>`).join('');
 
 const qs=[['Para quem é o curso?','Para pais, professores, pedagogos, psicopedagogos, fonoaudiólogos e outros profissionais que acompanham crianças em idade escolar.'],
