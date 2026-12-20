@@ -633,7 +633,7 @@ const deps=[
 ['#18324c','Salete, você é uma profissional de excelência, admirável, cujo trabalho apresenta resultados concretos e comprovados. Era impressionante acompanhar a evolução dos pacientes...','ROSICLEIS PIOR VIOLA','Ex-diretora da APAE de Cocal do Sul','RV']];
 document.getElementById('bubbles').innerHTML=deps.map(([c,q,n,r,a],i)=>`<figure class="bub" style="--c:${c};--i:${i}" data-r><div class="b"><blockquote>“${q}”</blockquote><figcaption>${a.includes('/')?`<img class="av" src="${a}" alt="${n}" width="64" height="64" loading="lazy">`:`<span class="av" aria-hidden="true">${a}</span>`}<span><strong>${n}</strong>${r}</span></figcaption></div><div class="tail" aria-hidden="true"></div></figure>`).join('');
 
-const inc=[['21 videoaulas',' · 4h30 de vídeo'],['11 materiais em PDF',' · Guias, fichas, mapas e materiais de apoio'],['Quizzes interativos',' · Para fixar o conteúdo'],['Certificado',' de conclusão'],['2 anos de acesso',' para rever quando quiser']];
+const inc=[['21 videoaulas',' · 4h30 de vídeo'],['11 materiais em PDF',' · Guias, fichas, mapas, checklists e fluxogramas'],['Quizzes interativos',' · Para fixar o conteúdo'],['Certificado',' de conclusão'],['2 anos de acesso',' para rever quando quiser']];
 document.getElementById('inc').innerHTML=inc.map(([b,t],i)=>`<li data-r style="--i:${i};--d:8px"><b><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f2438" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></b><span><strong>${b}</strong>${t}</span></li>`).join('');
 
 const qs=[['Para quem é o curso?','Para pais, professores, pedagogos, psicopedagogos, fonoaudiólogos e outros profissionais que acompanham crianças em idade escolar.'],
