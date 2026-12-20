@@ -147,7 +147,7 @@ test.describe("painel administrativo (Etapas 0 a 4)", () => {
     await page.goto("/admin/marketing");
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1, name: "Marketing / Analytics" })).toBeVisible();
-    await expect(page.getByText("Purchase NÃO disparado no frontend", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Configuração atual" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     await page.goto("/admin/lgpd");

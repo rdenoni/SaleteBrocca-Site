@@ -10,8 +10,13 @@ export async function saveMarketingChecklistAction(
   formData: FormData,
 ): Promise<AdminActionState> {
   const session = await requireAdmin("/admin/marketing");
-  const pixelCreated = formData.get("pixelCreated") === "on";
-  const autoEventsDisabled = formData.get("autoEventsDisabled") === "on";
+  const checklist = {
+    pixelCreated: formData.get("pixelCreated") === "on",
+    autoEventsDisabled: formData.get("autoEventsDisabled") === "on",
+    advancedMatchingDisabled: formData.get("advancedMatchingDisabled") === "on",
+    capiTokenInKiwify: formData.get("capiTokenInKiwify") === "on",
+    domainVerified: formData.get("domainVerified") === "on",
+  };
 
   if (session.mode !== "live") {
     return { status: "error", message: "Modo demonstração: conecte o Supabase para salvar o checklist manual." };
@@ -21,7 +26,7 @@ export async function saveMarketingChecklistAction(
   const { error } = await admin.from("site_settings").upsert(
     {
       key: "marketing_checklist",
-      value: { pixelCreated, autoEventsDisabled },
+      value: checklist,
       updated_by: session.userId,
     },
     { onConflict: "key" },
@@ -33,7 +38,7 @@ export async function saveMarketingChecklistAction(
     action: "marketing.update_checklist",
     targetType: "site_settings",
     targetId: "marketing_checklist",
-    metadata: { pixelCreated, autoEventsDisabled },
+    metadata: checklist,
   });
   revalidatePath("/admin/marketing");
   return { status: "ok", message: "Checklist manual de rastreamento salvo." };
