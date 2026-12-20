@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, CircleCheck, Lock, ShieldCheck } from "lucide-react";
 import { OwnedCourseGate } from "@/components/courses/OwnedCourse";
+import { CheckoutPaymentLink } from "@/components/shop/CheckoutPaymentLink";
 import { Button } from "@/components/ui/Button";
 import { COURSES_PATH, loginPathWithNext } from "@/lib/auth-paths";
 import { validatedCheckoutUrl } from "@/lib/kiwify/checkout-url";
@@ -58,9 +59,7 @@ function DeliveryNote({ delivery }: { delivery: CheckoutDelivery }) {
 function PaymentAction({ paymentUrl }: { paymentUrl: string }) {
   return (
     <div className={styles.action}>
-      <Button href={paymentUrl} external variant="primary" className={styles.cta}>
-        Ir para o pagamento
-      </Button>
+      <CheckoutPaymentLink paymentUrl={paymentUrl} className={styles.cta} />
       <p className={styles.small}>
         O pagamento abre no site da Kiwify. Ao continuar, você concorda com os{" "}
         <Link href="/termos-de-uso">termos de uso</Link> e a <Link href="/privacidade">política de privacidade</Link>.

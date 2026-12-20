@@ -651,25 +651,32 @@ qsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;const id=a.getAttribute('href'),el=id.length>1&&document.getElementById(id.slice(1));if(!el)return;e.preventDefault();
 window.__lenis?window.__lenis.scrollTo(el):el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});history.replaceState(null,'',location.pathname+location.search+id)},true);
 
-/* repassa UTMs e outros parâmetros da visita para os botões de compra e WhatsApp */
-const q=new URLSearchParams(location.search);
-if([...q.keys()].length)document.querySelectorAll('a[href^="https://pay.kiwify.com.br/"]').forEach(a=>{const u=new URL(a.href);q.forEach((v,k)=>{if(!u.searchParams.has(k))u.searchParams.set(k,v)});a.href=u.toString()});
+/* repassa aos botões de compra só os parâmetros que a Kiwify registra (mesma lista de src/lib/campaign-params.ts).
+   Identificadores de clique em anúncio (fbclid, gclid...) só seguem com o consentimento de marketing. */
+const q=new URLSearchParams(location.search),CLICK_IDS=['fbclid','gclid','gbraid','wbraid'];
+const CAMPAIGN_KEYS=['utm_source','utm_medium','utm_campaign','utm_term','utm_content','src','sck','s1','s2','s3'];
+const decorateCheckout=marketing=>{if(![...q.keys()].length)return;document.querySelectorAll('a[href^="https://pay.kiwify.com.br/"]').forEach(a=>{const u=new URL(a.href);q.forEach((v,k)=>{if(CLICK_IDS.includes(k)){if(marketing)u.searchParams.set(k,v);else u.searchParams.delete(k)}else if(CAMPAIGN_KEYS.includes(k)&&!u.searchParams.has(k))u.searchParams.set(k,v)});a.href=u.toString()})};
 
 /* rastreamento (Pixel da Meta e Google Analytics 4): só carrega com o consentimento salvo no mesmo formato e
    chave do site (src/lib/consent.ts). CONSENT_VERSION precisa ser igual ao de src/lib/consent-constants.ts. */
 const TRACK={metaPixel:'2576723396490639',ga4:''};
+/* só no domínio de produção: pré-visualizações da Netlify e localhost não mandam eventos às contas reais */
+const PROD_HOSTS=['saletebrocca.com','www.saletebrocca.com'];
 const COURSE={content_name:'Dificuldades na Aprendizagem',value:598.00,currency:'BRL'};
 const CONSENT_KEY='sb-cookie-consent',CONSENT_VERSION=2;
 const readConsent=()=>{try{const r=JSON.parse(localStorage.getItem(CONSENT_KEY));return r&&r.version===CONSENT_VERSION&&r.necessary===true&&typeof r.analytics==='boolean'&&typeof r.marketing==='boolean'?r:null}catch{return null}};
 const saveConsent=all=>{const r={version:CONSENT_VERSION,timestamp:new Date().toISOString(),necessary:true,analytics:all,marketing:all};try{localStorage.setItem(CONSENT_KEY,JSON.stringify(r))}catch{/* sem armazenamento: vale só nesta visita */}return r};
 const startTracking=c=>{
+if(!PROD_HOSTS.includes(location.hostname))return;
 if(c.marketing&&TRACK.metaPixel&&!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',TRACK.metaPixel);fbq('track','PageView');fbq('track','ViewContent',COURSE)}
 if(c.analytics&&TRACK.ga4&&!window.gtag){const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+TRACK.ga4;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',TRACK.ga4)}};
 {const c=readConsent(),ck=document.getElementById('ck');
-if(c)startTracking(c);else{ck.hidden=false;ck.addEventListener('click',e=>{const b=e.target.closest('button[data-ck]');if(!b)return;ck.hidden=true;startTracking(saveConsent(b.dataset.ck==='all'))})}}
+decorateCheckout(Boolean(c&&c.marketing));
+if(c)startTracking(c);else{ck.hidden=false;ck.addEventListener('click',e=>{const b=e.target.closest('button[data-ck]');if(!b)return;ck.hidden=true;const r=saveConsent(b.dataset.ck==='all');decorateCheckout(r.marketing);startTracking(r)})}}
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
-if(a.href.startsWith('https://pay.kiwify.com.br/')){window.fbq&&fbq('track','InitiateCheckout',COURSE);window.gtag&&gtag('event','begin_checkout',{value:598,currency:'BRL'})}
-else if(a.href.includes('wa.me')){window.fbq&&fbq('track','Contact');window.gtag&&gtag('event','contact_whatsapp')}});
+/* InitiateCheckout e begin_checkout ficam com a Kiwify, que os dispara ao abrir o checkout: aqui contariam em dobro */
+if(a.href.startsWith('https://pay.kiwify.com.br/')){window.gtag&&gtag('event','checkout_click',{value:598,currency:'BRL'})}
+else if(a.href.includes('wa.me')){window.fbq&&fbq('track','Contact');window.gtag&&gtag('event','contact',{method:'whatsapp'})}});
 
 /* rolagem com inércia: mesma configuração do site oficial (só com mouse e movimento completo) */
 const full=document.documentElement.classList.contains('js');

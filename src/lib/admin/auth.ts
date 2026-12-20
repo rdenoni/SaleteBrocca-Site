@@ -153,7 +153,6 @@ export async function getAdminDashboardSnapshot(session: AdminSession): Promise<
   const muxPlaybackOk = Boolean(process.env.MUX_SIGNING_KEY_ID?.trim() && process.env.MUX_SIGNING_PRIVATE_KEY?.trim());
   const muxApiOk = Boolean(runtime.MUX_TOKEN_ID && runtime.MUX_TOKEN_SECRET);
   const backupKeyOk = Boolean(runtime.BACKUP_ENCRYPTION_KEY && runtime.BACKUP_ENCRYPTION_KEY.length >= 16);
-  const metaPixelOk = Boolean(runtime.NEXT_PUBLIC_META_PIXEL_ID);
   const resendOk = Boolean(runtime.RESEND_API_KEY);
 
   const integrations: IntegrationStatus[] = [
@@ -197,9 +196,10 @@ export async function getAdminDashboardSnapshot(session: AdminSession): Promise<
     },
     {
       id: "marketing",
-      label: "Meta Pixel & CAPI",
-      configured: metaPixelOk,
-      detail: metaPixelOk ? "NEXT_PUBLIC_META_PIXEL_ID ativo" : "Previsto na Etapa 10",
+      label: "Meta Pixel",
+      /* fixo no HTML da landing; a API de Conversões fica no Dashboard da Kiwify (ver /admin/marketing) */
+      configured: true,
+      detail: "Na página do curso, após o consentimento. CAPI: no Dashboard da Kiwify",
     },
     {
       id: "email",

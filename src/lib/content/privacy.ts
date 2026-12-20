@@ -109,7 +109,7 @@ export const DATA_OPERATORS: readonly DataOperator[] = [
   {
     name: "Kiwify",
     role: "Plataforma de pagamento e venda dos cursos e produtos; avisa o site de cada compra.",
-    data: "Dados de pagamento e de cadastro do comprador (ficam na Kiwify). O site recebe o e-mail, o número e a situação do pedido e o produto.",
+    data: "Dados de pagamento e de cadastro do comprador (ficam na Kiwify). O site recebe o e-mail, o número e a situação do pedido e o produto. O link de pagamento leva os parâmetros de campanha do endereço que trouxe você ao site (como utm_source); os identificadores de clique em anúncio (fbclid, gclid) só vão se você aceitar os cookies de marketing.",
   },
   {
     name: "Hotmart",
@@ -128,8 +128,8 @@ export const DATA_OPERATORS: readonly DataOperator[] = [
   },
   {
     name: "Meta (Pixel da Meta)",
-    role: "Medição dos anúncios na página de venda do curso. Só é carregado depois que você aceita os cookies de marketing.",
-    data: "Dados técnicos do navegador e da visita (página aberta, clique em comprar ou no WhatsApp), ligados aos cookies da Meta.",
+    role: "Medição dos anúncios na página de venda do curso. Neste site, só é carregado depois que você aceita os cookies de marketing. A página de pagamento da Kiwify usa o mesmo Pixel por conta própria.",
+    data: "Dados técnicos do navegador e da visita (página aberta, interesse no curso, clique no WhatsApp), ligados aos cookies da Meta. Pela página de pagamento da Kiwify, o início da compra e a compra aprovada.",
   },
   {
     name: "Netlify",
@@ -175,7 +175,7 @@ export const COOKIE_CATEGORIES: readonly CookieCategory[] = [
     label: "Necessários",
     description: "Fazem o site funcionar e manter você conectado. Não dependem de consentimento e não podem ser desligados.",
     today:
-      "Sessão de login da Área do Aluno (cookies do Supabase, com nomes que começam por “sb-”), definida quando você entra, e a lembrança da sua escolha sobre cookies, guardada no próprio navegador.",
+      "Sessão de login da Área do Aluno (cookies do Supabase, com nomes que começam por “sb-”), definida quando você entra, a lembrança da sua escolha sobre cookies, guardada no próprio navegador, e os parâmetros de campanha do endereço de chegada (como utm_source e, se houver, o identificador do clique no anúncio), guardados só nesta aba para seguirem até o pagamento; o identificador do clique só segue se você aceitar os cookies de marketing.",
     required: true,
   },
   {
@@ -195,4 +195,4 @@ export const COOKIE_CATEGORIES: readonly CookieCategory[] = [
 ];
 
 /** Data da última atualização do texto (AAAA-MM-DD); a página mostra "16 de dezembro de 2026". */
-export const PRIVACY_UPDATED_AT: string | null = "2026-12-19";
+export const PRIVACY_UPDATED_AT: string | null = "2026-12-20";

@@ -1,10 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { CookieConsent } from "@/components/privacy/CookieConsent";
+import { captureCampaignParams } from "@/lib/campaign-params";
 import type { FooterColumn, SocialLink } from "@/types/content";
 
 interface PublicChromeProps {
@@ -19,6 +20,12 @@ interface PublicChromeProps {
 export function PublicChrome({ footerColumns, year, socialLinks, children }: PublicChromeProps) {
   const pathname = usePathname() ?? "/";
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  /* Guarda a campanha da URL de chegada (utm_*, fbclid...) para o link de pagamento. Sem useSearchParams, para
+     não forçar renderização no cliente no layout raiz. */
+  useEffect(() => {
+    if (!isAdmin) captureCampaignParams(window.location.search);
+  }, [pathname, isAdmin]);
 
   if (isAdmin) {
     return (

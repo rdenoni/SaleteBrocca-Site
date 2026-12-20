@@ -1,120 +1,163 @@
 "use client";
 
-import { CheckCircle2, Clock, Save } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
+import { Save } from "lucide-react";
+import { useActionState } from "react";
 import type { AdminActionState } from "@/app/admin/(panel)/hero/actions";
 import { saveMarketingChecklistAction } from "./actions";
 import styles from "../cms.module.css";
 
 const INITIAL_STATE: AdminActionState = { status: "idle", message: "" };
 
+// Deve ser igual a TRACK.metaPixel em public/lp/dificuldades-na-aprendizagem/index.html.
+const META_PIXEL_ID = "2576723396490639";
+
+export interface ManualChecks {
+  pixelCreated: boolean;
+  autoEventsDisabled: boolean;
+  advancedMatchingDisabled: boolean;
+  capiTokenInKiwify: boolean;
+  domainVerified: boolean;
+}
+
 interface MarketingProps {
   environment: string;
-  pixelIdConfigured: boolean;
-  capiConfigured: boolean;
-  hasAttributionInDb: boolean;
-  manualChecks: {
-    pixelCreated: boolean;
-    autoEventsDisabled: boolean;
-  };
+  manualChecks: ManualChecks;
 }
 
-interface BrowserChecks {
-  fbqAvailable: boolean;
-  pageViewFired: boolean;
-  utmCaptured: boolean;
-  completeRegFired: boolean;
-  purchaseNotOnFrontend: boolean;
-}
+const CONFIG_ROWS: { item: string; status: string; where: string }[] = [
+  {
+    item: `Meta Pixel ${META_PIXEL_ID}`,
+    status: "Ativo só na página do curso, depois que o visitante aceita os cookies de marketing",
+    where: "/lp/dificuldades-na-aprendizagem/ (arquivo HTML estático), só em saletebrocca.com",
+  },
+  {
+    item: "Resto do site e área administrativa",
+    status: "Nenhuma tag de rastreamento é carregada",
+    where: "Site e painel",
+  },
+  {
+    item: "Eventos da página: PageView, ViewContent e Contact",
+    status: "ViewContent do curso Dificuldades na Aprendizagem (R$ 598). Contact no clique do WhatsApp",
+    where: "Página do curso",
+  },
+  {
+    item: "InitiateCheckout e Purchase",
+    status: "Disparados pela Kiwify, não pelo site. Purchase só depois da aprovação do pagamento",
+    where: "Checkout da Kiwify (pay.kiwify.com.br), integração nativa de Pixel",
+  },
+  {
+    item: "API de Conversões da Meta (CAPI)",
+    status: "O token fica na Kiwify, não no site",
+    where: "Dashboard da Kiwify, configurações de Facebook Pixel do produto",
+  },
+  {
+    item: "Parâmetros de campanha",
+    status:
+      "Os utm_* passam da URL de chegada para o link do checkout. Os IDs de clique (fbclid, gclid) só com consentimento de marketing",
+    where: "Relatório de vendas da Kiwify mostra os utm_*",
+  },
+  {
+    item: "Google Tag Manager, Google Analytics 4 e Google Ads",
+    status: "Ainda não instalados (próxima fase do plano de rastreamento)",
+    where: "—",
+  },
+];
 
-export function MarketingClient({
-  environment,
-  pixelIdConfigured,
-  capiConfigured,
-  hasAttributionInDb,
-  manualChecks,
-}: MarketingProps) {
+const MANUAL_ITEMS: { name: keyof ManualChecks; label: string }[] = [
+  { name: "pixelCreated", label: `Pixel ${META_PIXEL_ID} criado na Meta` },
+  { name: "autoEventsDisabled", label: "Eventos automáticos desativados na Meta" },
+  {
+    name: "advancedMatchingDisabled",
+    label: "Correspondência avançada automática desligada no Gerenciador de Eventos",
+  },
+  { name: "capiTokenInKiwify", label: "Token da API de Conversões colado no Dashboard da Kiwify" },
+  { name: "domainVerified", label: "Domínio saletebrocca.com verificado na Meta" },
+];
+
+export function MarketingClient({ environment, manualChecks }: MarketingProps) {
   const [state, action, pending] = useActionState(saveMarketingChecklistAction, INITIAL_STATE);
-  const [browserChecks, setBrowserChecks] = useState<BrowserChecks>({
-    fbqAvailable: false,
-    pageViewFired: false,
-    utmCaptured: false,
-    completeRegFired: false,
-    purchaseNotOnFrontend: true,
-  });
-
-  useEffect(() => {
-    const win = window as unknown as {
-      fbq?: { loaded?: boolean; queue?: unknown[] };
-      __sbPixelEvents?: string[];
-    };
-    const fbqAvailable = typeof win.fbq === "function";
-    const events = Array.isArray(win.__sbPixelEvents) ? win.__sbPixelEvents : [];
-    const utmRaw = window.localStorage.getItem("salete-brocca:utm") || window.localStorage.getItem("utm_params");
-
-    setBrowserChecks({
-      fbqAvailable,
-      pageViewFired: fbqAvailable && (Boolean(win.fbq?.loaded) || events.includes("PageView")),
-      utmCaptured: Boolean(utmRaw),
-      completeRegFired: events.includes("CompleteRegistration"),
-      purchaseNotOnFrontend: !events.includes("Purchase"),
-    });
-  }, []);
-
-  const autoItems = [
-    { label: "NEXT_PUBLIC_META_PIXEL_ID configurado", ok: pixelIdConfigured, kind: "auto" },
-    { label: "fbq disponível no navegador", ok: browserChecks.fbqAvailable, kind: "auto" },
-    { label: "PageView disparado nesta sessão", ok: browserChecks.pageViewFired, kind: "auto" },
-    { label: "UTM capturada no localStorage", ok: browserChecks.utmCaptured, kind: "auto" },
-    { label: "UTM salva em profiles.attribution", ok: hasAttributionInDb, kind: "auto" },
-    { label: "CompleteRegistration disparado (quando aplicável)", ok: browserChecks.completeRegFired, kind: "auto" },
-    { label: "Purchase NÃO disparado no frontend", ok: browserChecks.purchaseNotOnFrontend, kind: "auto" },
-    {
-      label: capiConfigured
-        ? "Kiwify Purchase (backend / CAPI) — ativo"
-        : "Kiwify Purchase (backend) — pendente sprint futuro",
-      ok: capiConfigured,
-      kind: "auto",
-    },
-  ];
 
   return (
     <div className={styles.stack}>
       <header className={styles.headerCard}>
         <h1 className={styles.title}>Marketing / Analytics</h1>
         <p className={styles.subtitle}>
-          Diagnóstico interno do rastreamento. Itens com verificação automática mostram o status em tempo real; itens
-          manuais servem como controle interno da implantação.
+          O rastreamento roda na página do curso e no checkout da Kiwify. Esta área administrativa não carrega nenhuma
+          tag, então ela não serve para testar o Pixel.
         </p>
         <div className={styles.badgeRow}>
           <span className={styles.pill}>Ambiente atual: {environment}</span>
-          <span className={`${styles.pill} ${capiConfigured ? styles.pillActive : ""}`}>
-            Meta Conversions API (CAPI): {capiConfigured ? "Ativa" : "Pendente"}
-          </span>
-          <span className={`${styles.pill} ${pixelIdConfigured ? styles.pillActive : ""}`}>
-            Status do Meta Pixel: {pixelIdConfigured ? "Configurado" : "Não configurado"}
-          </span>
         </div>
       </header>
 
-      <section className={styles.panel} aria-labelledby="checklist-implantacao">
+      <section className={styles.panel} aria-labelledby="config-atual">
         <div className={styles.panelHead}>
-          <h2 id="checklist-implantacao" className={styles.panelTitle}>
-            Checklist de implantação
+          <h2 id="config-atual" className={styles.panelTitle}>
+            Configuração atual
           </h2>
-          <span className={styles.pill}>Auto + Manual</span>
         </div>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Situação</th>
+                <th>Onde fica</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CONFIG_ROWS.map((row) => (
+                <tr key={row.item}>
+                  <td>{row.item}</td>
+                  <td>{row.status}</td>
+                  <td>{row.where}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
+      <section className={styles.panel} aria-labelledby="como-testar">
+        <div className={styles.panelHead}>
+          <h2 id="como-testar" className={styles.panelTitle}>
+            Como testar
+          </h2>
+        </div>
+        <ol>
+          <li>
+            Abra{" "}
+            <a href="https://saletebrocca.com/lp/dificuldades-na-aprendizagem/" target="_blank" rel="noopener noreferrer">
+              saletebrocca.com/lp/dificuldades-na-aprendizagem/
+            </a>{" "}
+            em uma janela privada e aceite os cookies.
+          </li>
+          <li>
+            No{" "}
+            <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noopener noreferrer">
+              Gerenciador de Eventos da Meta
+            </a>
+            , abra &quot;Testar eventos&quot;, ou use a extensão Meta Pixel Helper no navegador. Confira se PageView e
+            ViewContent chegam.
+          </li>
+          <li>Clique em um botão de compra. Quando o checkout da Kiwify abrir, confira se InitiateCheckout chega.</li>
+          <li>Em outra janela privada, recuse os cookies e confirme que nenhum evento chega.</li>
+        </ol>
+      </section>
+
+      <section className={styles.panel} aria-labelledby="controles-manuais">
+        <div className={styles.panelHead}>
+          <h2 id="controles-manuais" className={styles.panelTitle}>
+            Controles manuais
+          </h2>
+        </div>
         <form action={action} className={styles.itemCard}>
-          <h3 className={styles.itemTitle}>Itens manuais (controle interno)</h3>
-          <label className={styles.checkboxRow}>
-            <input type="checkbox" name="pixelCreated" defaultChecked={manualChecks.pixelCreated} />
-            <span>Meta Pixel criado (manual)</span>
-          </label>
-          <label className={styles.checkboxRow}>
-            <input type="checkbox" name="autoEventsDisabled" defaultChecked={manualChecks.autoEventsDisabled} />
-            <span>Eventos automáticos desativados na Meta (manual)</span>
-          </label>
+          {MANUAL_ITEMS.map(({ name, label }) => (
+            <label key={name} className={styles.checkboxRow}>
+              <input type="checkbox" name={name} defaultChecked={manualChecks[name]} />
+              <span>{label}</span>
+            </label>
+          ))}
           {state.status !== "idle" ? (
             <p role="status" className={`${styles.feedback} ${state.status === "ok" ? styles.feedbackOk : styles.feedbackErr}`}>
               {state.message}
@@ -127,43 +170,6 @@ export function MarketingClient({
             </button>
           </div>
         </form>
-
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Tipo</th>
-                <th>Status em tempo real</th>
-              </tr>
-            </thead>
-            <tbody>
-              {autoItems.map((item) => (
-                <tr key={item.label}>
-                  <td>{item.label}</td>
-                  <td>
-                    <span className={styles.pill}>{item.kind}</span>
-                  </td>
-                  <td>
-                    <span className={`${styles.pill} ${item.ok ? styles.pillActive : ""}`}>
-                      {item.ok ? (
-                        <>
-                          <CheckCircle2 size={12} aria-hidden="true" style={{ marginRight: 4, verticalAlign: -2 }} />
-                          OK
-                        </>
-                      ) : (
-                        <>
-                          <Clock size={12} aria-hidden="true" style={{ marginRight: 4, verticalAlign: -2 }} />
-                          Pendente
-                        </>
-                      )}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </section>
     </div>
   );

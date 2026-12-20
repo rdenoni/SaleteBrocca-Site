@@ -155,7 +155,8 @@ export default function PrivacyPage() {
             <p>
               Não coletamos dados de cartão nem de pagamento no site e não usamos ferramentas de análise de visitas. A
               única ferramenta de publicidade é o Pixel da Meta, na página de venda do curso, e ele só é carregado depois
-              que você aceita os cookies de marketing.
+              que você aceita os cookies de marketing. A página de pagamento da Kiwify fica fora deste site e tem as
+              próprias regras (veja “Com quem compartilhamos”).
             </p>
           </section>
 
@@ -216,6 +217,8 @@ export default function PrivacyPage() {
             </dl>
             <p>
               A Kiwify trata os dados da compra conforme os próprios termos e a própria política de privacidade dela.
+              A página de pagamento dela não mostra aviso de cookies e envia à Meta, pelo Pixel deste site, o início da
+              compra e a compra aprovada: a escolha de cookies feita aqui não vale lá.
               Quando as aulas em vídeo forem ativadas, o provedor de vídeo será acrescentado a esta lista. Também
               podemos compartilhar dados com autoridades quando a lei exigir.
             </p>
