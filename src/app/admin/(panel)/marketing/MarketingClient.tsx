@@ -37,7 +37,8 @@ const CONFIG_ROWS: { item: string; status: string; where: string }[] = [
   },
   {
     item: "Eventos da página: PageView, ViewContent e Contact",
-    status: "ViewContent do curso Dificuldades na Aprendizagem (R$ 598). Contact no clique do WhatsApp",
+    status:
+      "ViewContent do curso Dificuldades na Aprendizagem (R$ 598). Contact no clique do WhatsApp. Eventos automáticos da Meta desligados no código da página",
     where: "Página do curso",
   },
   {
