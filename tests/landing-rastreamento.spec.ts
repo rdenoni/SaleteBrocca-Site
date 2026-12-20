@@ -64,6 +64,10 @@ test("no domínio de produção: Pixel só depois de aceitar, com ViewContent e 
   await expect.poll(() => fbqCalls(page)).not.toBeNull();
   const calls = (await fbqCalls(page)) ?? [];
   expect(calls).toContainEqual(["init", PIXEL_ID]);
+  /* eventos automáticos da Meta desligados, e antes do init (senão não valem) */
+  const autoConfig = calls.findIndex((c) => c[0] === "set" && c[1] === "autoConfig" && c[2] === false && c[3] === PIXEL_ID);
+  expect(autoConfig).toBeGreaterThanOrEqual(0);
+  expect(autoConfig).toBeLessThan(calls.findIndex((c) => c[0] === "init"));
   expect(calls).toContainEqual(["track", "PageView"]);
   expect(calls.some((c) => c[0] === "track" && c[1] === "ViewContent")).toBe(true);
 

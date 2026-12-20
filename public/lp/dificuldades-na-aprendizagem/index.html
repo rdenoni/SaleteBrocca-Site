@@ -666,9 +666,11 @@ const COURSE={content_name:'Dificuldades na Aprendizagem',value:598.00,currency:
 const CONSENT_KEY='sb-cookie-consent',CONSENT_VERSION=2;
 const readConsent=()=>{try{const r=JSON.parse(localStorage.getItem(CONSENT_KEY));return r&&r.version===CONSENT_VERSION&&r.necessary===true&&typeof r.analytics==='boolean'&&typeof r.marketing==='boolean'?r:null}catch{return null}};
 const saveConsent=all=>{const r={version:CONSENT_VERSION,timestamp:new Date().toISOString(),necessary:true,analytics:all,marketing:all};try{localStorage.setItem(CONSENT_KEY,JSON.stringify(r))}catch{/* sem armazenamento: vale só nesta visita */}return r};
+/* autoConfig desligado: sem os eventos automáticos da Meta (cliques em botões com o texto deles, metadados da página);
+   só vão os eventos escolhidos aqui. Precisa vir antes do init. */
 const startTracking=c=>{
 if(!PROD_HOSTS.includes(location.hostname))return;
-if(c.marketing&&TRACK.metaPixel&&!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',TRACK.metaPixel);fbq('track','PageView');fbq('track','ViewContent',COURSE)}
+if(c.marketing&&TRACK.metaPixel&&!window.fbq){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,TRACK.metaPixel);fbq('init',TRACK.metaPixel);fbq('track','PageView');fbq('track','ViewContent',COURSE)}
 if(c.analytics&&TRACK.ga4&&!window.gtag){const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+TRACK.ga4;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',TRACK.ga4)}};
 {const c=readConsent(),ck=document.getElementById('ck');
 decorateCheckout(Boolean(c&&c.marketing));
