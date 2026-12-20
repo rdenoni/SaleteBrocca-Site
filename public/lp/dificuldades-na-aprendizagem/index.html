@@ -36,6 +36,7 @@ img{display:block;max-width:100%;height:auto}picture{display:contents}a{color:va
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:800;letter-spacing:.1em;color:var(--blue-s)}
 .h2{font-size:clamp(34px,3.8vw,56px);line-height:1.1;font-weight:900;margin-top:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:18px 36px;border-radius:999px;background:var(--cyan);color:var(--navy);font-size:16px;font-weight:800;letter-spacing:.04em;text-decoration:none;box-shadow:0 10px 30px rgba(24,207,213,.35);transition:transform var(--b) var(--spring),background var(--q),color var(--q),box-shadow var(--b) var(--out)}
+.btn{gap:14px}.btn::after{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
 .btn:hover{transform:translateY(-3px);background:var(--navy);color:#fff;box-shadow:0 18px 40px rgba(15,36,56,.25)}.btn:active{transform:scale(.97);transition-duration:var(--i0)}
 .btn.dark{background:var(--navy);color:#fff;box-shadow:0 10px 30px rgba(15,36,56,.25)}.btn.dark:hover{background:#fff;color:var(--navy)}
 .btn.light:hover{background:#fff;color:var(--navy)}
@@ -417,9 +418,9 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .js .inc li b svg path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset var(--g) var(--out);transition-delay:calc(.3s + var(--i)*.12s)}
 .js .inc li.in b svg path{stroke-dashoffset:0}
 .preco{flex:1 1 340px;background:var(--navy);color:#fff;padding:56px clamp(24px,4vw,48px);display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative}
-.tag{align-self:center;background:var(--lb);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--navy);margin-bottom:20px}
-.preco .m{font-size:16px;color:var(--om)}.preco .m strong{color:#fff}
-.preco .v{margin-top:6px;font-size:clamp(60px,7vw,76px);line-height:1.05;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tag{align-self:center;background:var(--cyan);border-radius:999px;padding:10px 26px;font-size:14px;font-weight:800;letter-spacing:.08em;color:var(--navy);margin-bottom:16px}
+.preco .m{margin-top:10px;font-size:17px;line-height:26px;color:#fff}.preco .m strong{color:var(--cyan)}
+.preco .v{font-size:clamp(68px,8vw,92px);line-height:1.05;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .preco .btn{margin-top:20px;width:100%}
 .preco .nota{margin-top:12px;font-size:16px;line-height:24px;color:var(--om)}
 .wa{display:inline-block;padding-block:10px;margin-top:28px;color:var(--blue-s);font-size:16px;line-height:24px;font-weight:700;text-decoration:none;text-wrap:balance}.wa svg{display:inline-block;vertical-align:-4px;margin-right:8px}.wa:hover{text-decoration:underline}
@@ -435,10 +436,9 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 <a class="wa" data-r style="--i:5;--d:8px" href="https://wa.me/554899734469?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20curso%20Dificuldades%20na%20Aprendizagem."><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>Dúvidas antes de comprar? Fale com a equipe</a>
 </div>
 <div class="preco on-dark">
-<p class="tag">ACESSO IMEDIATO</p>
-<p class="m">em até <strong>12x no cartão</strong> ou</p>
+<p class="tag">OFERTA ESPECIAL</p>
 <p class="v">R$&nbsp;598</p>
-<p class="m">à vista · <strong>menos de R$ 29 por aula</strong></p>
+<p class="m">em até 12x no cartão<br>ou à vista <strong>(menos de R$ 29 por aula)</strong></p>
 <a class="btn light" href="https://pay.kiwify.com.br/49R1AdE">QUERO COMEÇAR AGORA</a>
 <p class="nota">Parcelamento com acréscimo de 3,49% ao mês.</p>
 <div class="gar"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#18cfd5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><p><strong>Garantia de 7 dias.</strong><br>Não gostou? Devolvemos 100% do valor.</p></div>
@@ -599,7 +599,7 @@ footer{font-size:15px;padding-bottom:calc(28px + 84px)}
 .bar{display:flex;position:fixed;z-index:60;left:0;right:0;bottom:0;align-items:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -10px 30px rgba(15,36,56,.16);transform:translateY(110%);transition:transform var(--b) var(--out)}
 .bar.on{transform:none}
 .bar p{flex:none;font-size:13px;line-height:17px;color:var(--muted)}.bar p strong{font-size:18px;color:var(--navy)}
-.bar .btn{flex:1;width:auto;min-height:52px;padding:12px 10px;font-size:13px;letter-spacing:.02em;box-shadow:none}
+.bar .btn::after{display:none}.bar .btn{flex:1;width:auto;min-height:52px;padding:12px 10px;font-size:13px;letter-spacing:.02em;box-shadow:none}
 }
 </style>
 
@@ -633,7 +633,7 @@ const deps=[
 ['#18324c','Salete, você é uma profissional de excelência, admirável, cujo trabalho apresenta resultados concretos e comprovados. Era impressionante acompanhar a evolução dos pacientes...','ROSICLEIS PIOR VIOLA','Ex-diretora da APAE de Cocal do Sul','RV']];
 document.getElementById('bubbles').innerHTML=deps.map(([c,q,n,r,a],i)=>`<figure class="bub" style="--c:${c};--i:${i}" data-r><div class="b"><blockquote>“${q}”</blockquote><figcaption>${a.includes('/')?`<img class="av" src="${a}" alt="${n}" width="64" height="64" loading="lazy">`:`<span class="av" aria-hidden="true">${a}</span>`}<span><strong>${n}</strong>${r}</span></figcaption></div><div class="tail" aria-hidden="true"></div></figure>`).join('');
 
-const inc=[['21 videoaulas',' + apresentação e introdução · 4h30 de vídeo'],['11 materiais em PDF',', com fichas de registro'],['Quizzes interativos',' para fixar o conteúdo'],['Certificado',' de conclusão'],['2 anos de acesso',' para rever quando quiser']];
+const inc=[['21 videoaulas',' · 4h30 de vídeo'],['11 materiais em PDF',' · Guias, fichas, mapas e materiais de apoio'],['Quizzes interativos',' · Para fixar o conteúdo'],['Certificado',' de conclusão'],['2 anos de acesso',' para rever quando quiser']];
 document.getElementById('inc').innerHTML=inc.map(([b,t],i)=>`<li data-r style="--i:${i};--d:8px"><b><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f2438" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></b><span><strong>${b}</strong>${t}</span></li>`).join('');
 
 const qs=[['Para quem é o curso?','Para pais, professores, pedagogos, psicopedagogos, fonoaudiólogos e outros profissionais que acompanham crianças em idade escolar.'],
