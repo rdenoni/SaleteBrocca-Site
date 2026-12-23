@@ -7,6 +7,7 @@ import cms from "@/app/admin/(panel)/cms.module.css";
 type CopyState = "idle" | "ok" | "error";
 
 const ICON = { idle: Copy, ok: Check, error: TriangleAlert };
+const RESULT = { idle: "", ok: "Copiado", error: "Não copiou: selecione o texto" };
 
 export function CopyButton({ text, label, about }: { text: string; label: string; about: string }) {
   const [state, setState] = useState<CopyState>("idle");
@@ -22,9 +23,15 @@ export function CopyButton({ text, label, about }: { text: string; label: string
   }
 
   return (
-    <button type="button" className={cms.miniBtn} onClick={copy} onBlur={() => setState("idle")} aria-label={`${label}: ${about}`}>
-      <Icon size={14} aria-hidden="true" />
-      <span role="status">{state === "ok" ? "Copiado" : state === "error" ? "Não copiou: selecione o texto" : label}</span>
-    </button>
+    <>
+      <button type="button" className={cms.miniBtn} onClick={copy} onBlur={() => setState("idle")} aria-label={`${label}: ${about}`}>
+        <Icon size={14} aria-hidden="true" />
+        <span>{RESULT[state] || label}</span>
+      </button>
+      {/* Fora do botão: dentro dele o leitor de tela só lê o aria-label. */}
+      <span role="status" className="visually-hidden">
+        {RESULT[state]}
+      </span>
+    </>
   );
 }

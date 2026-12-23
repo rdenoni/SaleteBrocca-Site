@@ -4,6 +4,7 @@ import {
   arrangeItems,
   DASHBOARD_SECTIONS,
   filterItems,
+  isResolved,
   parseCatalogFilters,
   parseSyncPayload,
   sectionItems,
@@ -105,6 +106,9 @@ test.describe("regras do /dashboard", () => {
   test("pendências reúnem o que está em aberto em qualquer seção; o resumo conta o que sumiu", () => {
     const open = DEMO_ITEMS.map((item) => (item.key === "painel:demo-4" ? { ...item, status: "pendente" as const } : item));
     expect(sectionItems(open, "pendencias").map((item) => item.key)).toEqual(["painel:demo-1", "painel:demo-4"]);
+    const done = open.map((item) => (item.status === "pendente" ? { ...item, missing: true } : item));
+    expect(sectionItems(done, "pendencias")).toEqual([]);
+    expect(done.filter(isResolved).map((item) => item.key)).toEqual(["painel:demo-1"]);
     const drive = summarizeSources(DEMO_ITEMS).find((source) => source.id === "drive");
     expect(drive).toMatchObject({ total: 1, missing: 1, checkedAt: null });
   });
@@ -148,6 +152,7 @@ test.describe("telas do /dashboard (demonstração)", () => {
     const copy = page.getByRole("button", { name: "Copiar caminho: Exemplo: plano de ação" });
     await copy.click();
     await expect(copy).toContainText("Copiado");
+    await expect(page.getByRole("status").filter({ hasText: "Copiado" })).toHaveCount(1);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("D:\\exemplo\\plano-de-acao.pdf");
 
     await page.evaluate(() => {

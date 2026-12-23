@@ -1,7 +1,7 @@
 import "server-only";
 import { adminDatabaseReady } from "@/lib/admin/certificates";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { DashboardItem, SyncPayload } from "./catalog";
+import { isResolved, type DashboardItem, type SyncPayload } from "./catalog";
 import { DEMO_ITEMS } from "./demo";
 
 const THUMBS_BUCKET = "dashboard-thumbs";
@@ -31,7 +31,7 @@ export async function loadCatalog(mode: "live" | "demo"): Promise<CatalogResult>
       console.error("dashboard: leitura do catálogo falhou", error.message);
       return { items: [], error: readError };
     }
-    items.push(...data);
+    items.push(...data.filter((item) => !isResolved(item)));
     if (data.length < READ_PAGE) return { items, error: null };
   }
 }

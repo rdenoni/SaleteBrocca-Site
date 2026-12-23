@@ -69,6 +69,8 @@
 }
 
 .item {
+  /* Prende os avisos .visually-hidden (absolutos) dentro do cartão. */
+  position: relative;
   min-width: 0;
   display: flex;
   flex-direction: column;

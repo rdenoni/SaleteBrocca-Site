@@ -192,10 +192,13 @@ export function arrangeItems(items: readonly DashboardItem[]): DashboardItem[] {
   return kinds.sort((a, b) => onlyHistory(a) - onlyHistory(b)).flat();
 }
 
+/** Pendência que saiu da lista de origem foi resolvida: não é um arquivo perdido. */
+export const isResolved = (item: DashboardItem) => item.missing && item.section === "pendencias";
+
 /** Pendências = tudo que está em aberto, em qualquer seção. */
 export function sectionItems(items: readonly DashboardItem[], section: DashboardSectionId): DashboardItem[] {
   return section === "pendencias"
-    ? items.filter((item) => item.section === "pendencias" || item.status === "pendente")
+    ? items.filter((item) => !item.missing && (item.section === "pendencias" || item.status === "pendente"))
     : items.filter((item) => item.section === section);
 }
 
