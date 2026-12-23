@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { safeAdminNext } from "@/lib/admin/admin-paths";
 import { isCurrentUserAdmin } from "@/lib/admin/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { AdminLoginClient } from "./LoginClient";
@@ -11,10 +12,7 @@ export default async function AdminLoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const params = await searchParams;
-  const nextPath =
-    params.next && params.next.startsWith("/admin") && !params.next.startsWith("/admin/login")
-      ? params.next
-      : "/admin";
+  const nextPath = safeAdminNext(params.next);
 
   const supabaseReady = isSupabaseConfigured();
   if (supabaseReady && (await isCurrentUserAdmin())) {

@@ -2,6 +2,8 @@
    Serão trocados pelos tipos gerados (`supabase gen types typescript`) quando o projeto Supabase existir.
    `type` (não `interface`): o supabase-js exige tipos com assinatura de índice implícita. */
 
+import type { DashboardItem } from "@/lib/dashboard/catalog";
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type EnrollmentStatus = "active" | "refunded" | "chargeback" | "canceled";
@@ -25,6 +27,12 @@ export type CalcomSource = "calcom_api" | "calcom_webhook" | "manual";
 export type Database = {
   public: {
     Tables: {
+      dashboard_items: {
+        Row: DashboardItem;
+        Insert: DashboardItem;
+        Update: Partial<DashboardItem>;
+        Relationships: [];
+      };
       enrollments: {
         Row: {
           id: string;

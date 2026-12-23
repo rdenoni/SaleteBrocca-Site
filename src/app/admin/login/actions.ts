@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeAdminNext } from "@/lib/admin/admin-paths";
 import { checkRateLimit, extractClientIp, isIpBlocked } from "@/lib/security/rate-limit";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -16,8 +17,7 @@ const GENERIC_AUTH_ERROR = "E-mail ou senha inválidos.";
 export async function adminLoginAction(_prev: AdminLoginState, formData: FormData): Promise<AdminLoginState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const nextRaw = String(formData.get("next") ?? "/admin").trim();
-  const nextPath = nextRaw.startsWith("/admin") && !nextRaw.startsWith("/admin/login") ? nextRaw : "/admin";
+  const nextPath = safeAdminNext(formData.get("next"));
 
   if (!email || !password) {
     return { status: "error", message: "Informe e-mail e senha para entrar." };

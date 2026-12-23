@@ -432,6 +432,12 @@
     display: none;
   }
 
+  /* No celular só cabe o nome da página atual; a raiz continua no menu. */
+  .crumbRoot,
+  .crumbSep {
+    display: none;
+  }
+
   .contentWrap {
     padding: 20px 16px 44px;
   }

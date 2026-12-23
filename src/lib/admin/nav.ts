@@ -17,21 +17,47 @@ export type AdminNavIcon =
   | "key-round"
   | "receipt"
   | "shopping-bag"
-  | "calendar";
+  | "calendar"
+  | "library"
+  | "list-checks"
+  | "book-open"
+  | "globe"
+  | "map"
+  | "megaphone"
+  | "badge-check"
+  | "pen-line"
+  | "graduation-cap"
+  | "history";
 
-export interface AdminNavItem {
+export interface ShellNavItem {
   id: string;
   label: string;
   href: string;
   icon: AdminNavIcon;
-  stage: number;
-  ready: boolean;
   description: string;
 }
 
-export interface AdminNavGroup {
+export interface ShellNavGroup {
   id: string;
   label: string;
+  items: readonly ShellNavItem[];
+}
+
+/** O que muda no AdminShell entre o /admin e o /dashboard. */
+export interface ShellArea {
+  href: string;
+  crumb: string;
+  pill: string;
+  navLabel: string;
+  groups: readonly ShellNavGroup[];
+}
+
+export interface AdminNavItem extends ShellNavItem {
+  stage: number;
+  ready: boolean;
+}
+
+export interface AdminNavGroup extends ShellNavGroup {
   items: readonly AdminNavItem[];
 }
 
@@ -48,6 +74,15 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         stage: 0,
         ready: true,
         description: "Resumo executivo, saúde das integrações e trilha de auditoria.",
+      },
+      {
+        id: "biblioteca-do-projeto",
+        label: "Biblioteca do projeto",
+        href: "/dashboard",
+        icon: "library",
+        stage: 11,
+        ready: true,
+        description: "Manuais, design system, planejamento, campanhas, peças aprovadas e decisões num só lugar.",
       },
     ],
   },
@@ -261,3 +296,11 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
 ];
 
 export const ALL_ADMIN_NAV_ITEMS: readonly AdminNavItem[] = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
+
+export const ADMIN_AREA: ShellArea = {
+  href: "/admin",
+  crumb: "Admin",
+  pill: "ADM",
+  navLabel: "Navegação do painel administrativo",
+  groups: ADMIN_NAV_GROUPS,
+};

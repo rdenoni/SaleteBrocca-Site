@@ -112,6 +112,15 @@ export const MANAGED_INTEGRATION_KEYS = [
     placeholder: "Segredo HMAC (X-Cal-Signature-256)",
     help: "Cal.com → Settings → Developer → Webhooks. Endpoint: /api/calcom/webhook",
   },
+  {
+    key: "DASHBOARD_SYNC_TOKEN",
+    group: "Biblioteca do projeto (/dashboard)",
+    label: "Token de sincronização do computador",
+    secret: true,
+    generatable: false,
+    placeholder: "Cole o token criado no computador",
+    help: "Criado pelo CONFIGURAR DASHBOARD ONLINE.bat, que já o deixa copiado. Só atualiza o catálogo do /dashboard.",
+  },
 ] as const;
 
 export type ManagedIntegrationKey = (typeof MANAGED_INTEGRATION_KEYS)[number]["key"];
