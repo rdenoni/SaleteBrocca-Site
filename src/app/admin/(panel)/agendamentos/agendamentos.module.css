@@ -1,0 +1,170 @@
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demandCard {
+  border-radius: 14px;
+  border: 1px solid rgba(15, 36, 56, 0.09);
+  background: #f8fafc;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.demandCardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.demandInfo {
+  min-width: 0;
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dateTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 12.5px/18px var(--font-sans);
+  color: var(--blue-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.contactMeta {
+  margin: 0;
+  font: 400 13.5px/20px var(--font-sans);
+  color: rgba(15, 36, 56, 0.78);
+  word-break: break-word;
+}
+
+.pillWarn {
+  background: #fff4db;
+  color: #8a5300;
+}
+
+.pillDanger {
+  background: #fdecec;
+  color: #8f1d1d;
+}
+
+.pillDone {
+  background: #e6f9f3;
+  color: #0b5d40;
+}
+
+.pillUrgent {
+  background: #ffe5e5;
+  color: #9e1c1c;
+}
+
+.drawer {
+  border-top: 1px solid rgba(15, 36, 56, 0.08);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.subPanel {
+  border-radius: 12px;
+  border: 1px solid rgba(15, 36, 56, 0.08);
+  background: var(--white);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subPanelTitle {
+  margin: 0;
+  font: 800 14px/19px var(--font-sans);
+  color: var(--navy);
+}
+
+.responsesList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.responseItem {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f5f8fa;
+  font: 400 13px/18px var(--font-sans);
+  color: var(--navy);
+  word-break: break-word;
+}
+
+.responseKey {
+  display: block;
+  font: 700 11px/15px var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--blue-strong);
+  margin-bottom: 2px;
+}
+
+.remoteBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 36, 56, 0.08);
+}
+
+.remoteRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.guideList {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font: 400 13.5px/21px var(--font-sans);
+  color: rgba(15, 36, 56, 0.82);
+}
+
+@media (max-width: 960px) {
+  .drawerGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .demandCard {
+    padding: 16px;
+  }
+}

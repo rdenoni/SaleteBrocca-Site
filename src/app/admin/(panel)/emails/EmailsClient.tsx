@@ -7,6 +7,7 @@ import { archiveAdminEmailAction, sendAdminEmailReplyAction } from "./actions";
 import styles from "../cms.module.css";
 
 const INITIAL_STATE: AdminActionState = { status: "idle", message: "" };
+const PREVIEW_LIMIT = 480;
 
 export interface AdminEmailRow {
   id: string;
@@ -32,6 +33,7 @@ export function EmailsClient({
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<AdminEmailRow | null>(emails[0] ?? null);
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [state, action, pending] = useActionState(sendAdminEmailReplyAction, INITIAL_STATE);
 
   const filtered = useMemo(() => {
@@ -115,7 +117,32 @@ export function EmailsClient({
                     </form>
                   </div>
                 </div>
-                <p className={styles.itemDesc}>{email.bodyText}</p>
+                {(() => {
+                  const isLong = email.bodyText.length > PREVIEW_LIMIT;
+                  const isExpanded = Boolean(expandedIds[email.id]);
+                  const displayedBody =
+                    isLong && !isExpanded ? `${email.bodyText.slice(0, PREVIEW_LIMIT).trimEnd()}…` : email.bodyText;
+                  return (
+                    <>
+                      <p className={styles.itemDesc} style={{ whiteSpace: "pre-line" }}>
+                        {displayedBody}
+                      </p>
+                      {isLong ? (
+                        <div>
+                          <button
+                            type="button"
+                            className={styles.miniBtn}
+                            onClick={() =>
+                              setExpandedIds((prev) => ({ ...prev, [email.id]: !prev[email.id] }))
+                            }
+                          >
+                            {isExpanded ? "Recolher mensagem" : "Ver mensagem completa"}
+                          </button>
+                        </div>
+                      ) : null}
+                    </>
+                  );
+                })()}
               </article>
             ))}
           </div>

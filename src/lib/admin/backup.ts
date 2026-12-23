@@ -25,6 +25,8 @@ const BACKUP_TABLES = [
   "lesson_progress",
   "lesson_notes",
   "lesson_videos",
+  "calcom_bookings",
+  "calcom_webhook_events",
   "admin_emails",
   "admin_audit_logs",
 ] as const satisfies readonly (keyof Database["public"]["Tables"])[];

@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  Calendar,
   CheckCircle2,
   Clock,
   Database,
@@ -87,6 +88,10 @@ export default async function AdminDashboardPage() {
           <Link href="/admin/usuarios" className={styles.quickBtn}>
             <Users size={15} aria-hidden="true" />
             <span>Usuários</span>
+          </Link>
+          <Link href="/admin/agendamentos" className={styles.quickBtn}>
+            <Calendar size={15} aria-hidden="true" />
+            <span>Agenda Cal.com</span>
           </Link>
           <Link href="/admin/financeiro" className={styles.quickBtn}>
             <Wallet size={15} aria-hidden="true" />

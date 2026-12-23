@@ -20,6 +20,15 @@ Numeração R-NNNN sequencial, somando 1 ao maior número já existente.
 
 ## Entradas
 
+### R-0016 · 2026-12-23 00:08 · Gemini
+- Branch: gemini/calcom-admin · Commit: pendente
+- Versão: 0.1.0 · Entrada anterior: R-0015
+- Tarefa: configurar o painel administrativo para visualizar e administrar agendamentos e demandas do Cal.com.
+- Arquivos alterados: supabase/migrations/20261223000000_calcom_demands.sql, .env.example, src/types/database.ts, src/lib/admin/{auth.ts,backup.ts,nav.ts,secrets.ts}, src/lib/calcom/{client.ts,normalize.ts,sync.ts}, src/app/api/calcom/webhook/route.ts, src/components/admin/AdminShell.tsx, src/app/admin/(panel)/{page.tsx,cms.module.css}, src/app/admin/(panel)/emails/EmailsClient.tsx, src/app/admin/(panel)/integracoes/{actions.ts,IntegracoesClient.tsx}, src/app/admin/(panel)/atendimento/AtendimentoClient.tsx, src/app/admin/(panel)/agendamentos/{page.tsx,actions.ts,AgendamentosClient.tsx,agendamentos.module.css}, tests/admin.spec.ts, docs/11-REGISTRO-AGENTES.md
+- O que mudou e por quê: (1) criada migration `calcom_demands` (aplicada no Supabase `dhshqcrcusuuiqlvikha`) com `public.calcom_bookings` e `public.calcom_webhook_events` protegidas por RLS (`private.is_admin`) e incluídas no backup AES-256-GCM; (2) adicionadas `CALCOM_API_KEY` e `CALCOM_WEBHOOK_SECRET` em `/admin/integracoes` e no diagnóstico de saúde de `/admin`; (3) criado cliente Cal.com API v2 (`src/lib/calcom/client.ts` e `normalize.ts`), sincronização (`sync.ts`) e endpoint `POST /api/calcom/webhook` com verificação HMAC `X-Cal-Signature-256`, vínculo automático ao CRM (`/admin/crm`) e alerta em `/admin/emails`; (4) criado módulo `/admin/agendamentos` na barra lateral e atalho em `/admin` e `/admin/atendimento` para listar, filtrar, criar demandas manuais, triar (status interno, prioridade, responsável, notas), confirmar, recusar, remarcar e cancelar agendamentos diretamente no Cal.com, abrir sala de vídeo/WhatsApp, publicar tipo de evento em `/atendimento` e inspecionar logs de webhooks; (5) corrigido overflow horizontal em `/admin/emails` (`overflow-wrap: anywhere` em `cms.module.css` e preview expansível em `EmailsClient.tsx`).
+- Validação: typecheck ok · build ok (85/85) · testes Playwright `tests/admin.spec.ts` (48/48 em 1440/768/375) ok · prints 1440/768/375 sim
+- Pendências / cuidados para o próximo agente: cadastrar `CALCOM_API_KEY` e `CALCOM_WEBHOOK_SECRET` em `/admin/integracoes` (ou nas variáveis da Netlify) e apontar o webhook no Cal.com para `https://saletebrocca.com/api/calcom/webhook`.
+
 ### R-0015 · 2026-11-26 17:17 · Gemini
 - Branch: gemini/admin-panel · Commit: pendente
 - Versão: 0.1.0 · Entrada anterior: R-0014

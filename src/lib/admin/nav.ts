@@ -16,7 +16,8 @@ export type AdminNavIcon =
   | "mail"
   | "key-round"
   | "receipt"
-  | "shopping-bag";
+  | "shopping-bag"
+  | "calendar";
 
 export interface AdminNavItem {
   id: string;
@@ -167,6 +168,15 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         stage: 5,
         ready: true,
         description: "Leads, taxa de conversão, busca por nome, e-mail, WhatsApp e tags.",
+      },
+      {
+        id: "agendamentos",
+        label: "Agenda (Cal.com)",
+        href: "/admin/agendamentos",
+        icon: "calendar",
+        stage: 5,
+        ready: true,
+        description: "Visualizar, sincronizar, remarcar, cancelar e triar demandas do Cal.com.",
       },
       {
         id: "suporte",

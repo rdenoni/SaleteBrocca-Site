@@ -154,6 +154,8 @@ export async function getAdminDashboardSnapshot(session: AdminSession): Promise<
   const muxApiOk = Boolean(runtime.MUX_TOKEN_ID && runtime.MUX_TOKEN_SECRET);
   const backupKeyOk = Boolean(runtime.BACKUP_ENCRYPTION_KEY && runtime.BACKUP_ENCRYPTION_KEY.length >= 16);
   const resendOk = Boolean(runtime.RESEND_API_KEY);
+  const calcomApiOk = Boolean(runtime.CALCOM_API_KEY);
+  const calcomWebhookOk = Boolean(runtime.CALCOM_WEBHOOK_SECRET);
 
   const integrations: IntegrationStatus[] = [
     {
@@ -206,6 +208,18 @@ export async function getAdminDashboardSnapshot(session: AdminSession): Promise<
       label: "E-mail ADM (Resend)",
       configured: resendOk,
       detail: resendOk ? "RESEND_API_KEY configurada" : "Previsto na Etapa 10",
+    },
+    {
+      id: "calcom",
+      label: "Agenda (Cal.com)",
+      configured: calcomApiOk || calcomWebhookOk,
+      detail: calcomApiOk
+        ? calcomWebhookOk
+          ? "API Key v2 + Webhook Secret ativos"
+          : "API Key v2 ativa (Webhook Secret opcional em /admin/integracoes)"
+        : calcomWebhookOk
+          ? "Webhook Secret ativo (configure CALCOM_API_KEY para ações remotas)"
+          : "Pendente: configure CALCOM_API_KEY em /admin/integracoes",
     },
   ];
 

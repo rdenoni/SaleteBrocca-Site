@@ -1,4 +1,10 @@
 import { expect, test } from "@playwright/test";
+import {
+  normalizeCalApiBooking,
+  normalizeCalWebhookPayload,
+  normalizePhoneForWhatsApp,
+  parseBrasiliaDateTimeToUtcIso,
+} from "@/lib/calcom/normalize";
 
 test.describe("painel administrativo (Etapas 0 a 4)", () => {
   test("Etapa 0: /admin renderiza dashboard sem NAV/Footer públicos, com noindex e sidebar responsiva", async ({ page }) => {
@@ -188,8 +194,76 @@ test.describe("painel administrativo (Etapas 0 a 4)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Variáveis & Chaves de Integração" })).toBeVisible();
     await expect(page.getByLabel("Hotmart Webhook Token (HOTTOK)")).toBeVisible();
     await expect(page.getByLabel("Chave de Criptografia AES-256-GCM")).toBeVisible();
+    await expect(page.getByLabel("Cal.com API Key (v2)")).toBeVisible();
+    await expect(page.getByLabel("Cal.com Webhook Secret")).toBeVisible();
     await expect(page.getByRole("button", { name: "Gerar chave" }).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  test("Agenda Cal.com: /admin/agendamentos renderiza KPIs, filtros, abas e demanda manual sem overflow", async ({
+    page,
+  }) => {
+    await page.goto("/admin/agendamentos");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1, name: /Agenda & Demandas \(Cal\.com\)/i })).toBeVisible();
+    await expect(page.getByText("Total registrado", { exact: true })).toBeVisible();
+    await expect(page.getByText("Próximos horários", { exact: true })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: /Buscar agendamento/i })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: /Filtrar triagem/i }).or(page.getByLabel("Filtrar status interno"))).toBeVisible();
+
+    await page.getByRole("button", { name: "Nova demanda manual" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: /Registrar demanda manual/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Salvar demanda" })).toBeVisible();
+
+    await page.getByRole("tab", { name: /Tipos de Evento/i }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Tipos de Evento no Cal.com" })).toBeVisible();
+
+    await page.getByRole("tab", { name: /Logs de Webhooks/i }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Logs de Webhooks Recebidos" })).toBeVisible();
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    const width = page.viewportSize()?.width ?? 1440;
+    if (width === 1440 || width === 768 || width === 375) {
+      await page.screenshot({ path: `tests/screenshots/current/admin-agendamentos-${width}.png`, fullPage: true });
+    }
+  });
+
+  test("Agenda Cal.com: normalizadores tratam API v2, webhook, horário de Brasília e WhatsApp", () => {
+    const apiBooking = normalizeCalApiBooking({
+      id: 101,
+      uid: "bkg_test_101",
+      title: "Avaliação Diagnóstica",
+      start: "2026-12-28T17:00:00Z",
+      end: "2026-12-28T17:50:00Z",
+      status: "upcoming",
+      meetingUrl: "https://app.cal.com/video/bkg_test_101",
+      attendees: [{ name: "Ana Paula", email: "ANA@example.com", timeZone: "America/Sao_Paulo" }],
+      bookingFieldsResponses: { whatsapp: "(48) 99999-1234", motivo: "Dificuldade na leitura" },
+    });
+    expect(apiBooking).not.toBeNull();
+    expect(apiBooking?.calStatus).toBe("accepted");
+    expect(apiBooking?.attendeeEmail).toBe("ana@example.com");
+    expect(apiBooking?.attendeePhone).toBe("(48) 99999-1234");
+    expect(apiBooking?.durationMinutes).toBe(50);
+
+    const webhookCancelled = normalizeCalWebhookPayload({
+      triggerEvent: "BOOKING_CANCELLED",
+      payload: {
+        uid: "bkg_test_101",
+        bookingId: 101,
+        title: "Avaliação Diagnóstica",
+        startTime: "2026-12-28T17:00:00Z",
+        endTime: "2026-12-28T17:50:00Z",
+        cancellationReason: "Imprevisto familiar",
+        attendees: [{ name: "Ana Paula", email: "ana@example.com" }],
+      },
+    });
+    expect(webhookCancelled.booking?.calStatus).toBe("cancelled");
+    expect(webhookCancelled.booking?.cancellationReason).toBe("Imprevisto familiar");
+
+    expect(parseBrasiliaDateTimeToUtcIso("2026-12-28T14:00")).toBe("2026-12-28T17:00:00.000Z");
+    expect(normalizePhoneForWhatsApp("(48) 99999-1234")).toBe("https://wa.me/5548999991234");
   });
 
   test("Centro de Custos: /admin/custos exibe assinaturas ativas, KPIs e formulário sem overflow", async ({ page }) => {

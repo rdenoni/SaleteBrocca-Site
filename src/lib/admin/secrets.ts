@@ -94,6 +94,24 @@ export const MANAGED_INTEGRATION_KEYS = [
     placeholder: "whsec_...",
     help: "Signing secret do webhook email.received no Resend, apontado para /api/admin/emails/inbound.",
   },
+  {
+    key: "CALCOM_API_KEY",
+    group: "Agenda (Cal.com)",
+    label: "Cal.com API Key (v2)",
+    secret: true,
+    generatable: false,
+    placeholder: "cal_live_...",
+    help: "Cal.com → Settings → Developer → API Keys. Usada para listar, confirmar, recusar, remarcar e cancelar agendamentos.",
+  },
+  {
+    key: "CALCOM_WEBHOOK_SECRET",
+    group: "Agenda (Cal.com)",
+    label: "Cal.com Webhook Secret",
+    secret: true,
+    generatable: true,
+    placeholder: "Segredo HMAC (X-Cal-Signature-256)",
+    help: "Cal.com → Settings → Developer → Webhooks. Endpoint: /api/calcom/webhook",
+  },
 ] as const;
 
 export type ManagedIntegrationKey = (typeof MANAGED_INTEGRATION_KEYS)[number]["key"];

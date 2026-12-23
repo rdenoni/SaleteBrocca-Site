@@ -1,6 +1,7 @@
 "use client";
 
-import { Save } from "lucide-react";
+import { Calendar, Save } from "lucide-react";
+import Link from "next/link";
 import { useActionState } from "react";
 import type { AdminActionState } from "@/app/admin/(panel)/hero/actions";
 import { AGENDA_HOSTS } from "@/lib/atendimento/parse";
@@ -20,11 +21,19 @@ export function AtendimentoClient({ agendaUrl, professionals }: AtendimentoClien
   return (
     <div className={styles.stack}>
       <header className={styles.headerCard}>
-        <h1 className={styles.title}>Atendimento</h1>
-        <p className={styles.subtitle}>
-          Agenda de horários e profissionais habilitados da página pública /atendimento. A lista de espera chega no CRM
-          com a tag &quot;lista-de-espera&quot;.
-        </p>
+        <div className={styles.panelHead}>
+          <div>
+            <h1 className={styles.title}>Atendimento</h1>
+            <p className={styles.subtitle}>
+              Agenda de horários e profissionais habilitados da página pública /atendimento. A lista de espera chega no CRM
+              com a tag &quot;lista-de-espera&quot;.
+            </p>
+          </div>
+          <Link href="/admin/agendamentos" className={styles.secondaryBtn}>
+            <Calendar size={15} aria-hidden="true" />
+            <span>Administrar demandas Cal.com</span>
+          </Link>
+        </div>
       </header>
 
       <section className={styles.panel} aria-labelledby="atendimento-config">

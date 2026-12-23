@@ -78,6 +78,7 @@ export async function saveIntegrationVarAction(
   revalidatePath("/admin/backup");
   revalidatePath("/admin/marketing");
   revalidatePath("/admin/emails");
+  revalidatePath("/admin/agendamentos");
 
   return {
     status: "ok",

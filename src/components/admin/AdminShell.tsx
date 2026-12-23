@@ -3,6 +3,7 @@
 import {
   Activity,
   BarChart3,
+  Calendar,
   ChevronRight,
   ExternalLink,
   FileText,
@@ -53,6 +54,7 @@ const ICONS: Record<AdminNavIcon, typeof LayoutDashboard> = {
   "key-round": KeyRound,
   receipt: Receipt,
   "shopping-bag": ShoppingBag,
+  calendar: Calendar,
 };
 
 interface AdminShellProps {

@@ -84,8 +84,8 @@ export function IntegracoesClient({ fields }: { fields: readonly IntegrationFiel
         <h1 className={styles.title}>Variáveis & Chaves de Integração</h1>
         <p className={styles.subtitle}>
           Configure ou edite diretamente pelo painel as chaves pendentes de Hotmart, Mux, Backup AES-256-GCM, GitHub
-          privado, Meta Pixel/CAPI e Resend. Segredos são gravados criptografados com AES-256-GCM no banco e nunca
-          retornam em texto aberto ao navegador.
+          privado, Resend e Cal.com. Segredos são gravados criptografados com AES-256-GCM no banco e nunca retornam em
+          texto aberto ao navegador.
         </p>
         <div className={styles.badgeRow}>
           <span className={`${styles.pill} ${configuredCount > 0 ? styles.pillActive : ""}`}>
