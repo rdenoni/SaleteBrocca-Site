@@ -2,20 +2,30 @@
 
 import {
   Activity,
+  BadgeCheck,
   BarChart3,
+  BookOpen,
   Calendar,
   ChevronRight,
   ExternalLink,
   FileText,
+  Globe,
+  GraduationCap,
   HardDrive,
+  History,
   Image as ImageIcon,
   KeyRound,
   LayoutDashboard,
+  Library,
   LifeBuoy,
   Link2,
+  ListChecks,
   LogOut,
   Mail,
+  Map as MapIcon,
+  Megaphone,
   Menu,
+  PenLine,
   Receipt,
   Search,
   ShieldCheck,
@@ -32,7 +42,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { adminLogoutAction } from "@/app/admin/login/actions";
-import { ADMIN_NAV_GROUPS, ALL_ADMIN_NAV_ITEMS, type AdminNavIcon } from "@/lib/admin/nav";
+import { ADMIN_AREA, type AdminNavIcon, type ShellArea } from "@/lib/admin/nav";
 import styles from "./AdminShell.module.css";
 
 const ICONS: Record<AdminNavIcon, typeof LayoutDashboard> = {
@@ -55,12 +65,23 @@ const ICONS: Record<AdminNavIcon, typeof LayoutDashboard> = {
   receipt: Receipt,
   "shopping-bag": ShoppingBag,
   calendar: Calendar,
+  library: Library,
+  "list-checks": ListChecks,
+  "book-open": BookOpen,
+  globe: Globe,
+  map: MapIcon,
+  megaphone: Megaphone,
+  "badge-check": BadgeCheck,
+  "pen-line": PenLine,
+  "graduation-cap": GraduationCap,
+  history: History,
 };
 
 interface AdminShellProps {
   adminName: string;
   adminEmail: string;
   mode: "live" | "demo";
+  area?: ShellArea;
   children: ReactNode;
 }
 
@@ -71,29 +92,30 @@ function getInitials(name: string, email: string): string {
   return source.slice(0, 2).toUpperCase();
 }
 
-export function AdminShell({ adminName, adminEmail, mode, children }: AdminShellProps) {
-  const pathname = usePathname() ?? "/admin";
+export function AdminShell({ adminName, adminEmail, mode, area = ADMIN_AREA, children }: AdminShellProps) {
+  const pathname = usePathname() ?? area.href;
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [navSearch, setNavSearch] = useState("");
 
   const currentItem = useMemo(() => {
+    const items = area.groups.flatMap((group) => group.items);
     return (
-      ALL_ADMIN_NAV_ITEMS.find((item) =>
-        item.href === "/admin" ? pathname === "/admin" : pathname === item.href || pathname.startsWith(`${item.href}/`),
-      ) ?? ALL_ADMIN_NAV_ITEMS[0]
+      items.find((item) =>
+        item.href === area.href ? pathname === area.href : pathname === item.href || pathname.startsWith(`${item.href}/`),
+      ) ?? items[0]
     );
-  }, [pathname]);
+  }, [area, pathname]);
 
   const filteredGroups = useMemo(() => {
     const q = navSearch.trim().toLowerCase();
-    if (!q) return ADMIN_NAV_GROUPS;
-    return ADMIN_NAV_GROUPS.map((group) => ({
+    if (!q) return area.groups;
+    return area.groups.map((group) => ({
       ...group,
       items: group.items.filter(
         (item) => item.label.toLowerCase().includes(q) || item.description.toLowerCase().includes(q),
       ),
     })).filter((group) => group.items.length > 0);
-  }, [navSearch]);
+  }, [area, navSearch]);
 
   const initials = getInitials(adminName, adminEmail);
 
@@ -110,10 +132,10 @@ export function AdminShell({ adminName, adminEmail, mode, children }: AdminShell
       <aside
         id="admin-sidebar-nav"
         className={`${styles.sidebar} ${mobileNavOpen ? styles.sidebarOpen : ""}`}
-        aria-label="Navegação do painel administrativo"
+        aria-label={area.navLabel}
       >
         <div className={styles.sidebarBrand}>
-          <Link href="/admin" className={styles.brandLink} onClick={() => setMobileNavOpen(false)}>
+          <Link href={area.href} className={styles.brandLink} onClick={() => setMobileNavOpen(false)}>
             <Image
               src="/brand/logo/logo-lateral-branco.png"
               alt="Salete Brocca"
@@ -122,7 +144,7 @@ export function AdminShell({ adminName, adminEmail, mode, children }: AdminShell
               className={styles.brandLogo}
               priority
             />
-            <span className={styles.adminPill}>ADM</span>
+            <span className={styles.adminPill}>{area.pill}</span>
           </Link>
           <button
             type="button"
@@ -154,8 +176,8 @@ export function AdminShell({ adminName, adminEmail, mode, children }: AdminShell
                 {group.items.map((item) => {
                   const Icon = ICONS[item.icon];
                   const isActive =
-                    item.href === "/admin"
-                      ? pathname === "/admin"
+                    item.href === area.href
+                      ? pathname === area.href
                       : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                   return (
@@ -219,10 +241,10 @@ export function AdminShell({ adminName, adminEmail, mode, children }: AdminShell
             </button>
 
             <div className={styles.breadcrumb} aria-label="Localização atual">
-              <Link href="/admin" className={styles.crumbRoot}>
-                Admin
+              <Link href={area.href} className={styles.crumbRoot}>
+                {area.crumb}
               </Link>
-              {currentItem.href !== "/admin" ? (
+              {currentItem.href !== area.href ? (
                 <>
                   <ChevronRight size={14} aria-hidden="true" className={styles.crumbSep} />
                   <span className={styles.crumbCurrent}>{currentItem.label}</span>

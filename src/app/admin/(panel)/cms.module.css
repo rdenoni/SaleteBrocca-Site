@@ -439,6 +439,7 @@
 }
 
 .filterSelect {
+  max-width: 100%;
   min-height: 44px;
   padding: 10px 14px;
   border-radius: 10px;

@@ -20,6 +20,15 @@ Numeração R-NNNN sequencial, somando 1 ao maior número já existente.
 
 ## Entradas
 
+### R-0018 · 2026-12-23 19:50 · Claude
+- Branch: feat/dashboard · Commit: pendente
+- Versão: 0.1.0 · Entrada anterior: R-0017
+- Tarefa: criar a biblioteca do projeto em `/dashboard` (manuais, marca, planejamento, campanhas, arquivos aprovados e site), restrita a administradores.
+- Arquivos alterados: src/app/dashboard/{layout.tsx,page.tsx,[secao]/page.tsx}, src/app/api/dashboard/sync/route.ts, src/components/dashboard/*, src/lib/dashboard/{catalog,demo,nav,store}.ts, src/lib/admin/{admin-paths,nav,secrets}.ts, src/components/admin/{AdminShell.tsx,AdminShell.module.css}, src/app/admin/login/{page.tsx,actions.ts}, src/app/admin/(panel)/cms.module.css, src/components/layout/PublicChrome.tsx, src/lib/supabase/proxy.ts, src/{proxy.ts,app/robots.ts,types/database.ts}, supabase/migrations/20261223120000_dashboard_catalogo.sql, tests/dashboard.spec.ts, docs/11-REGISTRO-AGENTES.md
+- O que mudou e por quê: (1) o painel lê a tabela `dashboard_items` e miniaturas do bucket privado `dashboard-thumbs` (migration já aplicada no Supabase); (2) o catálogo chega por `POST /api/dashboard/sync`, protegido pelo token `DASHBOARD_SYNC_TOKEN`, enviado por um script que roda no computador do projeto; (3) item que some da origem é marcado como ausente, nunca apagado; (4) `AdminShell` passou a aceitar outra navegação, para o `/dashboard` usar a mesma estrutura do `/admin`.
+- Validação: typecheck ok · build ok · testes Playwright (`dashboard`, `admin`, `auth-paths`, `seo`, `chrome`: 141 ok, 0 falha em 1440/768/375) · prints 1440/768/375 não
+- Pendências / cuidados para o próximo agente: este repositório é público, então nunca versionar o catálogo real (links, IDs ou caminhos); `demo.ts` só tem dados fictícios. Cadastrar `DASHBOARD_SYNC_TOKEN` em `/admin/integracoes` e fazer a primeira sincronização; até lá o painel aparece vazio.
+
 ### R-0017 · 2026-12-23 16:35 · Gemini
 - Branch: gemini/calcom-admin · Commit: pendente
 - Versão: 0.1.0 · Entrada anterior: R-0016
