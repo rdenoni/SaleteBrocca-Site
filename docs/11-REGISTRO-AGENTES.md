@@ -20,6 +20,15 @@ Numeração R-NNNN sequencial, somando 1 ao maior número já existente.
 
 ## Entradas
 
+### R-0017 · 2026-12-23 16:35 · Gemini
+- Branch: gemini/calcom-admin · Commit: pendente
+- Versão: 0.1.0 · Entrada anterior: R-0016
+- Tarefa: exibir tabela completa de compromissos marcados em `/admin/agendamentos` e resumo em `/admin/atendimento`.
+- Arquivos alterados: src/lib/calcom/client.ts, src/app/admin/(panel)/agendamentos/{AgendamentosClient.tsx,agendamentos.module.css,actions.ts}, src/app/admin/(panel)/atendimento/{page.tsx,AtendimentoClient.tsx}, tests/admin.spec.ts, docs/11-REGISTRO-AGENTES.md
+- O que mudou e por quê: adicionada visão padrão em tabela (`Compromissos marcados`) em `/admin/agendamentos` com painel de administração ao selecionar a linha e alternância para cartões; adicionada tabela de compromissos marcados também em `/admin/atendimento` com acesso direto para `/admin/agendamentos`; ordenado `GET /v2/bookings` por `sortStart=desc`.
+- Validação: typecheck ok · build ok · testes Playwright `tests/admin.spec.ts` ok (1440/768/375) · prints 1440/768/375 sim
+- Pendências / cuidados para o próximo agente: cadastrar `CALCOM_API_KEY` e `CALCOM_WEBHOOK_SECRET` em `/admin/integracoes`.
+
 ### R-0016 · 2026-12-23 00:08 · Gemini
 - Branch: gemini/calcom-admin · Commit: pendente
 - Versão: 0.1.0 · Entrada anterior: R-0015

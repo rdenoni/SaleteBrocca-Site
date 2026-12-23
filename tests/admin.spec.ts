@@ -200,7 +200,7 @@ test.describe("painel administrativo (Etapas 0 a 4)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
-  test("Agenda Cal.com: /admin/agendamentos renderiza KPIs, filtros, abas e demanda manual sem overflow", async ({
+  test("Agenda Cal.com: /admin/agendamentos e /admin/atendimento exibem tabela de compromissos e controles sem overflow", async ({
     page,
   }) => {
     await page.goto("/admin/agendamentos");
@@ -208,6 +208,10 @@ test.describe("painel administrativo (Etapas 0 a 4)", () => {
     await expect(page.getByRole("heading", { level: 1, name: /Agenda & Demandas \(Cal\.com\)/i })).toBeVisible();
     await expect(page.getByText("Total registrado", { exact: true })).toBeVisible();
     await expect(page.getByText("Próximos horários", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: /Compromissos marcados/i })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Data / Horário" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Paciente / Solicitante" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Status Cal.com" })).toBeVisible();
     await expect(page.getByRole("searchbox", { name: /Buscar agendamento/i })).toBeVisible();
     await expect(page.getByRole("combobox", { name: /Filtrar triagem/i }).or(page.getByLabel("Filtrar status interno"))).toBeVisible();
 
@@ -227,6 +231,12 @@ test.describe("painel administrativo (Etapas 0 a 4)", () => {
     if (width === 1440 || width === 768 || width === 375) {
       await page.screenshot({ path: `tests/screenshots/current/admin-agendamentos-${width}.png`, fullPage: true });
     }
+
+    await page.goto("/admin/atendimento");
+    await expect(page.getByRole("heading", { level: 2, name: /Compromissos marcados/i })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Data / Horário" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Paciente" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test("Agenda Cal.com: normalizadores tratam API v2, webhook, horário de Brasília e WhatsApp", () => {

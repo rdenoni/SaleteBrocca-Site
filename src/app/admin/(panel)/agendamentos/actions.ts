@@ -50,6 +50,7 @@ export async function syncCalcomBookingsAction(
   });
 
   revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
   return {
     status: "ok",
     message:
@@ -127,6 +128,7 @@ export async function createManualDemandAction(
   });
 
   revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
   return { status: "ok", message: `Demanda "${attendeeName}" registrada na agenda.` };
 }
 
@@ -172,6 +174,7 @@ export async function updateDemandTriageAction(
   });
 
   revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
   return { status: "ok", message: "Triagem e observações da demanda salvas." };
 }
 
@@ -211,6 +214,7 @@ export async function calcomRemoteAction(
     await logAdminAction({ session, action: "calcom.remote_confirm", targetType: "calcom_bookings", targetId: bookingUid });
     await syncCalBookingsFromApi().catch(() => null);
     revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
     return { status: "ok", message: "Agendamento confirmado no Cal.com." };
   }
 
@@ -230,6 +234,7 @@ export async function calcomRemoteAction(
       metadata: { reason: declineReason },
     });
     revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
     return { status: "ok", message: "Agendamento recusado no Cal.com." };
   }
 
@@ -249,6 +254,7 @@ export async function calcomRemoteAction(
       metadata: { reason: cancelReason },
     });
     revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
     return { status: "ok", message: "Agendamento cancelado no Cal.com." };
   }
 
@@ -268,6 +274,7 @@ export async function calcomRemoteAction(
     });
     await syncCalBookingsFromApi().catch(() => null);
     revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
     return { status: "ok", message: "Agendamento remarcado no Cal.com e sincronizado." };
   }
 
@@ -298,6 +305,7 @@ export async function linkBookingCrmAction(
   });
 
   revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
   revalidatePath("/admin/crm");
   return {
     status: "ok",
@@ -319,6 +327,7 @@ export async function deleteDemandAction(formData: FormData): Promise<void> {
     targetId: id,
   });
   revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
 }
 
 export async function publishEventTypeToAtendimentoAction(
@@ -361,5 +370,6 @@ export async function publishEventTypeToAtendimentoAction(
   revalidatePath("/atendimento");
   revalidatePath("/admin/atendimento");
   revalidatePath("/admin/agendamentos");
+  revalidatePath("/admin/atendimento");
   return { status: "ok", message: `Agenda pública (/atendimento) atualizada para ${parsedUrl}.` };
 }

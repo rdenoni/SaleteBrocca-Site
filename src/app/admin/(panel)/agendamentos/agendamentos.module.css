@@ -157,6 +157,32 @@
   color: rgba(15, 36, 56, 0.82);
 }
 
+.rowSelected td {
+  background: #edf9fb;
+}
+
+.cellPrimary {
+  display: block;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.cellSub {
+  display: block;
+  font-size: 12px;
+  color: rgba(15, 36, 56, 0.68);
+}
+
+.selectedCard {
+  border-radius: 14px;
+  border: 1px solid rgba(24, 207, 213, 0.45);
+  background: #f5fbfc;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 @media (max-width: 960px) {
   .drawerGrid {
     grid-template-columns: minmax(0, 1fr);

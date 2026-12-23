@@ -82,6 +82,7 @@ export async function fetchCalBookingsFromApi(
   const query = new URLSearchParams();
   query.set("take", String(params.take ?? 100));
   query.set("skip", String(params.skip ?? 0));
+  query.set("sortStart", "desc");
   if (params.status) query.set("status", params.status);
 
   const res = await calFetch<unknown[]>(apiKey, `/bookings?${query.toString()}`, {

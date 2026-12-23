@@ -444,6 +444,7 @@ function DemandDrawer({
 
 export function AgendamentosClient({ snapshot }: { snapshot: AdminCalcomSnapshot }) {
   const [tab, setTab] = useState<"demands" | "events" | "webhooks">("demands");
+  const [viewMode, setViewMode] = useState<"table" | "cards">("table");
   const [query, setQuery] = useState("");
   const [triageFilter, setTriageFilter] = useState("all");
   const [windowFilter, setWindowFilter] = useState("all");
@@ -724,7 +725,20 @@ export function AgendamentosClient({ snapshot }: { snapshot: AdminCalcomSnapshot
       </div>
 
       {tab === "demands" ? (
-        <section className={styles.panel} aria-label="Lista de demandas e agendamentos">
+        <section className={styles.panel} aria-label="Tabela de compromissos e demandas">
+          <div className={styles.panelHead}>
+            <h2 className={styles.panelTitle}>Compromissos marcados ({filtered.length})</h2>
+            <div className={styles.actionRow}>
+              <button
+                type="button"
+                className={styles.miniBtn}
+                onClick={() => setViewMode((m) => (m === "table" ? "cards" : "table"))}
+              >
+                <span>{viewMode === "table" ? "Visualizar em cartões" : "Visualizar em tabela"}</span>
+              </button>
+            </div>
+          </div>
+
           <div className={styles.toolbar}>
             <input
               type="search"
@@ -773,7 +787,150 @@ export function AgendamentosClient({ snapshot }: { snapshot: AdminCalcomSnapshot
             </select>
           </div>
 
-          {filtered.length === 0 ? (
+          {viewMode === "table" ? (
+            <>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th>Data / Horário</th>
+                      <th>Paciente / Solicitante</th>
+                      <th>Contato</th>
+                      <th>Compromisso</th>
+                      <th>Status Cal.com</th>
+                      <th>Triagem</th>
+                      <th>Responsável</th>
+                      <th>Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.length === 0 ? (
+                      <tr>
+                        <td colSpan={8}>
+                          {snapshot.mode === "demo"
+                            ? "Modo demonstração: conecte o Supabase e cadastre CALCOM_API_KEY em Variáveis & Chaves para listar seus compromissos do Cal.com."
+                            : !snapshot.apiConfigured && snapshot.bookings.length === 0
+                              ? "Nenhum compromisso encontrado. Cadastre CALCOM_API_KEY em Variáveis & Chaves (/admin/integracoes) para sincronizar o Cal.com ou registre uma demanda manual acima."
+                              : "Nenhum compromisso encontrado para os filtros selecionados."}
+                        </td>
+                      </tr>
+                    ) : (
+                      filtered.map((booking) => {
+                        const waUrl = booking.attendeePhone ? normalizePhoneForWhatsApp(booking.attendeePhone) : null;
+                        const safeMeetingUrl = booking.meetingUrl.startsWith("https://") ? booking.meetingUrl : null;
+                        const isSelected = openId === booking.id;
+
+                        return (
+                          <tr key={booking.id} className={isSelected ? localStyles.rowSelected : undefined}>
+                            <td>
+                              <span className={localStyles.cellPrimary}>{formatDateTimeShort(booking.startTime)}</span>
+                              <span className={localStyles.cellSub}>{booking.durationMinutes} min</span>
+                            </td>
+                            <td>
+                              <span className={localStyles.cellPrimary}>{booking.attendeeName || "Participante"}</span>
+                              {booking.priority !== "normal" ? (
+                                <span
+                                  className={`${styles.pill} ${booking.priority === "urgente" ? localStyles.pillUrgent : localStyles.pillWarn}`}
+                                >
+                                  {PRIORITY_LABELS[booking.priority] ?? booking.priority}
+                                </span>
+                              ) : null}
+                            </td>
+                            <td>
+                              <span>{booking.attendeeEmail || "—"}</span>
+                              <span className={localStyles.cellSub}>{booking.attendeePhone || "—"}</span>
+                            </td>
+                            <td>
+                              <span className={localStyles.cellPrimary}>{booking.eventTitle || "Agendamento"}</span>
+                              <span className={localStyles.cellSub}>
+                                {booking.source === "manual" ? "Manual" : "Cal.com"}
+                                {booking.leadId ? " · CRM" : ""}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={calStatusPillClass(booking.calStatus)}>
+                                {CAL_STATUS_LABELS[booking.calStatus] ?? booking.calStatus}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={triagePillClass(booking.triageStatus)}>
+                                {TRIAGE_STATUS_LABELS[booking.triageStatus] ?? booking.triageStatus}
+                              </span>
+                            </td>
+                            <td>{booking.assignedTo || "—"}</td>
+                            <td>
+                              <div className={styles.actionRow}>
+                                {safeMeetingUrl ? (
+                                  <a
+                                    href={safeMeetingUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={styles.miniBtn}
+                                  >
+                                    <Video size={13} aria-hidden="true" />
+                                    <span>Sala</span>
+                                  </a>
+                                ) : null}
+                                {waUrl ? (
+                                  <WhatsAppLink
+                                    href={waUrl}
+                                    message={`Olá, ${booking.attendeeName}! Sobre seu agendamento (${booking.eventTitle}) com Salete Brocca:`}
+                                    className={styles.miniBtn}
+                                  >
+                                    <MessageCircle size={13} aria-hidden="true" />
+                                    <span>WhatsApp</span>
+                                  </WhatsAppLink>
+                                ) : null}
+                                <button
+                                  type="button"
+                                  className={styles.miniBtn}
+                                  aria-expanded={isSelected}
+                                  onClick={() => setOpenId((cur) => (cur === booking.id ? null : booking.id))}
+                                >
+                                  {isSelected ? "Fechar" : "Administrar"}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {(() => {
+                const selectedBooking = filtered.find((b) => b.id === openId);
+                if (!selectedBooking) return null;
+                return (
+                  <div className={localStyles.selectedCard} aria-label="Painel do compromisso selecionado">
+                    <div className={styles.panelHead}>
+                      <div>
+                        <h3 className={styles.itemTitle}>
+                          Administrar: {selectedBooking.attendeeName || "Participante"} · {selectedBooking.eventTitle}
+                        </h3>
+                        <p className={styles.hint}>
+                          {formatBrasiliaRange(
+                            selectedBooking.startTime,
+                            selectedBooking.endTime,
+                            selectedBooking.durationMinutes,
+                          )}
+                        </p>
+                      </div>
+                      <button type="button" className={styles.miniBtn} onClick={() => setOpenId(null)}>
+                        Fechar detalhes
+                      </button>
+                    </div>
+                    <DemandDrawer
+                      booking={selectedBooking}
+                      apiConfigured={snapshot.apiConfigured}
+                      professionalNames={professionalNames}
+                    />
+                  </div>
+                );
+              })()}
+            </>
+          ) : filtered.length === 0 ? (
             <p className={styles.itemDesc}>
               {snapshot.mode === "demo"
                 ? "Modo demonstração: conecte o Supabase e cadastre CALCOM_API_KEY em Variáveis & Chaves para visualizar seus agendamentos reais do Cal.com."
