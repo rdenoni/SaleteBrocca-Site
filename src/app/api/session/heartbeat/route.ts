@@ -1,8 +1,9 @@
-import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isCleanupDue, sessionRetentionCutoff } from "@/lib/admin/session-retention";
+import { findRevokedRow, sessionRowKey } from "@/lib/admin/session-revoke";
 import { checkRateLimit, extractClientIp } from "@/lib/security/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isAuthOutage } from "@/lib/supabase/auth-outage";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -86,9 +87,17 @@ export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
+  /* Auth fora do ar não é "sem login": 401 faria o navegador recarregar a página. */
+  if (isAuthOutage(authError)) {
+    return NextResponse.json({ error: "Falha ao conferir a sessão." }, { status: 503, headers: NO_STORE });
+  }
 
-  if (!user) {
+  /* `session_id` do token verificado: identifica a sessão do Supabase Auth, que o painel pode encerrar. */
+  const { data: claimsData } = user ? await supabase.auth.getClaims() : { data: null };
+  const sessionId = claimsData?.claims.sub === user?.id ? claimsData?.claims.session_id : undefined;
+  if (!user || !sessionId) {
     return NextResponse.json({ error: "Não autenticado." }, { status: 401, headers: NO_STORE });
   }
 
@@ -103,23 +112,18 @@ export async function POST(request: Request) {
   const userAgent = request.headers.get("user-agent") ?? "";
   const deviceLabel = parseDevice(userAgent);
   const geo = parseNetlifyGeo(request.headers.get("x-nf-geo"));
-  const sessionKey = createHash("sha256").update(`${user.id}:${ipAddress}:${deviceLabel}`).digest("hex").slice(0, 32);
 
   const admin = createSupabaseAdminClient();
 
-  /* "Encerrar sessão" no painel grava status 'revoked'; o upsert abaixo o desfaria. Só uma entrada nova (login depois
-     da revogação) reativa a sessão; senão encerra o login deste aparelho. */
-  const { data: existing, error: readError } = await admin
-    .from("user_sessions")
-    .select("status, last_seen_at")
-    .eq("session_key", sessionKey)
-    .maybeSingle();
+  /* Sessão marcada como encerrada nunca é reativada, nem de um IP novo (um novo login tem outro `session_id`). O
+     upsert abaixo não envia `status` (o padrão do banco é 'active'), para um heartbeat em andamento não desfazer o
+     encerramento. */
+  const { data: revoked, error: readError } = await findRevokedRow(admin, sessionId);
   if (readError) {
     console.error("[heartbeat] falha ao ler sessão:", readError.code, readError.message);
     return NextResponse.json({ error: "Falha ao registrar sessão." }, { status: 500, headers: NO_STORE });
   }
-  const signedInAfterRevoke = Date.parse(user.last_sign_in_at ?? "") > Date.parse(existing?.last_seen_at ?? "");
-  if (existing?.status === "revoked" && !signedInAfterRevoke) {
+  if (revoked.length > 0) {
     await supabase.auth.signOut({ scope: "local" });
     return NextResponse.json({ error: "Sessão encerrada pelo administrador." }, { status: 403, headers: NO_STORE });
   }
@@ -128,8 +132,9 @@ export async function POST(request: Request) {
     {
       user_id: user.id,
       user_email: user.email ?? "",
-      session_key: sessionKey,
-      status: "active",
+      /* Uma linha por IP/aparelho: o histórico de acesso não pode ser sobrescrito (Marco Civil, art. 15). */
+      session_key: sessionRowKey(sessionId, ipAddress, deviceLabel),
+      auth_session_id: sessionId,
       ip_address: ipAddress,
       user_agent: userAgent.slice(0, 300),
       device_label: deviceLabel,

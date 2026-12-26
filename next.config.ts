@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "motion"],
+    /* Restauração de backup (padrão: 1 MB). A função síncrona da Netlify aceita cerca de 6 MB por requisição. */
+    serverActions: { bodySizeLimit: "5mb" },
   },
   images: {
     formats: ["image/avif", "image/webp"],

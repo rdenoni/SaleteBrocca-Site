@@ -15,6 +15,7 @@ import { TransitionLink } from "@/motion/transitions/TransitionLink";
 import { useEntranceReady } from "@/motion/transitions/useEntranceReady";
 import { useMotionTokens } from "@/motion/useMotionTokens";
 import { HOME_EVALUATION } from "@/lib/content/home";
+import { PRIVACY_POLICY_VERSION } from "@/lib/content/privacy";
 import { compactErrors, validateConsent, validateName, validatePhone } from "@/lib/validation";
 import styles from "./EvaluationForm.module.css";
 
@@ -92,8 +93,7 @@ function QuestionMark() {
   );
 }
 
-/* Sem backend nesta etapa: valida os campos e informa que o envio online ainda não está ativo.
-   Integração prevista: rota de servidor + e-mail/CRM (ver docs/06-TECHNICAL-ARCHITECTURE.md). */
+/* Valida os campos e envia para POST /api/leads (CRM, caixa de entrada do painel e aviso por e-mail). */
 interface EvaluationFormProps {
   /** "home": título em duas linhas com "?" (padrão). "page": título numa linha, rótulos visíveis e campos em cartão (/avaliacao). */
   variant?: "home" | "page";
@@ -181,6 +181,9 @@ export function EvaluationForm({ variant = "home", entranceDelay = 0 }: Evaluati
             ? "Pedido de avaliação enviado pela página /avaliacao."
             : "Pedido de avaliação enviado pela página inicial.",
           website,
+          /* A validação acima só chega aqui com a caixa marcada. */
+          consent: true,
+          consentVersion: PRIVACY_POLICY_VERSION,
         }),
       });
       if (!response.ok) {

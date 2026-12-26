@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { logAdminAction, requireAdmin } from "@/lib/admin/auth";
+import { readUserBackup, type PageableQuery } from "@/lib/admin/backup-tables";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
@@ -14,23 +15,21 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
   }
 
   const admin = createSupabaseAdminClient();
-  const [profile, roles, enrollments, progress, notes] = await Promise.all([
-    admin.from("profiles").select("*").eq("id", id).maybeSingle(),
-    admin.from("user_roles").select("*").eq("user_id", id),
-    admin.from("enrollments").select("*").eq("user_id", id),
-    admin.from("lesson_progress").select("*").eq("user_id", id),
-    admin.from("lesson_notes").select("*").eq("user_id", id),
-  ]);
+  let data: Awaited<ReturnType<typeof readUserBackup>>;
+  try {
+    data = await readUserBackup((table) => admin.from(table).select("*") as unknown as PageableQuery, id);
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Erro ao exportar os dados do usuário." },
+      { status: 500 },
+    );
+  }
 
   const payload = {
     exportedAt: new Date().toISOString(),
     exportedBy: session.email,
     userId: id,
-    profile: profile.data ?? null,
-    roles: roles.data ?? [],
-    enrollments: enrollments.data ?? [],
-    lessonProgress: progress.data ?? [],
-    lessonNotes: notes.data ?? [],
+    ...data,
   };
 
   await logAdminAction({

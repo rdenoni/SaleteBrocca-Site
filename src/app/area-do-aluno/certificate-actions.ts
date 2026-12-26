@@ -35,7 +35,12 @@ export async function saveCertificateName(
   formData: FormData,
 ): Promise<CertificateNameState> {
   if (!isSupabaseConfigured()) return { status: "error", message: SAVE_ERROR };
-  const session = await getStudentSession();
+  let session;
+  try {
+    session = await getStudentSession();
+  } catch {
+    return { status: "error", message: SAVE_ERROR };
+  }
   if (!session) return { status: "error", message: SESSION_ERROR };
 
   const parsed = parseFullName(formData.get("fullName"));

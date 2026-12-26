@@ -70,8 +70,8 @@ export function DireitosDoTitular() {
       <div className={styles.block}>
         <h3 className={styles.heading}>Baixar meus dados</h3>
         <p className={styles.text}>
-          Um arquivo com seus dados de cadastro, matrículas, progresso nas aulas, anotações, compras, contatos feitos pelo
-          site e chamados de suporte.
+          Um arquivo com seus dados de cadastro, matrículas, progresso nas aulas, anotações, certificados, avaliações,
+          compras, contatos feitos pelo site, chamados de suporte e registros de acesso.
         </p>
         <Button
           variant="outline"

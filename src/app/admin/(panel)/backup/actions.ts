@@ -5,18 +5,19 @@ import type { AdminActionState } from "@/app/admin/(panel)/hero/actions";
 import { logAdminAction, requireAdmin } from "@/lib/admin/auth";
 import { buildEncryptedSystemBackup } from "@/lib/admin/backup";
 import { decryptBackupPayload, type EncryptedBackupEnvelope } from "@/lib/admin/backup-crypto";
+import { restoreBackupTables } from "@/lib/admin/backup-tables";
 import { getRuntimeSecret, getRuntimeSecrets } from "@/lib/admin/secrets";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-const RESTORABLE_TABLES = [
-  "site_settings",
-  "hero_slides",
-  "testimonials",
-  "articles",
-  "podcasts",
-  "leads",
-  "blocked_ips",
-] as const;
+async function listAllUserIds(admin: ReturnType<typeof createSupabaseAdminClient>): Promise<Set<string>> {
+  const ids = new Set<string>();
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(`Não foi possível conferir as contas de acesso (${error.message}). Nada foi restaurado.`);
+    if (data.users.length === 0) return ids;
+    for (const user of data.users) ids.add(user.id);
+  }
+}
 
 export async function importEncryptedBackupAction(
   _prev: AdminActionState,
@@ -39,7 +40,7 @@ export async function importEncryptedBackupAction(
   try {
     const raw = await file.text();
     const envelope = JSON.parse(raw) as EncryptedBackupEnvelope;
-    const encryptionKey = await getRuntimeSecret("BACKUP_ENCRYPTION_KEY");
+    const encryptionKey = await getRuntimeSecret("BACKUP_ENCRYPTION_KEY", { strict: true });
     const decrypted = decryptBackupPayload(envelope, encryptionKey);
     const parsed = JSON.parse(decrypted) as { tables?: Record<string, unknown[]> };
     if (!parsed.tables || typeof parsed.tables !== "object") {
@@ -47,15 +48,10 @@ export async function importEncryptedBackupAction(
     }
 
     const admin = createSupabaseAdminClient();
-    let restoredRows = 0;
-
-    for (const table of RESTORABLE_TABLES) {
-      const rows = parsed.tables[table];
-      if (Array.isArray(rows) && rows.length > 0) {
-        const { error } = await admin.from(table).upsert(rows as never[]);
-        if (!error) restoredRows += rows.length;
-      }
-    }
+    const { restoredRows, failed } = await restoreBackupTables(parsed.tables, {
+      listUserIds: () => listAllUserIds(admin),
+      upsert: (table, rows) => admin.from(table).upsert(rows as never[]),
+    });
 
     await admin.from("backup_history").insert({
       destination: "restore",
@@ -73,11 +69,18 @@ export async function importEncryptedBackupAction(
       action: "backup.restore_aes256gcm",
       targetType: "system",
       targetId: file.name,
-      metadata: { restoredRows },
+      metadata: { restoredRows, failedTables: failed.map((item) => item.table) },
     });
 
     revalidatePath("/", "layout");
     revalidatePath("/admin/backup");
+    if (failed.length > 0) {
+      const names = failed.map((item) => `${item.table} (${item.message})`).join("; ");
+      return {
+        status: "error",
+        message: `Restauração incompleta. Falharam as tabelas: ${names}. Nas demais, ${restoredRows} registros foram atualizados.`,
+      };
+    }
     return { status: "ok", message: `Backup validado e restaurado (${restoredRows} registros atualizados).` };
   } catch (err) {
     return { status: "error", message: err instanceof Error ? err.message : "Falha ao descriptografar/restaurar." };
@@ -92,17 +95,17 @@ export async function pushGithubBackupAction(
     return { status: "error", message: "Modo demonstração: conecte o Supabase para enviar backup ao GitHub." };
   }
 
-  const runtime = await getRuntimeSecrets(["GITHUB_BACKUP_TOKEN", "GITHUB_BACKUP_REPO"]);
-  const token = runtime.GITHUB_BACKUP_TOKEN;
-  const repo = runtime.GITHUB_BACKUP_REPO;
-  if (!token || !repo) {
-    return {
-      status: "error",
-      message: "Configure GITHUB_BACKUP_TOKEN e GITHUB_BACKUP_REPO (repositório privado dedicado).",
-    };
-  }
-
   try {
+    const runtime = await getRuntimeSecrets(["GITHUB_BACKUP_TOKEN", "GITHUB_BACKUP_REPO"], { strict: true });
+    const token = runtime.GITHUB_BACKUP_TOKEN;
+    const repo = runtime.GITHUB_BACKUP_REPO;
+    if (!token || !repo) {
+      return {
+        status: "error",
+        message: "Configure GITHUB_BACKUP_TOKEN e GITHUB_BACKUP_REPO (repositório privado dedicado).",
+      };
+    }
+
     const backup = await buildEncryptedSystemBackup();
     const contentBase64 = Buffer.from(JSON.stringify(backup.envelope, null, 2), "utf8").toString("base64");
     const apiUrl = `https://api.github.com/repos/${repo}/contents/backups/${backup.filename}`;

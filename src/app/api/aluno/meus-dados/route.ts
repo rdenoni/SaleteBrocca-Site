@@ -37,7 +37,7 @@ export async function GET() {
   try {
     /* Com o login do aluno (RLS: só as linhas dele). */
     const supabase = await createSupabaseServerClient();
-    const [profile, enrollments, progress, notes, tickets, sessions, authUser] = await Promise.all([
+    const [profile, enrollments, progress, notes, tickets, sessions, authUser, certificates, attempts] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
       supabase.from("enrollments").select("*").eq("user_id", userId),
       supabase.from("lesson_progress").select("*").eq("user_id", userId),
@@ -45,6 +45,13 @@ export async function GET() {
       supabase.from("support_tickets").select("*").eq("user_id", userId),
       supabase.from("user_sessions").select("*").eq("user_id", userId),
       supabase.auth.getUser(),
+      /* Sem filtro por user_id: o aluno não tem grant nessa coluna (nem em `*`); o RLS já limita às linhas dele. */
+      supabase
+        .from("certificates")
+        .select("id, course_slug, certificate_number, status, issued_at, workload_minutes, student_name_snapshot, course_title_snapshot, revoked_at"),
+      supabase
+        .from("assessment_attempts")
+        .select("id, assessment_id, answers, correct_count, question_count, score_percent, passed, submitted_at"),
     ]);
     if (profile.error) throw new Error(`profiles: ${profile.error.message}`);
     const ticketRows = rowsOf("support_tickets", tickets);
@@ -72,6 +79,8 @@ export async function GET() {
         enrollments: rowsOf("enrollments", enrollments),
         lessonProgress: rowsOf("lesson_progress", progress),
         lessonNotes: rowsOf("lesson_notes", notes),
+        certificates: rowsOf("certificates", certificates),
+        assessmentAttempts: rowsOf("assessment_attempts", attempts),
         transactions: [rowsOf("transactions", byUser), rowsOf("transactions", byEmail)],
         leads: rowsOf("leads", leads),
         supportTickets: ticketRows,

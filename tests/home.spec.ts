@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { PRIVACY_POLICY_VERSION } from "../src/lib/content/privacy";
 import { getFeaturedArticles } from "../src/lib/content/articles";
 import { getCourses } from "../src/lib/content/courses";
 import { PROFILE_QUOTE } from "../src/lib/content/profile";
@@ -160,7 +161,9 @@ test.describe("Home", () => {
     await form.getByRole("checkbox").check();
     const post = page.waitForResponse((res) => res.url().includes("/api/leads") && res.request().method() === "POST");
     await form.getByRole("button", { name: "Pedir avaliação" }).click();
-    expect((await post).status()).toBe(200);
+    const sent = await post;
+    expect(sent.status()).toBe(200);
+    expect(sent.request().postDataJSON()).toMatchObject({ consent: true, consentVersion: PRIVACY_POLICY_VERSION });
     await expect(form.getByRole("status")).toContainText("Pedido de avaliação enviado com sucesso");
     await expect(form.getByText("Informe seu nome completo.")).toHaveCount(0);
   });

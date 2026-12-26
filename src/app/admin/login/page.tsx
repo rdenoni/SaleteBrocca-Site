@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; encerrada?: string }>;
 }) {
   const params = await searchParams;
   const nextPath = safeAdminNext(params.next);
@@ -19,5 +19,5 @@ export default async function AdminLoginPage({
     redirect(nextPath);
   }
 
-  return <AdminLoginClient nextPath={nextPath} demoMode={!supabaseReady} />;
+  return <AdminLoginClient nextPath={nextPath} demoMode={!supabaseReady} sessionEnded={params.encerrada === "1"} />;
 }

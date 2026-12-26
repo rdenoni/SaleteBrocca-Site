@@ -31,9 +31,10 @@ test.describe("Privacidade", () => {
       "/area-do-aluno/suporte",
     );
     await expect(page.locator("#quem")).toContainText("CRFa/RJ 8589");
-    /* O site não coleta dados na compra: quem coleta é a Kiwify. */
-    await expect(dados.getByText("O site não coleta nome, telefone, endereço nem dados de cartão.", { exact: false })).toBeVisible();
-    await expect(dados.getByText("só confere os campos no seu navegador", { exact: false }).first()).toBeVisible();
+    /* Quem pede os dados na compra é a Kiwify, mas o site recebe e guarda parte deles. */
+    await expect(dados.getByText("O site não pede nome, telefone, endereço nem dados de cartão na compra.", { exact: false })).toBeVisible();
+    await expect(dados.getByText("são gravados no banco de dados do site (Supabase)", { exact: false }).first()).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/nada é enviado|ainda não enviam|sendo ativados/);
 
     for (const title of [
       "Quem somos",
@@ -53,7 +54,7 @@ test.describe("Privacidade", () => {
     }
 
     const sharing = page.locator("#compartilhamento");
-    for (const operator of ["Kiwify", "Supabase", "Netlify"]) {
+    for (const operator of ["Kiwify", "Supabase", "Netlify", "Resend", "Cal.com", "GitHub"]) {
       await expect(sharing.getByText(operator, { exact: true }).first()).toBeVisible();
     }
     await expect(page.locator("#pedidos").getByRole("link", { name: "www.gov.br/anpd" })).toHaveAttribute(

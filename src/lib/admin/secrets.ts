@@ -38,7 +38,7 @@ export const MANAGED_INTEGRATION_KEYS = [
     secret: true,
     generatable: true,
     placeholder: "Mínimo 32 caracteres aleatórios",
-    help: "Chave exclusiva desta instância para criptografar e restaurar backups .sbbak.enc.",
+    help: "Criptografa e abre os backups .sbbak.enc. Guarde uma cópia fora do sistema: sem ela o backup não abre.",
   },
   {
     key: "GITHUB_BACKUP_TOKEN",
@@ -173,29 +173,38 @@ function unsealSecretValue(stored: string): string {
   }
 }
 
-async function loadPanelSecretsMap(): Promise<Record<string, string>> {
+/* Falha de leitura vira erro: "não li" é diferente de "não há chave". */
+async function readPanelSecretsMap(): Promise<Record<string, string>> {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) return {};
-  try {
-    const admin = createSupabaseAdminClient();
-    const { data } = await admin.from("site_settings").select("value").eq("key", STORAGE_KEY).maybeSingle();
-    const raw = (data?.value ?? {}) as Record<string, unknown>;
-    const out: Record<string, string> = {};
-    for (const [k, v] of Object.entries(raw)) {
-      if (typeof v === "string" && v.trim()) {
-        const plain = unsealSecretValue(v);
-        if (plain) out[k] = plain;
-      }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.from("site_settings").select("value").eq("key", STORAGE_KEY).maybeSingle();
+  if (error) throw new Error(`Não foi possível ler as chaves salvas no painel (${error.message}).`);
+  const raw = (data?.value ?? {}) as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v === "string" && v.trim()) {
+      const plain = unsealSecretValue(v);
+      if (plain) out[k] = plain;
     }
-    return out;
-  } catch {
-    return {};
   }
+  return out;
+}
+
+/* Para webhooks, login e formulários: sem leitura, a integração fica "não configurada" (recusa). */
+async function loadPanelSecretsMap(): Promise<Record<string, string>> {
+  return readPanelSecretsMap().catch(() => ({}));
+}
+
+interface SecretReadOptions {
+  /** Propaga a falha de leitura em vez de tratar como chave ausente. */
+  strict?: boolean;
 }
 
 export async function getRuntimeSecrets(
   keys?: readonly ManagedIntegrationKey[],
+  options?: SecretReadOptions,
 ): Promise<Record<string, string>> {
-  const panelMap = await loadPanelSecretsMap();
+  const panelMap = await (options?.strict ? readPanelSecretsMap() : loadPanelSecretsMap());
   const targetKeys = keys ?? MANAGED_INTEGRATION_KEYS.map((item) => item.key);
   const resolved: Record<string, string> = {};
 
@@ -210,11 +219,10 @@ export async function getRuntimeSecrets(
   return resolved;
 }
 
-export async function getRuntimeSecret(key: ManagedIntegrationKey): Promise<string> {
+export async function getRuntimeSecret(key: ManagedIntegrationKey, options?: SecretReadOptions): Promise<string> {
   const envVal = process.env[key]?.trim();
   if (envVal) return envVal;
-  const panelMap = await loadPanelSecretsMap();
-  return panelMap[key] ?? "";
+  return (await getRuntimeSecrets([key], options))[key] ?? "";
 }
 
 function maskValue(value: string, isSecret: boolean): string {
@@ -225,7 +233,7 @@ function maskValue(value: string, isSecret: boolean): string {
 }
 
 export async function getIntegrationFieldsStatus(): Promise<readonly IntegrationFieldStatus[]> {
-  const panelMap = await loadPanelSecretsMap();
+  const panelMap = await readPanelSecretsMap();
   return MANAGED_INTEGRATION_KEYS.map((item) => {
     const envVal = process.env[item.key]?.trim() ?? "";
     const panelVal = panelMap[item.key] ?? "";

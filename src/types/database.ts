@@ -614,6 +614,8 @@ export type Database = {
           notes: string;
           converted_user_id: string | null;
           created_at: string;
+          consent_at: string | null;
+          consent_version: string | null;
           updated_at: string;
         };
         Insert: {
@@ -628,6 +630,8 @@ export type Database = {
           notes?: string;
           converted_user_id?: string | null;
           created_at?: string;
+          consent_at?: string | null;
+          consent_version?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -642,6 +646,8 @@ export type Database = {
           notes?: string;
           converted_user_id?: string | null;
           created_at?: string;
+          consent_at?: string | null;
+          consent_version?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -732,6 +738,7 @@ export type Database = {
           longitude: number | null;
           last_seen_at: string;
           created_at: string;
+          auth_session_id: string | null;
         };
         Insert: {
           id?: string;
@@ -749,6 +756,7 @@ export type Database = {
           longitude?: number | null;
           last_seen_at?: string;
           created_at?: string;
+          auth_session_id?: string | null;
         };
         Update: {
           id?: string;
@@ -766,6 +774,7 @@ export type Database = {
           longitude?: number | null;
           last_seen_at?: string;
           created_at?: string;
+          auth_session_id?: string | null;
         };
         Relationships: [];
       };
@@ -1130,6 +1139,7 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       reserve_certificate_number: { Args: Record<string, never>; Returns: number };
+      revoke_auth_sessions: { Args: { p_user_id: string; p_session_id?: string }; Returns: number };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
