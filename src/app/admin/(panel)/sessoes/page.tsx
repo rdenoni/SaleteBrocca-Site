@@ -3,8 +3,8 @@ import { getAdminSessionsSnapshot } from "@/lib/admin/sessions";
 import { SessionsClient } from "./SessionsClient";
 
 export default async function AdminSessionsPage() {
-  await requireAdmin("/admin/sessoes");
-  const snapshot = await getAdminSessionsSnapshot();
+  const session = await requireAdmin("/admin/sessoes");
+  const snapshot = await getAdminSessionsSnapshot(session.userId);
 
   return <SessionsClient snapshot={snapshot} />;
 }

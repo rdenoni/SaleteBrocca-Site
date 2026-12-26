@@ -10,7 +10,15 @@ import styles from "./login.module.css";
 
 const INITIAL: AdminLoginState = { status: "idle", message: "" };
 
-export function AdminLoginClient({ nextPath, demoMode }: { nextPath: string; demoMode: boolean }) {
+export function AdminLoginClient({
+  nextPath,
+  demoMode,
+  sessionEnded,
+}: {
+  nextPath: string;
+  demoMode: boolean;
+  sessionEnded: boolean;
+}) {
   const [state, action, pending] = useActionState(adminLoginAction, INITIAL);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -41,6 +49,12 @@ export function AdminLoginClient({ nextPath, demoMode }: { nextPath: string; dem
           <p className={styles.demoNote} role="status">
             Modo demonstração ativo (sem variáveis do Supabase neste ambiente). Envie qualquer e-mail e senha para
             visualizar o painel.
+          </p>
+        ) : null}
+
+        {sessionEnded ? (
+          <p className={styles.demoNote} role="status">
+            Sessão encerrada, inclusive a deste aparelho. Entre novamente.
           </p>
         ) : null}
 

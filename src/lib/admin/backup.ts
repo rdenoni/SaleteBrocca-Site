@@ -1,37 +1,11 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import type { Database } from "@/types/database";
 import { encryptBackupPayload, type EncryptedBackupEnvelope } from "./backup-crypto";
+import { BACKUP_TABLES, readBackupTables, type PageableQuery } from "./backup-tables";
 import { getRuntimeSecret, getRuntimeSecrets } from "./secrets";
 
-const BACKUP_TABLES = [
-  "profiles",
-  "user_roles",
-  "enrollments",
-  "transactions",
-  "kiwify_events",
-  "hotmart_events",
-  "leads",
-  "support_tickets",
-  "support_messages",
-  "user_sessions",
-  "blocked_ips",
-  "site_settings",
-  "hero_slides",
-  "testimonials",
-  "articles",
-  "podcasts",
-  "lesson_progress",
-  "lesson_notes",
-  "lesson_videos",
-  "calcom_bookings",
-  "calcom_webhook_events",
-  "admin_emails",
-  "admin_audit_logs",
-] as const satisfies readonly (keyof Database["public"]["Tables"])[];
-
-export type BackupTableName = (typeof BACKUP_TABLES)[number];
+const TABLES_COUNT = Object.keys(BACKUP_TABLES).length;
 
 export interface BackupHistoryItem {
   id: string;
@@ -65,7 +39,7 @@ export async function getAdminBackupSnapshot(): Promise<AdminBackupSnapshot> {
       encryptionReady,
       githubReady,
       githubRepo,
-      tablesCount: BACKUP_TABLES.length,
+      tablesCount: TABLES_COUNT,
       history: [],
     };
   }
@@ -88,7 +62,7 @@ export async function getAdminBackupSnapshot(): Promise<AdminBackupSnapshot> {
     encryptionReady,
     githubReady,
     githubRepo,
-    tablesCount: BACKUP_TABLES.length,
+    tablesCount: TABLES_COUNT,
     history,
   };
 }
@@ -101,18 +75,9 @@ export async function buildEncryptedSystemBackup(): Promise<{
   sizeBytes: number;
 }> {
   const admin = createSupabaseAdminClient();
-  const tables: Record<string, unknown[]> = {};
-  let rowsCount = 0;
-
-  for (const table of BACKUP_TABLES) {
-    const { data, error } = await admin.from(table).select("*").limit(10000);
-    if (!error && data) {
-      tables[table] = data;
-      rowsCount += data.length;
-    } else {
-      tables[table] = [];
-    }
-  }
+  const { tables, rowsCount } = await readBackupTables(
+    (table) => admin.from(table).select("*") as unknown as PageableQuery,
+  );
 
   const plaintext = JSON.stringify({
     exportedAt: new Date().toISOString(),
@@ -120,7 +85,7 @@ export async function buildEncryptedSystemBackup(): Promise<{
     tables,
   });
 
-  const encryptionKey = await getRuntimeSecret("BACKUP_ENCRYPTION_KEY");
+  const encryptionKey = await getRuntimeSecret("BACKUP_ENCRYPTION_KEY", { strict: true });
   const envelope = encryptBackupPayload(plaintext, encryptionKey);
   const serialized = JSON.stringify(envelope, null, 2);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);

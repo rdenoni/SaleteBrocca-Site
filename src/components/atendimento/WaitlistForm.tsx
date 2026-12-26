@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import { ATENDIMENTO_WAITLIST as TEXT } from "@/lib/content/atendimento";
+import { PRIVACY_POLICY_VERSION } from "@/lib/content/privacy";
 import { compactErrors, validateConsent, validateName, validatePhone } from "@/lib/validation";
 import styles from "./WaitlistForm.module.css";
 
@@ -51,6 +52,9 @@ export function WaitlistForm() {
           tags: ["avaliacao", "lista-de-espera"],
           notes: "Lista de espera pela página /atendimento.",
           website: String(data.get("website") ?? ""),
+          /* A validação acima só chega aqui com a caixa marcada. */
+          consent: true,
+          consentVersion: PRIVACY_POLICY_VERSION,
         }),
       });
       if (!response.ok) {

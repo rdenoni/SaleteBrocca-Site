@@ -25,7 +25,9 @@ function pick(row: Row, keys: readonly string[]): Row {
 }
 
 /* Só estes campos saem: o restante (notas internas, etiquetas, status do CRM, taxas) é da operação, não do aluno. */
-const LEAD_FIELDS = ["id", "name", "email", "whatsapp", "source", "utm", "created_at", "updated_at"] as const;
+const LEAD_FIELDS = [
+  "id", "name", "email", "whatsapp", "source", "utm", "consent_at", "consent_version", "created_at", "updated_at",
+] as const;
 const TRANSACTION_FIELDS = [
   "id", "platform", "order_id", "customer_name", "customer_email", "product_name", "course_slug",
   "gross_amount_cents", "currency", "status", "occurred_at", "created_at",
@@ -36,6 +38,15 @@ const MESSAGE_FIELDS = ["id", "ticket_id", "sender_type", "body", "created_at"] 
 const SESSION_FIELDS = [
   "id", "status", "ip_address", "user_agent", "device_label", "city", "region", "country", "latitude", "longitude",
   "last_seen_at", "created_at",
+] as const;
+
+/* Só as colunas que o aluno pode ler nas migrations: sem nota interna, hash, caminho do PDF nem gabarito. */
+const CERTIFICATE_FIELDS = [
+  "id", "course_slug", "certificate_number", "status", "issued_at", "workload_minutes", "student_name_snapshot",
+  "course_title_snapshot", "revoked_at",
+] as const;
+const ATTEMPT_FIELDS = [
+  "id", "assessment_id", "answers", "correct_count", "question_count", "score_percent", "passed", "submitted_at",
 ] as const;
 
 /* A busca por e-mail é `ilike` (trata `_` e `%` como curinga): o filtro exato aqui garante que só a linha dele passa. */
@@ -58,6 +69,8 @@ export interface PersonalDataSources {
   enrollments: readonly Row[];
   lessonProgress: readonly Row[];
   lessonNotes: readonly Row[];
+  certificates: readonly Row[];
+  assessmentAttempts: readonly Row[];
   transactions: readonly (readonly Row[])[];
   leads: readonly Row[];
   supportTickets: readonly Row[];
@@ -74,6 +87,8 @@ export function buildPersonalDataExport(email: string, data: PersonalDataSources
     enrollments: data.enrollments,
     lessonProgress: data.lessonProgress,
     lessonNotes: data.lessonNotes,
+    certificates: data.certificates.map((row) => pick(row, CERTIFICATE_FIELDS)),
+    assessmentAttempts: data.assessmentAttempts.map((row) => pick(row, ATTEMPT_FIELDS)),
     transactions: ownTransactions(...data.transactions),
     leads: ownLeads(data.leads, email),
     supportTickets: data.supportTickets.map((row) => pick(row, TICKET_FIELDS)),

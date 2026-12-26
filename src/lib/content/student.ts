@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { loginPathWithNext } from "@/lib/auth-paths";
+import { isAuthOutage } from "@/lib/supabase/auth-outage";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { EnrollmentStatus } from "@/types/database";
@@ -51,25 +52,26 @@ export interface StudentSession {
   name: string | undefined;
 }
 
-/** Aluno autenticado desta requisição (valida o token com `getClaims`); null sem login ou sem Supabase. */
+/** Aluno autenticado desta requisição (confere no Auth com `getUser`: sessão encerrada não passa); null sem login ou sem Supabase. */
 export const getStudentSession = cache(async (): Promise<StudentSession | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (!claims?.sub) return null;
-  const meta =
-    claims.user_metadata && typeof claims.user_metadata === "object"
-      ? (claims.user_metadata as Record<string, unknown>)
-      : null;
+  /* getClaims só confere a assinatura e aceitaria o token de uma sessão já encerrada até ele vencer. */
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (isAuthOutage(error)) throw new Error(`Falha ao conferir a sessão: ${error?.message}`);
+  if (!user) return null;
+  const meta: Record<string, unknown> = user.user_metadata ?? {};
   const name =
-    (typeof meta?.full_name === "string" && meta.full_name.trim()) ||
-    (typeof meta?.name === "string" && meta.name.trim()) ||
-    (typeof meta?.display_name === "string" && meta.display_name.trim()) ||
+    (typeof meta.full_name === "string" && meta.full_name.trim()) ||
+    (typeof meta.name === "string" && meta.name.trim()) ||
+    (typeof meta.display_name === "string" && meta.display_name.trim()) ||
     undefined;
   return {
-    userId: claims.sub,
-    email: typeof claims.email === "string" ? claims.email : undefined,
+    userId: user.id,
+    email: user.email,
     name,
   };
 });

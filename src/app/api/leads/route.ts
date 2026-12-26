@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getRuntimeSecrets } from "@/lib/admin/secrets";
+import { PRIVACY_POLICY_VERSION } from "@/lib/content/privacy";
 import { checkRateLimit, extractClientIp, isIpBlocked } from "@/lib/security/rate-limit";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -63,6 +64,19 @@ export async function POST(request: Request) {
     );
   }
 
+  if (body.consent !== true) {
+    return NextResponse.json(
+      { error: "Para enviar, é preciso aceitar a política de privacidade." },
+      { status: 400, headers: NO_STORE },
+    );
+  }
+  if (body.consentVersion !== PRIVACY_POLICY_VERSION) {
+    return NextResponse.json(
+      { error: "A política de privacidade foi atualizada. Recarregue a página, leia a nova versão e envie de novo." },
+      { status: 400, headers: NO_STORE },
+    );
+  }
+
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
     return NextResponse.json({ ok: true, mode: "demo" }, { headers: NO_STORE });
   }
@@ -77,6 +91,9 @@ export async function POST(request: Request) {
     tags,
     utm,
     notes,
+    /* Prova do aceite: hora do servidor e versão que o servidor conferiu. */
+    consent_at: new Date().toISOString(),
+    consent_version: PRIVACY_POLICY_VERSION,
   });
 
   if (error) {

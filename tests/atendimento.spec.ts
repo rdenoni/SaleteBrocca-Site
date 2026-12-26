@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PRIVACY_POLICY_VERSION } from "../src/lib/content/privacy";
 import {
   parseAgendaUrl,
   parseAtendimentoSettings,
@@ -78,7 +79,9 @@ test.describe("Atendimento", () => {
     await form.getByRole("checkbox").check();
     const post = page.waitForResponse((res) => res.url().includes("/api/leads") && res.request().method() === "POST");
     await form.getByRole("button", { name: "Entrar na lista" }).click();
-    expect((await post).status()).toBe(200);
+    const sent = await post;
+    expect(sent.status()).toBe(200);
+    expect(sent.request().postDataJSON()).toMatchObject({ consent: true, consentVersion: PRIVACY_POLICY_VERSION });
     await expect(form.getByRole("status")).toContainText("entrou na lista de espera");
   });
 

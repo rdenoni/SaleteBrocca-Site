@@ -74,8 +74,8 @@ export default function PrivacyPage() {
           <p className={styles.intro}>
             Esta política explica, em linguagem simples, quais dados pessoais este site trata, para quê, com quem são
             compartilhados e como você pode exercer seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei
-            13.709/2018). Alguns recursos descritos aqui, como o envio dos formulários e o login da Área do Aluno,
-            ainda estão sendo ativados; onde for o caso, o texto diz o que acontece hoje.
+            13.709/2018). Para enviar os formulários de contato e de pedido de avaliação, é preciso aceitar esta
+            política, e o site guarda a data, a hora e a versão aceita.
           </p>
 
           <nav className={styles.toc} aria-label="Nesta página">
@@ -153,7 +153,7 @@ export default function PrivacyPage() {
               ))}
             </ul>
             <p>
-              Não coletamos dados de cartão nem de pagamento no site e não usamos ferramentas de análise de visitas. A
+              Não pedimos dados de cartão no site e não usamos ferramentas de análise de visitas. A
               única ferramenta de publicidade é o Pixel da Meta, na página de venda do curso, e ele só é carregado depois
               que você aceita os cookies de marketing. A página de pagamento da Kiwify fica fora deste site e tem as
               próprias regras (veja “Com quem compartilhamos”).
@@ -219,8 +219,7 @@ export default function PrivacyPage() {
               A Kiwify trata os dados da compra conforme os próprios termos e a própria política de privacidade dela.
               A página de pagamento dela não mostra aviso de cookies e envia à Meta, pelo Pixel deste site, o início da
               compra e a compra aprovada: a escolha de cookies feita aqui não vale lá.
-              Quando as aulas em vídeo forem ativadas, o provedor de vídeo será acrescentado a esta lista. Também
-              podemos compartilhar dados com autoridades quando a lei exigir.
+              Também podemos compartilhar dados com autoridades quando a lei exigir.
             </p>
           </section>
 
@@ -248,7 +247,7 @@ export default function PrivacyPage() {
               <li>
                 <strong>Registros de acesso</strong> (endereço IP, dispositivo, localização aproximada e data e hora do
                 primeiro e do último acesso de cada dispositivo logado): 6 meses, conforme o art. 15 do Marco Civil da Internet (Lei 12.965/2014).
-                Depois disso, são apagados automaticamente.
+                Depois disso, são apagados automaticamente do banco de dados do site, mas não das cópias de segurança.
               </li>
               <li>
                 <strong>Pedidos, matrículas e dados de compra:</strong> 5 anos após o fim do acesso ao curso, pelos prazos
@@ -256,13 +255,21 @@ export default function PrivacyPage() {
                 partir da compra.
               </li>
               <li>
-                <strong>Mensagens de contato e pedidos de avaliação:</strong> 2 anos após o último contato. Hoje os
-                formulários ainda não enviam dados; o prazo vale a partir da ativação do envio.
+                <strong>Mensagens de contato e pedidos de avaliação:</strong> 2 anos após o último contato.
               </li>
               <li>Progresso das aulas: é apagado junto com a conta, se a conta for excluída.</li>
               <li>Sua escolha sobre cookies: fica no seu navegador até você limpá-lo ou mudá-la.</li>
             </ul>
-            <p>Depois do prazo, os dados são apagados ou anonimizados, exceto se a lei exigir que sejam mantidos.</p>
+            <p>
+              Só os registros de acesso são apagados automaticamente. Para os demais prazos, a exclusão ainda não é
+              automática: você pode pedir a eliminação dos seus dados pelos canais da seção “Como fazer um pedido”, e
+              mantemos o que a lei exigir.
+            </p>
+            <p>
+              <strong>Cópias de segurança:</strong> fazemos cópias criptografadas do banco de dados, guardadas em arquivo
+              e, quando configurado, no GitHub. Essas cópias podem conter registros de acesso com mais de 6 meses e dados
+              já apagados do site, e não são apagadas automaticamente.
+            </p>
           </section>
 
           <section id="seguranca" className={styles.section} aria-labelledby="seguranca-titulo">
@@ -272,8 +279,8 @@ export default function PrivacyPage() {
               <li>Cada aluno só consegue ver as próprias matrículas e o próprio progresso.</li>
               <li>As chaves secretas dos serviços ficam só no servidor, nunca no navegador.</li>
               <li>
-                Os avisos de compra da Kiwify só são aceitos com assinatura válida, e guardamos deles o mínimo
-                necessário: e-mail, número e situação do pedido e produto.
+                Os avisos de compra da Kiwify só são aceitos com assinatura válida. O histórico desses avisos não guarda
+                nome, e-mail, CPF nem telefone; o nome, o e-mail e os valores ficam no registro da compra.
               </li>
             </ul>
             <p>
@@ -285,8 +292,9 @@ export default function PrivacyPage() {
           <section id="cookies" className={styles.section} aria-labelledby="cookies-titulo">
             <h2 id="cookies-titulo">Cookies</h2>
             <p>
-              Cookies são pequenos arquivos que o site guarda no seu navegador. Dividimos em três categorias; só os
-              necessários estão em uso hoje.
+              Cookies são pequenos arquivos que o site guarda no seu navegador. Dividimos em três categorias. Hoje usamos
+              os necessários e, só se você aceitar, o Pixel da Meta (marketing). Não usamos ferramenta de análise de
+              visitas.
             </p>
             <dl className={styles.pendingList}>
               {COOKIE_CATEGORIES.map((category) => (
@@ -302,8 +310,12 @@ export default function PrivacyPage() {
               ))}
             </dl>
             <p>
-              Medição de audiência e marketing só são ativados depois da sua escolha, e você pode mudar de ideia quando
-              quiser.
+              O Pixel da Meta só é ativado depois da sua escolha, e você pode mudar de ideia quando quiser.
+            </p>
+            <p>
+              Fora dessa escolha: o player das videoaulas da Área do Aluno (Mux) grava o cookie “muxData” para medir a
+              reprodução do vídeo, e a agenda on-line, quando aparece na página de atendimento, pode gravar cookies do
+              próprio serviço de agenda.
             </p>
             <p>
               <CookiePreferencesButton className={styles.linkButton}>Abrir preferências de cookies</CookiePreferencesButton>

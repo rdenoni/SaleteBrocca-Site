@@ -2,12 +2,11 @@
 
 import { KeyRound, Save, Sparkles, Trash2 } from "lucide-react";
 import { useActionState } from "react";
-import type { AdminActionState } from "@/app/admin/(panel)/hero/actions";
 import type { IntegrationFieldStatus } from "@/lib/admin/secrets";
-import { saveIntegrationVarAction } from "./actions";
+import { saveIntegrationVarAction, type IntegrationActionState } from "./actions";
 import styles from "../cms.module.css";
 
-const INITIAL: AdminActionState = { status: "idle", message: "" };
+const INITIAL: IntegrationActionState = { status: "idle", message: "" };
 
 function VariableRow({ field }: { field: IntegrationFieldStatus }) {
   const [state, action, pending] = useActionState(saveIntegrationVarAction, INITIAL);
@@ -51,7 +50,7 @@ function VariableRow({ field }: { field: IntegrationFieldStatus }) {
           <Save size={15} aria-hidden="true" />
           <span>{pending ? "Salvando..." : "Salvar"}</span>
         </button>
-        {field.generatable ? (
+        {field.generatable && !(field.key === "BACKUP_ENCRYPTION_KEY" && field.source !== "none") ? (
           <button type="submit" name="mode" value="generate" className={styles.secondaryBtn} disabled={pending}>
             <Sparkles size={15} aria-hidden="true" />
             <span>Gerar chave</span>
@@ -63,11 +62,26 @@ function VariableRow({ field }: { field: IntegrationFieldStatus }) {
             <span>Limpar</span>
           </button>
         ) : null}
+        {/* Sempre presente: uma chave salva mas ilegível aparece como "Pendente" e ainda precisa da confirmação. */}
+        {field.key === "BACKUP_ENCRYPTION_KEY" ? (
+          <label className={styles.checkboxRow}>
+            <input type="checkbox" name="confirmBackupKey" required={field.source === "panel"} />
+            <span>
+              Confirmo a troca ou remoção da chave salva: os backups antigos ficam ilegíveis sem a chave atual.
+            </span>
+          </label>
+        ) : null}
       </form>
 
       {state.status !== "idle" ? (
         <p role="status" className={`${styles.feedback} ${state.status === "ok" ? styles.feedbackOk : styles.feedbackErr}`}>
           {state.message}
+        </p>
+      ) : null}
+
+      {state.revealed ? (
+        <p className={styles.hint}>
+          <code style={{ wordBreak: "break-all", userSelect: "all" }}>{state.revealed}</code>
         </p>
       ) : null}
     </article>
@@ -84,8 +98,8 @@ export function IntegracoesClient({ fields }: { fields: readonly IntegrationFiel
         <h1 className={styles.title}>Variáveis & Chaves de Integração</h1>
         <p className={styles.subtitle}>
           Configure ou edite diretamente pelo painel as chaves pendentes de Hotmart, Mux, Backup AES-256-GCM, GitHub
-          privado, Resend e Cal.com. Segredos são gravados criptografados com AES-256-GCM no banco e nunca retornam em
-          texto aberto ao navegador.
+          privado, Resend e Cal.com. Segredos são gravados criptografados com AES-256-GCM no banco e não retornam em
+          texto aberto ao navegador (exceção: a chave de backup recém-gerada, mostrada uma única vez).
         </p>
         <div className={styles.badgeRow}>
           <span className={`${styles.pill} ${configuredCount > 0 ? styles.pillActive : ""}`}>

@@ -8,6 +8,7 @@ import { CircleAlert } from "lucide-react";
 import { Field, SelectField, TextAreaField } from "@/components/ui/Field";
 import { Spinner } from "@/components/ui/Spinner";
 import { CONTACT_SUBJECTS } from "@/lib/content/contact";
+import { PRIVACY_POLICY_VERSION } from "@/lib/content/privacy";
 import { AnimatedCheck } from "@/motion/icons";
 import { MotionButton } from "@/motion/MotionButton";
 import { revealVariants } from "@/motion/Reveal";
@@ -46,8 +47,7 @@ interface ContactFormProps {
   entranceDelay?: number;
 }
 
-/* Sem backend nesta etapa: valida e avisa que o envio ainda não está ativo.
-   Integração prevista: rota de servidor + e-mail/CRM (docs/06-TECHNICAL-ARCHITECTURE.md).
+/* Valida e envia para POST /api/leads (CRM, caixa de entrada do painel e aviso por e-mail).
    Entrada em cascata, na ordem de leitura: título → nome/telefone → e-mail → assunto → mensagem → consentimento → enviar. */
 export function ContactForm({ entranceDelay = 0 }: ContactFormProps) {
   const t = useMotionTokens();
@@ -106,6 +106,9 @@ export function ContactForm({ entranceDelay = 0 }: ContactFormProps) {
           tags: ["contato", assunto],
           notes: `[${assunto}] ${mensagem}`,
           website,
+          /* A validação acima só chega aqui com a caixa marcada. */
+          consent: true,
+          consentVersion: PRIVACY_POLICY_VERSION,
         }),
       });
       if (!response.ok) {

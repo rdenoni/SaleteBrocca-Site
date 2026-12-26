@@ -1,13 +1,15 @@
 "use client";
 
 import { CloudUpload, Download, Lock, Upload } from "lucide-react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { AdminActionState } from "@/app/admin/(panel)/hero/actions";
 import type { AdminBackupSnapshot } from "@/lib/admin/backup";
 import { importEncryptedBackupAction, pushGithubBackupAction } from "./actions";
 import styles from "../cms.module.css";
 
 const INITIAL_STATE: AdminActionState = { status: "idle", message: "" };
+/* A Netlify corta a requisição em cerca de 6 MB e pode codificar o arquivo em base64 (+33%). */
+const MAX_RESTORE_BYTES = 4 * 1024 * 1024;
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -18,15 +20,16 @@ function formatBytes(bytes: number): string {
 export function BackupClient({ snapshot }: { snapshot: AdminBackupSnapshot }) {
   const [importState, importAction, importPending] = useActionState(importEncryptedBackupAction, INITIAL_STATE);
   const [ghState, ghAction, ghPending] = useActionState(pushGithubBackupAction, INITIAL_STATE);
+  const [fileError, setFileError] = useState("");
 
   return (
     <div className={styles.stack}>
       <header className={styles.headerCard}>
         <h1 className={styles.title}>Backup Completo do Sistema</h1>
         <p className={styles.subtitle}>
-          Exporta e importa todos os dados de todas as {snapshot.tablesCount} tabelas do banco — perfis, pagamentos,
-          licenças, suporte, sessões, logs e muito mais. O arquivo é criptografado com <strong>AES-256-GCM</strong> e
-          só pode ser restaurado nesta mesma instância.
+          Exporta os dados de {snapshot.tablesCount} tabelas do banco — perfis, matrículas, pagamentos, certificados,
+          avaliações, suporte, sessões, logs e mais. O arquivo é criptografado com <strong>AES-256-GCM</strong> e só
+          abre com a mesma <code>BACKUP_ENCRYPTION_KEY</code>: guarde uma cópia dela fora do sistema.
         </p>
         <div className={styles.badgeRow}>
           <span className={`${styles.pill} ${snapshot.encryptionReady ? styles.pillActive : ""}`}>
@@ -60,6 +63,11 @@ export function BackupClient({ snapshot }: { snapshot: AdminBackupSnapshot }) {
           Segurança: configure <code>GITHUB_BACKUP_REPO</code> apontando sempre para um repositório{" "}
           <strong>privado</strong> dedicado (nunca o repositório público do site).
         </p>
+        <p className={styles.hint}>
+          Ficam fora do arquivo: os PDFs de certificados e os materiais guardados no Storage, os vídeos, as contas de
+          acesso (login e senha), os itens da biblioteca do projeto (<code>dashboard_items</code>), o histórico de
+          backups (<code>backup_history</code>) e o contador da numeração dos certificados.
+        </p>
         {ghState.status !== "idle" ? (
           <p role="status" className={`${styles.feedback} ${ghState.status === "ok" ? styles.feedbackOk : styles.feedbackErr}`}>
             {ghState.message}
@@ -71,24 +79,48 @@ export function BackupClient({ snapshot }: { snapshot: AdminBackupSnapshot }) {
         <div className={styles.panelHead}>
           <h2 className={styles.panelTitle}>Importar / Restaurar Backup (AES-256-GCM)</h2>
         </div>
+        <p className={styles.hint}>
+          A restauração automática repõe só o conteúdo do site (configurações, banners, depoimentos, artigos e
+          podcasts), os leads e os IPs bloqueados. Matrículas, certificados, avaliações e chaves de integração não são
+          restaurados automaticamente.
+        </p>
         <form action={importAction} className={styles.form}>
           <div className={styles.formGrid}>
             <label className={styles.field}>
               <span className={styles.label}>Arquivo criptografado (.sbbak.enc) *</span>
-              <input className={styles.input} type="file" name="backupFile" accept=".enc,.json" required />
+              <input
+                className={styles.input}
+                type="file"
+                name="backupFile"
+                accept=".enc,.json"
+                required
+                onChange={(event) => {
+                  const size = event.target.files?.[0]?.size ?? 0;
+                  setFileError(
+                    size > MAX_RESTORE_BYTES
+                      ? `Arquivo grande demais (${formatBytes(size)}): o painel restaura até ${formatBytes(MAX_RESTORE_BYTES)}. Nada foi enviado. Peça a restauração ao suporte técnico.`
+                      : "",
+                  );
+                }}
+              />
             </label>
             <label className={styles.field}>
               <span className={styles.label}>Confirmação (digite RESTAURAR) *</span>
               <input className={styles.input} name="confirmWord" placeholder="RESTAURAR" required />
             </label>
           </div>
+          {fileError ? (
+            <p role="alert" className={`${styles.feedback} ${styles.feedbackErr}`}>
+              {fileError}
+            </p>
+          ) : null}
           {importState.status !== "idle" ? (
             <p role="status" className={`${styles.feedback} ${importState.status === "ok" ? styles.feedbackOk : styles.feedbackErr}`}>
               {importState.message}
             </p>
           ) : null}
           <div className={styles.formActions}>
-            <button type="submit" className={styles.dangerBtn} disabled={importPending}>
+            <button type="submit" className={styles.dangerBtn} disabled={importPending || Boolean(fileError)}>
               <Upload size={16} aria-hidden="true" />
               <span>{importPending ? "Restaurando..." : "Validar e restaurar backup"}</span>
             </button>
