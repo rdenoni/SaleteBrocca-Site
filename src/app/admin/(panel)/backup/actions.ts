@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { AdminActionState } from "@/app/admin/(panel)/hero/actions";
+import { backupRepoProblem } from "@/lib/admin/github-backup";
 import { logAdminAction, requireAdmin } from "@/lib/admin/auth";
 import { buildEncryptedSystemBackup } from "@/lib/admin/backup";
 import { decryptBackupPayload, type EncryptedBackupEnvelope } from "@/lib/admin/backup-crypto";
@@ -105,6 +106,9 @@ export async function pushGithubBackupAction(
         message: "Configure GITHUB_BACKUP_TOKEN e GITHUB_BACKUP_REPO (repositório privado dedicado).",
       };
     }
+
+    const problem = await backupRepoProblem(repo, token);
+    if (problem) return { status: "error", message: problem };
 
     const backup = await buildEncryptedSystemBackup();
     const contentBase64 = Buffer.from(JSON.stringify(backup.envelope, null, 2), "utf8").toString("base64");
