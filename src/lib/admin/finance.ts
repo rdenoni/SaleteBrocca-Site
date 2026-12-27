@@ -2,6 +2,7 @@ import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Json, TransactionPlatform, TransactionStatus } from "@/types/database";
+import { hideSupersededPending } from "./finance-pending";
 import { getRuntimeSecret } from "./secrets";
 
 export interface FinanceTransactionRow {
@@ -84,7 +85,7 @@ export async function getAdminFinanceSnapshot(): Promise<AdminFinanceSnapshot> {
     admin.from("hotmart_events").select("*").order("received_at", { ascending: false }).limit(40),
   ]);
 
-  const transactions: FinanceTransactionRow[] = (txRes.data ?? []).map((row) => ({
+  const allTransactions: FinanceTransactionRow[] = (txRes.data ?? []).map((row) => ({
     id: row.id,
     platform: row.platform,
     orderId: row.order_id,
@@ -98,6 +99,8 @@ export async function getAdminFinanceSnapshot(): Promise<AdminFinanceSnapshot> {
     refundReason: row.refund_reason,
     occurredAt: row.occurred_at,
   }));
+
+  const transactions = hideSupersededPending(allTransactions);
 
   const paid = transactions.filter((t) => t.status === "paid");
   const grossRevenueCents = paid.reduce((sum, t) => sum + t.grossCents, 0);
