@@ -100,8 +100,7 @@ export function SessionsClient({ snapshot }: { snapshot: AdminSessionsSnapshot }
 
         <p className={styles.hint}>
           Há uma linha para cada IP e dispositivo de uma sessão, e &ldquo;Encerrar&rdquo; em qualquer uma delas encerra a
-          sessão inteira. Depois de encerrada, uma cópia do token de acesso ainda pode funcionar direto na API de dados
-          até ele expirar (cerca de 1 h).
+          sessão inteira. O acesso dela é cortado na hora, também para uma cópia do token.
         </p>
 
         <div className={styles.tableWrap}>
